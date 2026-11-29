@@ -19,7 +19,7 @@
 | `[ ]` | `OPS-07` | Minta data penjualan + katalog + FAQ ke Owner | Rezki / Kahar | — | [View](#ops-07) |
 | `[x]` | `OPS-08` | Setup Supabase (DB + bucket `payment-proofs`) | Kahar | — | [View](#ops-08) |
 | `[x]` | `OPS-09` | Skeleton FastAPI + `/health` + OpenAPI docs | Al-Fath | — | [View](#ops-09) |
-| `[ ]` | `OPS-10` | Pipeline deploy awal (Vercel + Render) | Kahar | `OPS-04` | [View](#ops-10) |
+| `[x]` | `OPS-10` | Pipeline deploy awal (Vercel + Render) | Kahar | `OPS-04` | [View](#ops-10) |
 
 ---
 
@@ -52,8 +52,8 @@
 
 | Done | ID | Task | PIC | Depends | Details |
 |---|---|---|---|---|---|
-| `[ ]` | `BE-04` | Upload bukti bayar ke Supabase Storage + validasi | Kahar | `OPS-08` | [View](#be-04) |
-| `[ ]` | `BE-05` | `POST /api/v1/orders` (Joi, hitung server, `reference_code`) | Kahar | `BE-03`, `BE-04` | [View](#be-05) |
+| `[x]` | `BE-04` | Upload bukti bayar ke Supabase Storage + validasi | Kahar | `OPS-08` | [View](#be-04) |
+| `[x]` | `BE-05` | `POST /api/v1/orders` (Joi, hitung server, `reference_code`) | Kahar | `BE-03`, `BE-04` | [View](#be-05) |
 | `[ ]` | `BE-06` | `GET /orders/track/:code` (field aman saja) | Kahar | `BE-05` | [View](#be-06) |
 | `[ ]` | `FE-04` | Form checkout + ringkasan harga + validasi client | Annisa | `BE-05` | [View](#fe-04) |
 | `[ ]` | `FE-05` | Upload bukti bayar + state proses/berhasil/gagal | Annisa | `BE-04` | [View](#fe-05) |

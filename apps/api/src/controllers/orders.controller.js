@@ -1,0 +1,148 @@
+import { randomBytes } from 'node:crypto';
+import { supabase } from '../config/supabase.js';
+import { AppError } from '../utils/AppError.js';
+
+function generateReferenceCode() {
+  const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+  const suffix = randomBytes(2).toString('hex').toUpperCase();
+  return `SGM-${today}-${suffix}`;
+}
+
+/**
+ * Create a new customer order with server-side price recalculation and initial status history.
+ */
+export async function createOrder(req, res, next) {
+  try {
+    const { customer_name, customer_phone, address, notes, payment_proof_url, items } = req.body;
+
+    const qtyByProductId = new Map();
+    for (const item of items) {
+      qtyByProductId.set(item.product_id, (qtyByProductId.get(item.product_id) || 0) + item.qty);
+    }
+    const productIds = Array.from(qtyByProductId.keys());
+
+    const { data: products, error: productsError } = await supabase
+      .from('products')
+      .select('id, name, price, is_available')
+      .in('id', productIds);
+
+    if (productsError) {
+      console.error('[Supabase] createOrder.products:', productsError);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memuat data produk');
+    }
+
+    const productMap = new Map((products || []).map((p) => [p.id, p]));
+    const invalidDetails = [];
+
+    for (const productId of productIds) {
+      const product = productMap.get(productId);
+      if (!product) {
+        invalidDetails.push({
+          field: 'items',
+          message: `Produk ${productId} tidak ditemukan`,
+        });
+      } else if (!product.is_available) {
+        invalidDetails.push({
+          field: 'items',
+          message: `Produk "${product.name}" sedang tidak tersedia`,
+        });
+      }
+    }
+
+    if (invalidDetails.length > 0) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'Satu atau lebih produk tidak ditemukan atau tidak tersedia',
+        invalidDetails,
+      );
+    }
+
+    const orderItemsPayload = productIds.map((productId) => {
+      const product = productMap.get(productId);
+      const qty = qtyByProductId.get(productId);
+      return {
+        product_id: product.id,
+        product_name_snapshot: product.name,
+        qty,
+        unit_price: product.price,
+        line_total: product.price * qty,
+      };
+    });
+
+    const subtotal = orderItemsPayload.reduce((sum, item) => sum + item.line_total, 0);
+    const shippingFee = 0;
+    const total = subtotal + shippingFee;
+
+    let order = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const referenceCode = generateReferenceCode();
+      const { data: insertedOrder, error: insertError } = await supabase
+        .from('orders')
+        .insert({
+          reference_code: referenceCode,
+          customer_name,
+          customer_phone,
+          address,
+          notes: notes || null,
+          subtotal,
+          shipping_fee: shippingFee,
+          total,
+          payment_proof_url,
+          status: 'MENUNGGU_KONFIRMASI',
+        })
+        .select('id, reference_code, status, subtotal, shipping_fee, total, created_at')
+        .single();
+
+      if (!insertError) {
+        order = insertedOrder;
+        break;
+      }
+
+      if (insertError.code === '23505' && attempt < 2) {
+        continue;
+      }
+
+      console.error('[Supabase] createOrder.insertOrder:', insertError);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal membuat pesanan');
+    }
+
+    const { error: itemsError } = await supabase
+      .from('order_items')
+      .insert(orderItemsPayload.map((item) => ({ ...item, order_id: order.id })));
+
+    if (itemsError) {
+      console.error('[Supabase] createOrder.insertItems:', itemsError);
+      await supabase.from('orders').delete().eq('id', order.id);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal menyimpan item pesanan');
+    }
+
+    const { error: historyError } = await supabase.from('order_status_history').insert({
+      order_id: order.id,
+      status: 'MENUNGGU_KONFIRMASI',
+      note: 'Pesanan diterima',
+      changed_by: 'system',
+    });
+
+    if (historyError) {
+      console.error('[Supabase] createOrder.insertHistory:', historyError);
+      await supabase.from('orders').delete().eq('id', order.id);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
+    }
+
+    return res.status(201).json({
+      success: true,
+      data: {
+        reference_code: order.reference_code,
+        status: order.status,
+        subtotal: order.subtotal,
+        shipping_fee: order.shipping_fee,
+        total: order.total,
+        created_at: order.created_at,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
