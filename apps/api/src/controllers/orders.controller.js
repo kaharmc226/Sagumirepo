@@ -146,3 +146,79 @@ export async function createOrder(req, res, next) {
   }
 }
 
+/**
+ * Track an order by reference code, returning only customer-safe fields.
+ */
+export async function trackOrder(req, res, next) {
+  try {
+    const referenceCode = String(req.params.referenceCode || '').trim().toUpperCase();
+    if (!referenceCode) {
+      throw new AppError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
+    }
+
+    const { data: order, error: orderError } = await supabase
+      .from('orders')
+      .select('id, reference_code, status, total, created_at, updated_at')
+      .eq('reference_code', referenceCode)
+      .maybeSingle();
+
+    if (orderError) {
+      console.error('[Supabase] trackOrder.order:', orderError);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memuat data pesanan');
+    }
+
+    if (!order) {
+      throw new AppError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
+    }
+
+    const [
+      { data: orderItems, error: itemsError },
+      { data: statusHistory, error: historyError },
+    ] = await Promise.all([
+      supabase
+        .from('order_items')
+        .select('product_name_snapshot, qty, unit_price, line_total')
+        .eq('order_id', order.id),
+      supabase
+        .from('order_status_history')
+        .select('status, note, created_at')
+        .eq('order_id', order.id)
+        .order('created_at', { ascending: true }),
+    ]);
+
+    if (itemsError) {
+      console.error('[Supabase] trackOrder.items:', itemsError);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memuat item pesanan');
+    }
+
+    if (historyError) {
+      console.error('[Supabase] trackOrder.history:', historyError);
+      throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memuat riwayat status pesanan');
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        reference_code: order.reference_code,
+        status: order.status,
+        total: order.total,
+        items: (orderItems || []).map((item) => ({
+          product_name: item.product_name_snapshot,
+          qty: item.qty,
+          unit_price: item.unit_price,
+          line_total: item.line_total,
+        })),
+        history: (statusHistory || []).map((entry) => ({
+          status: entry.status,
+          note: entry.note,
+          created_at: entry.created_at,
+        })),
+        created_at: order.created_at,
+        updated_at: order.updated_at,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
