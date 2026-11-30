@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Copy, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Copy, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { useCart } from '../lib/CartContext';
-import { formatRupiah } from '../lib/api';
+import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
+import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -16,10 +17,16 @@ export default function CheckoutPage() {
     address: '',
     notes: '',
   });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [fileError, setFileError] = useState('');
-  const [submittedRef, setSubmittedRef] = useState('');
+  const [uploadStatus, setUploadStatus] = useState('idle'); // 'idle' | 'uploading' | 'uploaded' | 'error'
+  const [paymentProofPath, setPaymentProofPath] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedOrder, setSubmittedOrder] = useState(null);
+  const uploadSeqRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -27,8 +34,46 @@ export default function CheckoutPage() {
     };
   }, [previewUrl]);
 
+  function updateField(name, value) {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (submitError) setSubmitError('');
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  }
+
+  async function performUpload(selectedFile) {
+    const seq = ++uploadSeqRef.current;
+    setUploadStatus('uploading');
+    setFileError('');
+    setPaymentProofPath('');
+    setFieldErrors((prev) => {
+      if (!prev.payment_proof_url) return prev;
+      const next = { ...prev };
+      delete next.payment_proof_url;
+      return next;
+    });
+
+    try {
+      const result = await uploadPaymentProof(selectedFile);
+      if (seq !== uploadSeqRef.current) return;
+      setPaymentProofPath(result.file_path);
+      setUploadStatus('uploaded');
+      showToast('Bukti transfer berhasil diunggah');
+    } catch (err) {
+      if (seq !== uploadSeqRef.current) return;
+      const parsed = parseApiError(err);
+      setFileError(parsed.message);
+      setUploadStatus('error');
+    }
+  }
+
   function handleFileChange(e) {
     const selected = e.target.files?.[0];
+    e.target.value = '';
     setFileError('');
     if (!selected) return;
 
@@ -44,35 +89,89 @@ export default function CheckoutPage() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(selected);
     setPreviewUrl(URL.createObjectURL(selected));
+    performUpload(selected);
   }
 
-  function handleSubmit(e) {
+  function handleRemoveFile() {
+    uploadSeqRef.current += 1;
+    setFile(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl('');
+    setPaymentProofPath('');
+    setFileError('');
+    setUploadStatus('idle');
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!file) {
-      setFileError('Mohon unggah foto bukti transfer terlebih dahulu.');
+    if (isSubmitting) return;
+
+    if (uploadStatus === 'uploading') {
+      setFileError('Tunggu proses unggah bukti transfer selesai.');
       return;
     }
-    const hex = Math.random().toString(16).slice(2, 6).toUpperCase().padEnd(4, '0');
-    const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-    setSubmittedRef(`SGM-${today}-${hex}`);
-    clearCart();
+
+    const { isValid, errors } = validateCheckoutForm({
+      form,
+      items,
+      paymentProofUrl: paymentProofPath,
+      requirePaymentProof: true,
+    });
+
+    if (!isValid) {
+      setFieldErrors(errors);
+      setSubmitError('');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError('');
+    setFieldErrors({});
+
+    try {
+      const payload = buildOrderPayload({
+        form,
+        items,
+        paymentProofUrl: paymentProofPath,
+      });
+      const created = await createOrder(payload);
+      setSubmittedOrder(created);
+      clearCart();
+      showToast('Pesanan berhasil dibuat');
+    } catch (err) {
+      const parsed = parseApiError(err);
+      setSubmitError(parsed.message);
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        setFieldErrors(parsed.fieldErrors);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  function copyReference() {
-    navigator.clipboard?.writeText(submittedRef);
-    showToast('Kode referensi disalin');
+  async function copyReference() {
+    if (!submittedOrder?.reference_code) return;
+    try {
+      await navigator.clipboard.writeText(submittedOrder.reference_code);
+      showToast('Kode referensi disalin');
+    } catch {
+      showToast('Gagal menyalin otomatis, silakan salin manual.');
+    }
   }
 
-  if (submittedRef) {
+  if (submittedOrder) {
+    const statusLabel = (submittedOrder.status || 'MENUNGGU_KONFIRMASI').replaceAll('_', ' ');
     return (
       <Card className="mx-auto max-w-lg p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-        <h1 className="mt-3 text-xl font-bold">Pesanan Diterima (Mockup)</h1>
+        <h1 className="mt-3 text-xl font-bold">Pesanan Diterima</h1>
         <p className="mt-1 text-sm text-stone-600">
           Simpan ID Referensi berikut untuk melacak status pesanan Anda di antrian FIFO Sagumi:
         </p>
         <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-sagumi-50 px-4 py-3">
-          <span className="font-mono text-lg font-bold text-sagumi-800">{submittedRef}</span>
+          <span className="font-mono text-lg font-bold text-sagumi-800">
+            {submittedOrder.reference_code}
+          </span>
           <button
             type="button"
             onClick={copyReference}
@@ -82,11 +181,16 @@ export default function CheckoutPage() {
             <Copy className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-3 text-xs text-stone-500">
-          Status awal: <strong>MENUNGGU KONFIRMASI</strong>
-        </p>
+        <div className="mt-3 space-y-1 text-xs text-stone-500">
+          <p>
+            Total pembayaran: <strong className="text-stone-800">{formatRupiah(submittedOrder.total)}</strong>
+          </p>
+          <p>
+            Status awal: <strong>{statusLabel}</strong>
+          </p>
+        </div>
         <div className="mt-6 flex justify-center gap-3">
-          <Link to={`/track?code=${encodeURIComponent(submittedRef)}`}>
+          <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
             <Button>Lacak Pesanan</Button>
           </Link>
           <Link to="/">
@@ -101,9 +205,6 @@ export default function CheckoutPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Checkout</h1>
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
-          Mockup UI · Sprint 1
-        </span>
       </div>
 
       {items.length === 0 ? (
@@ -114,7 +215,7 @@ export default function CheckoutPage() {
           </Link>
         </Card>
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
           <Card className="space-y-4 p-5 lg:col-span-2">
             <h2 className="font-semibold text-stone-900">Data Pemesan</h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -126,7 +227,8 @@ export default function CheckoutPage() {
                 required
                 placeholder="Budi Santoso"
                 value={form.customer_name}
-                onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+                error={fieldErrors.customer_name}
+                onChange={(e) => updateField('customer_name', e.target.value)}
               />
               <Input
                 id="customer-phone"
@@ -136,7 +238,8 @@ export default function CheckoutPage() {
                 required
                 placeholder="081234567890"
                 value={form.customer_phone}
-                onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
+                error={fieldErrors.customer_phone}
+                onChange={(e) => updateField('customer_phone', e.target.value)}
               />
             </div>
             <Textarea
@@ -148,7 +251,8 @@ export default function CheckoutPage() {
               rows={2}
               placeholder="Jl. Ahmad Yani No. 10, Kendari"
               value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              error={fieldErrors.address}
+              onChange={(e) => updateField('address', e.target.value)}
             />
             <Input
               id="order-notes"
@@ -156,7 +260,8 @@ export default function CheckoutPage() {
               label="Catatan (opsional)"
               placeholder="Tolong dibungkus rapi untuk oleh-oleh"
               value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              error={fieldErrors.notes}
+              onChange={(e) => updateField('notes', e.target.value)}
             />
 
             <div className="space-y-2 border-t border-stone-100 pt-3">
@@ -167,12 +272,9 @@ export default function CheckoutPage() {
                 {file && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setFile(null);
-                      if (previewUrl) URL.revokeObjectURL(previewUrl);
-                      setPreviewUrl('');
-                    }}
-                    className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"
+                    disabled={isSubmitting}
+                    onClick={handleRemoveFile}
+                    className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus</span>
@@ -180,7 +282,13 @@ export default function CheckoutPage() {
                 )}
               </div>
 
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-sm text-stone-600 hover:bg-stone-100">
+              <label
+                className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-sm text-stone-600 ${
+                  uploadStatus === 'uploading' || isSubmitting
+                    ? 'cursor-wait opacity-80'
+                    : 'cursor-pointer hover:bg-stone-100'
+                }`}
+              >
                 {previewUrl ? (
                   <img
                     src={previewUrl}
@@ -198,10 +306,46 @@ export default function CheckoutPage() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   className="hidden"
+                  disabled={uploadStatus === 'uploading' || isSubmitting}
                   onChange={handleFileChange}
                 />
               </label>
-              {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+
+              {uploadStatus === 'uploading' && (
+                <p className="inline-flex items-center gap-1.5 text-xs text-stone-600">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-sagumi-600" />
+                  <span>Mengunggah bukti transfer...</span>
+                </p>
+              )}
+
+              {uploadStatus === 'uploaded' && (
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Bukti transfer terunggah</span>
+                </p>
+              )}
+
+              {uploadStatus === 'error' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <span>{fileError || 'Gagal mengunggah bukti transfer.'}</span>
+                  {file && (
+                    <button
+                      type="button"
+                      onClick={() => performUpload(file)}
+                      className="inline-flex items-center gap-1 font-medium underline hover:text-red-900"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Coba Unggah Ulang</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {uploadStatus !== 'error' && (fileError || fieldErrors.payment_proof_url) && (
+                <p className="text-xs text-red-600">
+                  {fileError || fieldErrors.payment_proof_url}
+                </p>
+              )}
             </div>
           </Card>
 
@@ -217,22 +361,25 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => updateQty(item.id, item.qty - 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100"
+                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
                     >
                       -
                     </button>
                     <span className="w-5 text-center text-xs">{item.qty}</span>
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => updateQty(item.id, item.qty + 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100"
+                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
                     >
                       +
                     </button>
                   </div>
                 </div>
               ))}
+              {fieldErrors.items && <p className="text-xs text-red-600">{fieldErrors.items}</p>}
             </div>
 
             <div className="space-y-3 border-t border-stone-200 pt-4">
@@ -248,8 +395,27 @@ export default function CheckoutPage() {
                 <span>Total</span>
                 <span className="text-sagumi-700">{formatRupiah(subtotal)}</span>
               </div>
-              <Button type="submit" className="w-full" size="lg">
-                Buat Pesanan
+              {submitError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  {submitError}
+                </div>
+              )}
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                disabled={uploadStatus === 'uploading' || isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Mengirim Pesanan...</span>
+                  </>
+                ) : uploadStatus === 'uploading' ? (
+                  'Menunggu Upload...'
+                ) : (
+                  'Buat Pesanan'
+                )}
               </Button>
             </div>
           </Card>
