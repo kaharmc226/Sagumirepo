@@ -54,7 +54,7 @@
 |---|---|---|---|---|---|
 | `[x]` | `BE-04` | Upload bukti bayar ke Supabase Storage + validasi | Kahar | `OPS-08` | [View](#be-04) |
 | `[x]` | `BE-05` | `POST /api/v1/orders` (Joi, hitung server, `reference_code`) | Kahar | `BE-03`, `BE-04` | [View](#be-05) |
-| `[ ]` | `BE-06` | `GET /api/v1/orders/track/:referenceCode` (field aman saja) | Kahar | `BE-05` | [View](#be-06) |
+| `[x]` | `BE-06` | `GET /api/v1/orders/track/:referenceCode` (field aman saja) | Kahar | `BE-05` | [View](#be-06) |
 | `[x]` | `FE-04` | Form checkout + ringkasan harga + validasi client | Annisa | `BE-05` | [View](#fe-04) |
 | `[x]` | `FE-05` | Upload bukti bayar + state proses/berhasil/gagal | Annisa | `BE-04` | [View](#fe-05) |
 | `[ ]` | `FE-06` | Halaman sukses (ID Referensi) + halaman tracking | Annisa | `BE-06` | [View](#fe-06) |
