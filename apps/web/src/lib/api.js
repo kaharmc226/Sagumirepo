@@ -26,3 +26,62 @@ export function formatDateTime(isoString) {
     minute: '2-digit',
   }).format(date);
 }
+
+/**
+ * Normalize Axios/API errors into `{ code, message, fieldErrors }`.
+ */
+export function parseApiError(err) {
+  const apiError = err?.response?.data?.error;
+  const fieldErrors = {};
+
+  if (Array.isArray(apiError?.details)) {
+    for (const detail of apiError.details) {
+      if (detail?.field && detail?.message && !fieldErrors[detail.field]) {
+        fieldErrors[detail.field] = detail.message;
+      }
+    }
+  }
+
+  if (apiError) {
+    return {
+      code: apiError.code || 'INTERNAL_ERROR',
+      message: apiError.message || 'Terjadi kesalahan pada server.',
+      fieldErrors,
+    };
+  }
+
+  if (err?.code === 'ECONNABORTED') {
+    return {
+      code: 'TIMEOUT',
+      message: 'Permintaan memakan waktu terlalu lama. Coba kirim ulang sebentar lagi.',
+      fieldErrors,
+    };
+  }
+
+  return {
+    code: 'NETWORK_ERROR',
+    message: 'Gagal terhubung ke server. Periksa koneksi internet Anda.',
+    fieldErrors,
+  };
+}
+
+/**
+ * Submit a new customer order to Express (`POST /api/v1/orders`).
+ */
+export async function createOrder(payload) {
+  const { data } = await api.post('/orders', payload);
+  return data.data;
+}
+
+/**
+ * Upload payment proof image to Express (`POST /api/v1/uploads/payment-proof`).
+ * Returns `{ file_path }`.
+ */
+export async function uploadPaymentProof(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const { data } = await api.post('/uploads/payment-proof', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.data;
+}
