@@ -85,3 +85,12 @@ export async function uploadPaymentProof(file) {
   });
   return data.data;
 }
+
+/**
+ * Track an order by reference code (`GET /api/v1/orders/track/:referenceCode`).
+ */
+export async function trackOrder(referenceCode) {
+  const normalized = String(referenceCode || '').trim().toUpperCase();
+  const { data } = await api.get(`/orders/track/${encodeURIComponent(normalized)}`);
+  return data.data;
+}

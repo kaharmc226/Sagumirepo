@@ -57,7 +57,7 @@
 | `[x]` | `BE-06` | `GET /api/v1/orders/track/:referenceCode` (field aman saja) | Kahar | `BE-05` | [View](#be-06) |
 | `[x]` | `FE-04` | Form checkout + ringkasan harga + validasi client | Annisa | `BE-05` | [View](#fe-04) |
 | `[x]` | `FE-05` | Upload bukti bayar + state proses/berhasil/gagal | Annisa | `BE-04` | [View](#fe-05) |
-| `[ ]` | `FE-06` | Halaman sukses (ID Referensi) + halaman tracking | Annisa | `BE-06` | [View](#fe-06) |
+| `[x]` | `FE-06` | Halaman sukses (ID Referensi) + halaman tracking | Annisa | `BE-06` | [View](#fe-06) |
 | `[ ]` | `AI-05` | Refine model intent v2 (class balance, hyperparameter) | Raffi | `AI-02` | [View](#ai-05) |
 | `[ ]` | `FE-10` | Chat widget UI (state, render jawaban, error/loading) | Annisa | `OPS-05`, `FE-02` | [View](#fe-10) |
 | `[ ]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
@@ -114,6 +114,7 @@
 |---|---|---|---|---|---|
 | `[ ]` | `AI-11` | Model sentimen keluhan (≥2 kelas) | Raffi | `AI-05` | [View](#ai-11) |
 | `[ ]` | `AI-12` | Eksperimen SLM/LLM open-source lokal untuk generation | Al-Fath | `AI-09` | [View](#ai-12) |
+| `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
 
 ---
 
@@ -622,3 +623,12 @@
 - **Langkah inti:**
   - Uji coba model open-source lokal (misal via Ollama/Transformers) sebagai pembanding Gemini dalam kualitas jawaban dan latensi hanya jika Sprint 3 selesai lebih awal.
 - **DoD & Cara cek:** Catatan hasil perbandingan kualitas jawaban dan latensi tersedia untuk dokumentasi tim.
+
+#### FE-11
+- **Task:** Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track`
+- **PIC:** Annisa | **Depends:** `FE-06` | **Branch:** `feat/FE-11-recent-order-presets`
+- **File terkait:** `apps/web/src/pages/CheckoutPage.jsx`, `apps/web/src/pages/TrackingPage.jsx`
+- **Langkah inti:**
+  - Simpan 3–5 `reference_code` pesanan terbaru ke `localStorage` (misal key `sagumi_recent_orders`) setiap checkout sukses di `CheckoutPage.jsx`.
+  - Tampilkan tombol preset/chip kode pesanan terbaru di `TrackingPage.jsx` agar pelanggan bisa langsung klik untuk melacak tanpa mengetik ulang.
+- **DoD & Cara cek:** Setelah checkout berhasil lalu membuka `/track`, tombol ID pesanan terbaru muncul dan langsung memuat status pesanan saat diklik.
