@@ -136,3 +136,39 @@ export async function fetchOwnerMe() {
   const { data } = await api.get('/auth/me');
   return data.data.user;
 }
+
+/**
+ * Fetch paginated FIFO orders queue for Owner (`GET /api/v1/admin/orders`).
+ * Returns `{ orders, meta }`.
+ */
+export async function fetchAdminOrders({ status, page = 1, limit = 20 } = {}) {
+  const params = { page, limit };
+  if (status && status !== 'ALL') {
+    params.status = status;
+  }
+  const { data } = await api.get('/admin/orders', { params });
+  return {
+    orders: data.data || [],
+    meta: data.meta || { page, limit, total: 0 },
+  };
+}
+
+/**
+ * Fetch full order detail with Signed URL for payment proof (`GET /api/v1/admin/orders/:id`).
+ */
+export async function fetchAdminOrderDetail(orderId) {
+  const { data } = await api.get(`/admin/orders/${encodeURIComponent(orderId)}`);
+  return data.data;
+}
+
+/**
+ * Update an order status (`PATCH /api/v1/admin/orders/:id/status`).
+ */
+export async function updateAdminOrderStatus(orderId, { status, note } = {}) {
+  const payload = { status };
+  if (typeof note === 'string' && note.trim()) {
+    payload.note = note.trim();
+  }
+  const { data } = await api.patch(`/admin/orders/${encodeURIComponent(orderId)}/status`, payload);
+  return data.data;
+}
