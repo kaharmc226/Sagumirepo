@@ -1,7 +1,103 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, ClipboardList, LogOut } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AlertCircle, BarChart3, ClipboardList, LogOut, RefreshCw } from 'lucide-react';
+import { fetchOwnerMe, parseApiError } from '../lib/api';
+import {
+  OWNER_TOKEN_KEY,
+  OWNER_UNAUTHORIZED_EVENT,
+  clearOwnerSession,
+  getOwnerToken,
+  getOwnerUser,
+  setOwnerSession,
+} from '../lib/auth';
+import { useCart } from '../lib/CartContext';
+import { Button, Card, Loader } from './ui';
 
 export default function AdminLayout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { showToast } = useCart();
+
+  const token = getOwnerToken();
+  const [status, setStatus] = useState('checking'); // 'checking' | 'authenticated' | 'error'
+  const [verifyError, setVerifyError] = useState('');
+  const [owner, setOwner] = useState(() => getOwnerUser());
+  const verifySeqRef = useRef(0);
+
+  const verifySession = useCallback(async () => {
+    const activeToken = getOwnerToken();
+    if (!activeToken) return;
+
+    const seq = ++verifySeqRef.current;
+    setStatus('checking');
+    setVerifyError('');
+
+    try {
+      const verifiedUser = await fetchOwnerMe();
+      if (seq !== verifySeqRef.current) return;
+
+      const existing = getOwnerUser();
+      const mergedUser = {
+        ...(existing || {}),
+        ...verifiedUser,
+      };
+      setOwner(mergedUser);
+      setOwnerSession(activeToken, mergedUser);
+      setStatus('authenticated');
+    } catch (err) {
+      if (seq !== verifySeqRef.current) return;
+      if (err?.response?.status === 401) {
+        return;
+      }
+      const parsed = parseApiError(err);
+      setVerifyError(parsed.message);
+      setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!token) return undefined;
+
+    verifySession();
+
+    const handleUnauthorized = () => {
+      verifySeqRef.current += 1;
+      navigate('/admin/login', {
+        replace: true,
+        state: { reason: 'expired', from: location.pathname },
+      });
+    };
+
+    const handleStorage = (e) => {
+      if ((e.key === OWNER_TOKEN_KEY || e.key === null) && !getOwnerToken()) {
+        verifySeqRef.current += 1;
+        navigate('/admin/login', {
+          replace: true,
+          state: { from: location.pathname },
+        });
+      }
+    };
+
+    window.addEventListener(OWNER_UNAUTHORIZED_EVENT, handleUnauthorized);
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      verifySeqRef.current += 1;
+      window.removeEventListener(OWNER_UNAUTHORIZED_EVENT, handleUnauthorized);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [token, verifySession, navigate, location.pathname]);
+
+  if (!token) {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  }
+
+  function handleLogout() {
+    clearOwnerSession();
+    showToast('Berhasil keluar dari akun Owner');
+    navigate('/admin/login', { replace: true });
+  }
+
   const tabClass = ({ isActive }) =>
     `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
       isActive
@@ -24,20 +120,49 @@ export default function AdminLayout() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
-            Mockup UI · Sprint 1
-          </span>
-          <NavLink
-            to="/admin/login"
+          {owner?.email && (
+            <span className="rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800">
+              {owner.email}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Keluar</span>
-          </NavLink>
+          </button>
         </div>
       </div>
 
-      <Outlet />
+      {status === 'checking' && (
+        <Card className="p-6">
+          <Loader text="Memverifikasi sesi Owner..." />
+        </Card>
+      )}
+
+      {status === 'error' && (
+        <Card className="space-y-4 border-red-200 bg-red-50/60 p-6 text-center">
+          <AlertCircle className="mx-auto h-9 w-9 text-red-600" />
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-red-900">Gagal memverifikasi sesi</h2>
+            <p className="text-sm text-red-700">{verifyError}</p>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <Button size="sm" onClick={verifySession}>
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Coba Lagi</span>
+            </Button>
+            <Button size="sm" variant="outline" onClick={handleLogout}>
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Keluar</span>
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {status === 'authenticated' && <Outlet />}
     </div>
   );
 }

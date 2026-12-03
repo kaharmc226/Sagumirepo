@@ -1,10 +1,35 @@
 import axios from 'axios';
+import { getOwnerToken, notifyOwnerUnauthorized } from './auth';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api/v1',
   // 45s to accommodate Render free-tier cold starts in staging
   timeout: 45000,
 });
+
+api.interceptors.request.use((config) => {
+  const token = getOwnerToken();
+  const hasAuthHeader =
+    Boolean(config.headers?.Authorization) || Boolean(config.headers?.get?.('Authorization'));
+  if (token && !hasAuthHeader) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (err) => {
+    if (err?.response?.status === 401) {
+      const reqUrl = String(err?.config?.url || '');
+      if (!reqUrl.includes('/auth/login')) {
+        notifyOwnerUnauthorized();
+      }
+    }
+    return Promise.reject(err);
+  },
+);
 
 export function formatRupiah(amount) {
   return new Intl.NumberFormat('id-ID', {
@@ -93,4 +118,21 @@ export async function trackOrder(referenceCode) {
   const normalized = String(referenceCode || '').trim().toUpperCase();
   const { data } = await api.get(`/orders/track/${encodeURIComponent(normalized)}`);
   return data.data;
+}
+
+/**
+ * Authenticate Owner account (`POST /api/v1/auth/login`).
+ * Returns `{ token, user }`.
+ */
+export async function loginOwner({ email, password }) {
+  const { data } = await api.post('/auth/login', { email, password });
+  return data.data;
+}
+
+/**
+ * Verify and fetch the currently authenticated Owner (`GET /api/v1/auth/me`).
+ */
+export async function fetchOwnerMe() {
+  const { data } = await api.get('/auth/me');
+  return data.data.user;
 }
