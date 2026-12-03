@@ -174,10 +174,10 @@ test('8. GET /api/v1/auth/me with valid Bearer token returns authenticated owner
   });
 });
 
-test('9. GET /api/v1/admin/orders with valid Bearer token passes auth guard (returns 404 before BE-08)', async () => {
+test('9. GET /api/v1/admin/__auth-guard-probe with valid Bearer token passes auth guard (returns 404 NOT_FOUND)', async () => {
   assert.ok(validToken, 'Expected validToken from login test');
 
-  const res = await fetch(`${baseUrl}/api/v1/admin/orders`, {
+  const res = await fetch(`${baseUrl}/api/v1/admin/__auth-guard-probe`, {
     headers: { Authorization: `Bearer ${validToken}` },
   });
   const body = await res.json();
