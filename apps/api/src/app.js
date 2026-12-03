@@ -6,6 +6,7 @@ import productsRouter from './routes/products.routes.js';
 import uploadsRouter from './routes/uploads.routes.js';
 import ordersRouter from './routes/orders.routes.js';
 import authRouter from './routes/auth.routes.js';
+import adminOrdersRouter from './routes/adminOrders.routes.js';
 import { requireOwnerAuth } from './middleware/auth.js';
 
 const app = express();
@@ -36,6 +37,7 @@ app.use('/api/v1/auth', authRouter);
 
 // Protect all /api/v1/admin/* endpoints with Owner JWT authentication
 app.use('/api/v1/admin', requireOwnerAuth);
+app.use('/api/v1/admin/orders', adminOrdersRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
