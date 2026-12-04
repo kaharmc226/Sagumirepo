@@ -75,7 +75,7 @@
 |---|---|---|---|---|---|
 | `[x]` | `BE-07` | Auth JWT login Owner + proteksi route admin | Kahar | `BE-01` | [View](#be-07) |
 | `[x]` | `BE-08` | Admin orders: list FIFO, filter, detail, `PATCH status` + history | Kahar | `BE-05`, `BE-07` | [View](#be-08) |
-| `[ ]` | `BE-09` | Analytics endpoints (summary, sales-trend) | Kahar | `DS-03` | [View](#be-09) |
+| `[x]` | `BE-09` | Analytics endpoints (summary, sales-trend) | Kahar | `DS-03` | [View](#be-09) |
 | `[x]` | `FE-07` | Halaman login Owner | Annisa | `BE-07` | [View](#fe-07) |
 | `[x]` | `FE-08` | Dashboard antrian (list, detail, preview bukti, update status) | Annisa | `BE-08` | [View](#fe-08) |
 | `[ ]` | `FE-09` | Chart Recharts + halaman analytics + filter tanggal/produk | Annisa | `BE-09` | [View](#fe-09) |
