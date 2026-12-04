@@ -1,4 +1,4 @@
-"""RAG + Gemini chat service (starter AI-03 / AI-04)."""
+"""RAG + Gemini chat service (AI-03 / AI-04)."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ class ChatService:
     def __init__(self) -> None:
         self.retriever = KnowledgeRetriever(kb_path=settings.kb_path)
         self._system_prompt: str = ""
+        self._clients: dict[tuple[str, int], Any] = {}
 
     @property
     def is_loaded(self) -> bool:
@@ -26,6 +27,95 @@ class ChatService:
     def load(self) -> None:
         self.retriever.load()
         self._system_prompt = settings.prompt_path.read_text(encoding="utf-8").strip()
+
+    def _get_client(self, api_key: str, timeout_ms: int) -> Any:
+        cache_key = (api_key, timeout_ms)
+        client = self._clients.get(cache_key)
+        if client is None:
+            from google import genai
+            from google.genai import types
+
+            client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(timeout=timeout_ms),
+            )
+            self._clients[cache_key] = client
+        return client
+
+    def _retrieve_docs(
+        self,
+        message: str,
+        history: list[ChatHistoryItem] | None = None,
+        top_k: int = 4,
+    ) -> list[dict[str, Any]]:
+        docs = self.retriever.retrieve(message, top_k=top_k)
+
+        last_user_msg = ""
+        for item in reversed(history or []):
+            if item.role == "user" and item.content.strip():
+                last_user_msg = item.content.strip()
+                break
+
+        if last_user_msg and (len(docs) < 2 or len(message.split()) <= 6):
+            combined_query = f"{last_user_msg} {message}".strip()
+            followup_docs = self.retriever.retrieve(combined_query, top_k=top_k)
+            merged_by_id: dict[str, dict[str, Any]] = {}
+            for doc in [*docs, *followup_docs]:
+                doc_id = doc["id"]
+                existing = merged_by_id.get(doc_id)
+                if existing is None or doc.get("score", 0.0) > existing.get("score", 0.0):
+                    merged_by_id[doc_id] = doc
+            docs = sorted(
+                merged_by_id.values(),
+                key=lambda item: item.get("score", 0.0),
+                reverse=True,
+            )[:top_k]
+
+        return docs
+
+    def _normalize_history_turns(
+        self,
+        user_prompt: str,
+        history: list[ChatHistoryItem] | None = None,
+    ) -> list[tuple[str, str]]:
+        turns: list[tuple[str, str]] = []
+
+        for item in (history or [])[-6:]:
+            text = item.content.strip()
+            if not text:
+                continue
+            gemini_role = "model" if item.role == "assistant" else "user"
+            if not turns and gemini_role == "model":
+                continue
+            if turns and turns[-1][0] == gemini_role:
+                prev_role, prev_text = turns[-1]
+                turns[-1] = (prev_role, f"{prev_text}\n{text}")
+            else:
+                turns.append((gemini_role, text))
+
+        if turns and turns[-1][0] == "user":
+            prev_role, prev_text = turns[-1]
+            turns[-1] = (prev_role, f"{prev_text}\n\n{user_prompt}")
+        else:
+            turns.append(("user", user_prompt))
+
+        return turns
+
+    def _build_contents(
+        self,
+        user_prompt: str,
+        history: list[ChatHistoryItem] | None = None,
+    ) -> list[Any]:
+        from google.genai import types
+
+        turns = self._normalize_history_turns(user_prompt=user_prompt, history=history)
+        return [
+            types.Content(
+                role=role,
+                parts=[types.Part.from_text(text=text)],
+            )
+            for role, text in turns
+        ]
 
     def _build_context_block(self, docs: list[dict[str, Any]]) -> str:
         if not docs:
@@ -56,41 +146,32 @@ class ChatService:
         message: str,
         intent: str | None = None,
         history: list[ChatHistoryItem] | None = None,
+        api_key_override: str | None = None,
     ) -> tuple[str, list[str]]:
-        docs = self.retriever.retrieve(message, top_k=4)
+        docs = self._retrieve_docs(message, history=history, top_k=4)
         sources = [d["id"] for d in docs]
 
-        if not settings.has_gemini_key:
+        api_key = settings.gemini_api_key if api_key_override is None else api_key_override.strip()
+
+        if api_key_override is None and not settings.has_gemini_key:
             return self._fallback_answer(message, intent, docs), sources
 
         try:
-            from google import genai
+            if not api_key:
+                raise RuntimeError("Missing Gemini API key")
+
             from google.genai import types
 
-            client = genai.Client(api_key=settings.gemini_api_key)
+            timeout_ms = max(1000, int(settings.gemini_timeout_seconds * 1000))
+            client = self._get_client(api_key=api_key, timeout_ms=timeout_ms)
             context_block = self._build_context_block(docs)
-
-            contents: list[types.Content] = []
-            for item in (history or [])[-6:]:
-                gemini_role = "model" if item.role == "assistant" else "user"
-                contents.append(
-                    types.Content(
-                        role=gemini_role,
-                        parts=[types.Part.from_text(text=item.content)],
-                    )
-                )
 
             user_prompt = (
                 f"Intent terdeteksi: {intent or 'tidak_diketahui'}\n"
                 f"KONTEKS SAGUMI:\n{context_block}\n\n"
                 f"Pertanyaan pelanggan: {message}"
             )
-            contents.append(
-                types.Content(
-                    role="user",
-                    parts=[types.Part.from_text(text=user_prompt)],
-                )
-            )
+            contents = self._build_contents(user_prompt=user_prompt, history=history)
 
             response = client.models.generate_content(
                 model=settings.gemini_model,
@@ -116,4 +197,3 @@ class ChatService:
 
 
 chat_service = ChatService()
-

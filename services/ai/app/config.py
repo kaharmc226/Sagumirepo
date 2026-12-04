@@ -23,6 +23,7 @@ class Settings:
     ai_port: int = int(os.getenv("AI_PORT", "8000"))
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    gemini_timeout_seconds: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "20"))
     intent_confidence_threshold: float = float(
         os.getenv("INTENT_CONFIDENCE_THRESHOLD", "0.6")
     )
