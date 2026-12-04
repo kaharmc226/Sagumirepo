@@ -42,7 +42,7 @@
 | `[ ]` | `AI-01` | Eksperimen intent: LinearSVC vs LogReg | Raffi | `DS-04` | [View](#ai-01) |
 | `[x]` | `AI-02` | FastAPI `/classify-intent` + docs | Al-Fath | `AI-01`, `OPS-09` | [View](#ai-02) |
 | `[x]` | `AI-03` | Prompt template chatbot + knowledge base FAQ | Al-Fath | `OPS-07` | [View](#ai-03) |
-| `[ ]` | `AI-04` | Integrasi Gemini dasar via FastAPI `/chat` | Al-Fath | `AI-03`, `OPS-09` | [View](#ai-04) |
+| `[x]` | `AI-04` | Integrasi Gemini dasar via FastAPI `/chat` | Al-Fath | `AI-03`, `OPS-09` | [View](#ai-04) |
 
 ---
 
