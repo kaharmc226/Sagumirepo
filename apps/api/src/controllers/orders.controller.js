@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
+import { deductProductStocks, restoreProductStocks } from '../utils/stock.js';
 
 function generateReferenceCode() {
   const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
@@ -23,7 +24,7 @@ export async function createOrder(req, res, next) {
 
     const { data: products, error: productsError } = await supabase
       .from('products')
-      .select('id, name, price, is_available')
+      .select('id, name, price, stock, is_available')
       .in('id', productIds);
 
     if (productsError) {
@@ -36,15 +37,21 @@ export async function createOrder(req, res, next) {
 
     for (const productId of productIds) {
       const product = productMap.get(productId);
+      const qty = qtyByProductId.get(productId);
       if (!product) {
         invalidDetails.push({
           field: 'items',
           message: `Produk ${productId} tidak ditemukan`,
         });
-      } else if (!product.is_available) {
+      } else if (!product.is_available || product.stock <= 0) {
         invalidDetails.push({
           field: 'items',
-          message: `Produk "${product.name}" sedang tidak tersedia`,
+          message: `Produk "${product.name}" sedang tidak tersedia atau stok habis`,
+        });
+      } else if (product.stock < qty) {
+        invalidDetails.push({
+          field: 'items',
+          message: `Stok produk "${product.name}" tersisa ${product.stock}, tidak cukup untuk ${qty} item`,
         });
       }
     }
@@ -73,6 +80,8 @@ export async function createOrder(req, res, next) {
     const subtotal = orderItemsPayload.reduce((sum, item) => sum + item.line_total, 0);
     const shippingFee = 0;
     const total = subtotal + shippingFee;
+
+    const deductedStocks = await deductProductStocks(productIds, qtyByProductId, productMap);
 
     let order = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -103,6 +112,7 @@ export async function createOrder(req, res, next) {
         continue;
       }
 
+      await restoreProductStocks(deductedStocks);
       console.error('[Supabase] createOrder.insertOrder:', insertError);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal membuat pesanan');
     }
@@ -114,6 +124,7 @@ export async function createOrder(req, res, next) {
     if (itemsError) {
       console.error('[Supabase] createOrder.insertItems:', itemsError);
       await supabase.from('orders').delete().eq('id', order.id);
+      await restoreProductStocks(deductedStocks);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal menyimpan item pesanan');
     }
 
@@ -127,6 +138,7 @@ export async function createOrder(req, res, next) {
     if (historyError) {
       console.error('[Supabase] createOrder.insertHistory:', historyError);
       await supabase.from('orders').delete().eq('id', order.id);
+      await restoreProductStocks(deductedStocks);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
     }
 

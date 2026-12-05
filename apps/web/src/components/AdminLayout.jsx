@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, BarChart3, ClipboardList, LogOut, RefreshCw } from 'lucide-react';
+import { AlertCircle, BarChart3, ClipboardList, LogOut, Package, RefreshCw } from 'lucide-react';
 import { fetchOwnerMe, parseApiError } from '../lib/api';
 import {
   OWNER_TOKEN_KEY,
@@ -99,7 +99,7 @@ export default function AdminLayout() {
   }
 
   const tabClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
       isActive
         ? 'bg-sagumi-600 text-white shadow-sm'
         : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
@@ -111,7 +111,11 @@ export default function AdminLayout() {
         <div className="flex flex-wrap items-center gap-2">
           <NavLink to="/admin" end className={tabClass}>
             <ClipboardList className="h-4 w-4" />
-            <span>Antrian FIFO</span>
+            <span>Antrian Pesanan</span>
+          </NavLink>
+          <NavLink to="/admin/products" className={tabClass}>
+            <Package className="h-4 w-4" />
+            <span>Produk & Stok</span>
           </NavLink>
           <NavLink to="/admin/analytics" className={tabClass}>
             <BarChart3 className="h-4 w-4" />
@@ -119,7 +123,7 @@ export default function AdminLayout() {
           </NavLink>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {owner?.email && (
             <span className="rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800">
               {owner.email}
@@ -128,7 +132,7 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Keluar</span>

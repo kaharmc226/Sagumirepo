@@ -115,6 +115,8 @@
 | `[ ]` | `AI-11` | Model sentimen keluhan (≥2 kelas) | Raffi | `AI-05` | [View](#ai-11) |
 | `[ ]` | `AI-12` | Eksperimen SLM/LLM open-source lokal untuk generation | Al-Fath | `AI-09` | [View](#ai-12) |
 | `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
+| `[x]` | `BE-11` | CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal | Kahar | `BE-05`, `BE-07` | [View](#be-11) |
+| `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
 
 ---
 
@@ -632,3 +634,15 @@
   - Simpan 3–5 `reference_code` pesanan terbaru ke `localStorage` (misal key `sagumi_recent_orders`) setiap checkout sukses di `CheckoutPage.jsx`.
   - Tampilkan tombol preset/chip kode pesanan terbaru di `TrackingPage.jsx` agar pelanggan bisa langsung klik untuk melacak tanpa mengetik ulang.
 - **DoD & Cara cek:** Setelah checkout berhasil lalu membuka `/track`, tombol ID pesanan terbaru muncul dan langsung memuat status pesanan saat diklik.
+
+#### BE-11
+- **Task:** CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal
+- **PIC:** Kahar | **Depends:** `BE-05`, `BE-07` | **Branch:** `feat/owner-products-stock`
+- **File terkait:** `apps/api/db/schema.sql`, `apps/api/db/migrations/001_add_product_stock.sql`, `apps/api/src/controllers/adminProducts.controller.js`, `apps/api/src/routes/adminProducts.routes.js`, `apps/api/src/validators/adminProducts.validator.js`, `apps/api/src/utils/productImageStorage.js`, `apps/api/src/utils/stock.js`, `apps/api/src/controllers/orders.controller.js`, `apps/api/src/controllers/adminOrders.controller.js`, `apps/api/tests/adminProducts.test.js`
+- **DoD & Cara cek:** Kolom `stock` termigrasi, endpoint CRUD & upload foto `800×800` WebP (bucket `product-images`) aktif di bawah JWT Owner, checkout mengurangi stok secara atomik, pembatalan `DIBATALKAN` mengembalikan stok, dan seluruh test `npm test --workspace @sagumi/api` lulus.
+
+#### FE-12
+- **Task:** Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout
+- **PIC:** Kahar / Annisa | **Depends:** `BE-11`, `FE-08` | **Branch:** `feat/owner-products-stock`
+- **File terkait:** `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/App.jsx`, `apps/web/src/lib/api.js`, `apps/web/src/lib/CartContext.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`
+- **DoD & Cara cek:** Owner dapat mengelola stok, ketersediaan, serta upload foto produk 1:1 di `/admin/products` tanpa overflow di Desktop/Mobile; katalog, detail produk, keranjang, dan checkout menampilkan stok langsung serta badge `Habis`.

@@ -5,7 +5,7 @@ export async function listProducts(req, res, next) {
   try {
     let query = supabase
       .from('products')
-      .select('id, name, slug, description, price, image_url, is_available')
+      .select('id, name, slug, description, price, image_url, stock, is_available')
       .order('created_at', { ascending: true });
 
     if (req.query.available === 'true') {
@@ -32,7 +32,7 @@ export async function getProductBySlug(req, res, next) {
     const { slug } = req.params;
     const { data, error } = await supabase
       .from('products')
-      .select('id, name, slug, description, price, image_url, is_available')
+      .select('id, name, slug, description, price, image_url, stock, is_available')
       .eq('slug', slug)
       .maybeSingle();
 

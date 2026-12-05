@@ -13,14 +13,37 @@ export function CartProvider({ children }) {
   }
 
   function addItem(product, qty = 1) {
+    if (!product.is_available || (typeof product.stock === 'number' && product.stock <= 0)) {
+      showToast(`Maaf, stok ${product.name} sedang habis`);
+      return;
+    }
+
+    const maxStock = typeof product.stock === 'number' ? product.stock : Infinity;
+    const existing = items.find((i) => i.id === product.id);
+    const currentQty = existing ? existing.qty : 0;
+    const targetQty = Math.min(currentQty + qty, maxStock);
+
+    if (targetQty <= currentQty) {
+      showToast(`Maksimal stok ${product.name} (${maxStock} pcs) sudah di keranjang`);
+      return;
+    }
+
+    const addedQty = targetQty - currentQty;
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
-      if (existing) {
-        return prev.map((i) => (i.id === product.id ? { ...i, qty: i.qty + qty } : i));
+      const found = prev.find((i) => i.id === product.id);
+      if (found) {
+        return prev.map((i) =>
+          i.id === product.id ? { ...i, ...product, qty: Math.min(i.qty + qty, maxStock) } : i,
+        );
       }
-      return [...prev, { ...product, qty }];
+      return [...prev, { ...product, qty: addedQty }];
     });
-    showToast(`${qty}x ${product.name} ditambahkan ke keranjang`);
+
+    if (currentQty + qty > maxStock) {
+      showToast(`Ditambahkan ${addedQty}x ${product.name} (maks. sisa stok ${maxStock})`);
+    } else {
+      showToast(`${addedQty}x ${product.name} ditambahkan ke keranjang`);
+    }
   }
 
   function updateQty(id, qty) {
@@ -28,7 +51,19 @@ export function CartProvider({ children }) {
       setItems((prev) => prev.filter((i) => i.id !== id));
       return;
     }
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty } : i)));
+
+    const target = items.find((i) => i.id === id);
+    const maxStock = typeof target?.stock === 'number' ? target.stock : Infinity;
+    if (maxStock <= 0) {
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      return;
+    }
+
+    const clampedQty = Math.min(qty, maxStock);
+    if (qty > maxStock) {
+      showToast(`Stok ${target.name} hanya tersisa ${maxStock} pcs`);
+    }
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: clampedQty } : i)));
   }
 
   function clearCart() {
