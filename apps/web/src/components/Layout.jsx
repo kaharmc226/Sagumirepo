@@ -46,7 +46,7 @@ export default function Layout() {
             </Link>
           ) : (
             <nav className="flex items-center gap-1 sm:gap-2">
-              <NavLink to="/" end className={navClass}>
+              <NavLink to="/katalog" className={navClass}>
                 <Store className="h-4 w-4" />
                 <span>Katalog</span>
               </NavLink>

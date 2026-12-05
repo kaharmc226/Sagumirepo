@@ -193,7 +193,7 @@ export default function CheckoutPage() {
           <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
             <Button>Lacak Pesanan</Button>
           </Link>
-          <Link to="/">
+          <Link to="/katalog">
             <Button variant="outline">Kembali ke Katalog</Button>
           </Link>
         </div>
@@ -210,7 +210,7 @@ export default function CheckoutPage() {
       {items.length === 0 ? (
         <Card className="p-8 text-center">
           <p className="text-stone-600">Keranjang belanja masih kosong.</p>
-          <Link to="/" className="mt-3 inline-block text-sm font-medium text-sagumi-700 underline">
+          <Link to="/katalog" className="mt-3 inline-block text-sm font-medium text-sagumi-700 underline">
             Pilih produk di Katalog
           </Link>
         </Card>

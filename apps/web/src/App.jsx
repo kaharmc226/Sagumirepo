@@ -10,6 +10,7 @@ import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminAnalyticsPage from './pages/AdminAnalyticsPage';
 import AdminProductsPage from './pages/AdminProductsPage';
+import LandingPage from './pages/LandingPage';
 
 export default function App() {
   return (
@@ -17,7 +18,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<CatalogPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/katalog" element={<CatalogPage />} />
             <Route path="/products/:slug" element={<ProductDetailPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/track" element={<TrackingPage />} />

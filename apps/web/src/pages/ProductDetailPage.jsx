@@ -36,7 +36,7 @@ export default function ProductDetailPage() {
     return (
       <Card className="p-8 text-center">
         <p className="text-stone-600">Produk tidak ditemukan.</p>
-        <Link to="/" className="mt-3 inline-block text-sm font-medium text-sagumi-700 underline">
+        <Link to="/katalog" className="mt-3 inline-block text-sm font-medium text-sagumi-700 underline">
           Kembali ke Katalog
         </Link>
       </Card>
@@ -50,7 +50,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-900">
+      <Link to="/katalog" className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-900">
         <ArrowLeft className="h-4 w-4" />
         <span>Kembali ke Katalog</span>
       </Link>
