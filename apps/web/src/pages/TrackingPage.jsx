@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Loader2, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
 import { formatDateTime, formatRupiah, parseApiError, trackOrder } from '../lib/api';
 import { Button, Card, Input, Loader, StatusBadge } from '../components/ui';
+import { getRecentOrders } from '../lib/recentOrders';
 
 const ORDER_STEPS = ['MENUNGGU_KONFIRMASI', 'DIPROSES', 'SIAP_DIKIRIM', 'SELESAI'];
 
@@ -20,6 +21,7 @@ export default function TrackingPage() {
   const [error, setError] = useState(null);
   const [lastSearchedCode, setLastSearchedCode] = useState('');
   const requestSeqRef = useRef(0);
+    const [recentOrders] = useState(getRecentOrders);
 
   const fetchOrder = useCallback(async (targetCode) => {
     const normalized = String(targetCode || '').trim().toUpperCase();
@@ -118,6 +120,25 @@ export default function TrackingPage() {
           </Button>
         </form>
         <p className="text-xs text-stone-500">Format kode referensi: SGM-YYYYMMDD-XXXX</p>
+        {recentOrders.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {recentOrders.map((item) => (
+              <Button
+                key={item}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (item === urlCode) fetchOrder(item);
+                  else if (routeCode) navigate(`/track?code=${encodeURIComponent(item)}`);
+                  else setSearchParams({ code: item });
+                }}
+              >
+                {item}
+              </Button>
+            ))}
+          </div>
+        )}
       </Card>
 
       {loading && (

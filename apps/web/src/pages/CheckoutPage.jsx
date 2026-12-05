@@ -4,6 +4,7 @@ import { CheckCircle2, Copy, Loader2, RefreshCw, Trash2, Upload } from 'lucide-r
 import { useCart } from '../lib/CartContext';
 import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
 import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
+import { saveRecentOrder } from '../lib/recentOrders';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -135,6 +136,7 @@ export default function CheckoutPage() {
         paymentProofUrl: paymentProofPath,
       });
       const created = await createOrder(payload);
+      saveRecentOrder(created.reference_code);
       setSubmittedOrder(created);
       clearCart();
       showToast('Pesanan berhasil dibuat');
