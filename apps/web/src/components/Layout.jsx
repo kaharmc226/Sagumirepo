@@ -1,52 +1,75 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { ShoppingBag, Search, LayoutDashboard, Store } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ExternalLink, LayoutDashboard, Search, ShoppingBag, Store } from 'lucide-react';
 import { useCart } from '../lib/CartContext';
 import { Toast } from './ui';
 import ChatWidget from './ChatWidget';
 
 export default function Layout() {
   const { totalItems, toast } = useCart();
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   const navClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+    `inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors sm:px-3 ${
       isActive ? 'bg-sagumi-100 text-sagumi-900' : 'text-stone-600 hover:bg-stone-100'
     }`;
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-bold text-sagumi-800">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sagumi-600 text-white shadow-sm">
-              S
-            </span>
-            <span className="text-lg tracking-tight">Sagumi</span>
-          </Link>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Link
+              to={isAdminRoute ? '/admin' : '/'}
+              className="flex items-center gap-2 font-bold text-sagumi-800"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sagumi-600 text-white shadow-sm">
+                S
+              </span>
+              <span className="text-lg tracking-tight">Sagumi</span>
+            </Link>
+            {isAdminRoute && (
+              <span className="rounded-full bg-sagumi-100 px-2 py-0.5 text-[11px] font-medium text-sagumi-800">
+                Owner
+              </span>
+            )}
+          </div>
 
-          <nav className="flex items-center gap-1 sm:gap-2">
-            <NavLink to="/" end className={navClass}>
-              <Store className="h-4 w-4" />
-              <span>Katalog</span>
-            </NavLink>
-            <NavLink to="/track" className={navClass}>
-              <Search className="h-4 w-4" />
-              <span className="hidden sm:inline">Lacak Pesanan</span>
-              <span className="sm:hidden">Lacak</span>
-            </NavLink>
-            <NavLink to="/checkout" className={navClass}>
-              <ShoppingBag className="h-4 w-4" />
-              <span>Keranjang</span>
-              {totalItems > 0 && (
-                <span className="rounded-full bg-sagumi-600 px-1.5 py-0.5 text-xs text-white">
-                  {totalItems}
-                </span>
-              )}
-            </NavLink>
-            <NavLink to="/admin" className={navClass}>
-              <LayoutDashboard className="h-4 w-4" />
-              <span className="hidden sm:inline">Owner</span>
-            </NavLink>
-          </nav>
+          {isAdminRoute ? (
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+            >
+              <Store className="h-3.5 w-3.5 text-sagumi-600" />
+              <span>Lihat Toko</span>
+              <ExternalLink className="h-3 w-3 text-stone-400" />
+            </Link>
+          ) : (
+            <nav className="flex items-center gap-1 sm:gap-2">
+              <NavLink to="/" end className={navClass}>
+                <Store className="h-4 w-4" />
+                <span>Katalog</span>
+              </NavLink>
+              <NavLink to="/track" className={navClass}>
+                <Search className="h-4 w-4" />
+                <span className="hidden sm:inline">Lacak Pesanan</span>
+                <span className="sm:hidden">Lacak</span>
+              </NavLink>
+              <NavLink to="/checkout" className={navClass}>
+                <ShoppingBag className="h-4 w-4" />
+                <span className="hidden sm:inline">Keranjang</span>
+                {totalItems > 0 && (
+                  <span className="rounded-full bg-sagumi-600 px-1.5 py-0.5 text-xs text-white">
+                    {totalItems}
+                  </span>
+                )}
+              </NavLink>
+              <NavLink to="/admin" className={navClass}>
+                <LayoutDashboard className="h-4 w-4" />
+                <span className="hidden sm:inline">Owner</span>
+              </NavLink>
+            </nav>
+          )}
         </div>
       </header>
 
@@ -59,7 +82,7 @@ export default function Layout() {
       </footer>
 
       <Toast message={toast} />
-      <ChatWidget />
+      {!isAdminRoute && <ChatWidget />}
     </div>
   );
 }

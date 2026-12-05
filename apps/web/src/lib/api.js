@@ -172,3 +172,39 @@ export async function updateAdminOrderStatus(orderId, { status, note } = {}) {
   const { data } = await api.patch(`/admin/orders/${encodeURIComponent(orderId)}/status`, payload);
   return data.data;
 }
+
+/**
+ * Fetch catalog products (`GET /api/v1/products`).
+ */
+export async function fetchProductsList() {
+  const { data } = await api.get('/products');
+  return data.data || [];
+}
+
+function buildAnalyticsParams({ startDate, endDate, productId } = {}) {
+  const params = {};
+  if (startDate) params.start_date = startDate;
+  if (endDate) params.end_date = endDate;
+  if (productId && productId !== 'all') params.product_id = productId;
+  return params;
+}
+
+/**
+ * Fetch Owner analytics KPI summary (`GET /api/v1/admin/analytics/summary`).
+ */
+export async function fetchAdminAnalyticsSummary(filters = {}) {
+  const { data } = await api.get('/admin/analytics/summary', {
+    params: buildAnalyticsParams(filters),
+  });
+  return data.data;
+}
+
+/**
+ * Fetch Owner daily sales trend (`GET /api/v1/admin/analytics/sales-trend`).
+ */
+export async function fetchAdminSalesTrend(filters = {}) {
+  const { data } = await api.get('/admin/analytics/sales-trend', {
+    params: buildAnalyticsParams(filters),
+  });
+  return data.data;
+}
