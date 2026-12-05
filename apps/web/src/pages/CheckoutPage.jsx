@@ -352,33 +352,43 @@ export default function CheckoutPage() {
           <Card className="flex flex-col justify-between space-y-4 p-5">
             <div className="space-y-3">
               <h2 className="font-semibold text-stone-900">Ringkasan Pesanan</h2>
-              {items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between gap-2 text-sm">
-                  <div>
-                    <p className="font-medium text-stone-900">{item.name}</p>
-                    <p className="text-xs text-stone-500">{formatRupiah(item.price)}</p>
+              {items.map((item) => {
+                const maxStock = typeof item.stock === 'number' ? item.stock : Infinity;
+                const atStockLimit = item.qty >= maxStock;
+
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-2 text-sm">
+                    <div>
+                      <p className="font-medium text-stone-900">{item.name}</p>
+                      <p className="text-xs text-stone-500">
+                        {formatRupiah(item.price)}
+                        {typeof item.stock === 'number' && (
+                          <span className="ml-2 text-stone-400">· Sisa stok: {item.stock}</span>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => updateQty(item.id, item.qty - 1)}
+                        className="h-7 w-7 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
+                      >
+                        -
+                      </button>
+                      <span className="w-5 text-center text-xs">{item.qty}</span>
+                      <button
+                        type="button"
+                        disabled={isSubmitting || atStockLimit}
+                        onClick={() => updateQty(item.id, item.qty + 1)}
+                        className="h-7 w-7 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => updateQty(item.id, item.qty - 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
-                    >
-                      -
-                    </button>
-                    <span className="w-5 text-center text-xs">{item.qty}</span>
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => updateQty(item.id, item.qty + 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
               {fieldErrors.items && <p className="text-xs text-red-600">{fieldErrors.items}</p>}
             </div>
 

@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
+import { restoreProductStocks } from '../utils/stock.js';
 import {
   ALLOWED_STATUS_TRANSITIONS,
   ORDER_STATUSES,
@@ -240,6 +241,22 @@ export async function updateAdminOrderStatus(req, res, next) {
       console.error('[Supabase] updateAdminOrderStatus.history:', historyError);
       await supabase.from('orders').update({ status: order.status }).eq('id', id);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
+    }
+
+    if (nextStatus === 'DIBATALKAN') {
+      const { data: orderItems, error: orderItemsError } = await supabase
+        .from('order_items')
+        .select('product_id, qty')
+        .eq('order_id', id);
+
+      if (orderItemsError) {
+        console.error('[Supabase] updateAdminOrderStatus.restoreFetch:', orderItemsError);
+      } else if (orderItems && orderItems.length > 0) {
+        const itemsToRestore = orderItems
+          .filter((item) => item.product_id && item.qty > 0)
+          .map((item) => ({ productId: item.product_id, qty: item.qty }));
+        await restoreProductStocks(itemsToRestore);
+      }
     }
 
     return res.json({

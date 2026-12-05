@@ -208,3 +208,47 @@ export async function fetchAdminSalesTrend(filters = {}) {
   });
   return data.data;
 }
+
+/**
+ * Fetch all products for Owner management (`GET /api/v1/admin/products`).
+ */
+export async function fetchAdminProducts() {
+  const { data } = await api.get('/admin/products');
+  return data.data || [];
+}
+
+/**
+ * Create a new product (`POST /api/v1/admin/products`).
+ */
+export async function createAdminProduct(payload) {
+  const { data } = await api.post('/admin/products', payload);
+  return data.data;
+}
+
+/**
+ * Update product fields or stock (`PATCH /api/v1/admin/products/:id`).
+ */
+export async function updateAdminProduct(productId, payload) {
+  const { data } = await api.patch(`/admin/products/${encodeURIComponent(productId)}`, payload);
+  return data.data;
+}
+
+/**
+ * Delete unused product or soft-deactivate ordered product (`DELETE /api/v1/admin/products/:id`).
+ */
+export async function deleteAdminProduct(productId) {
+  const { data } = await api.delete(`/admin/products/${encodeURIComponent(productId)}`);
+  return data.data;
+}
+
+/**
+ * Upload & auto-normalize (800x800 WebP) a product photo (`POST /api/v1/admin/products/upload-image`).
+ */
+export async function uploadAdminProductImage(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const { data } = await api.post('/admin/products/upload-image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.data;
+}

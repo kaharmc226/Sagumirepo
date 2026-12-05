@@ -11,12 +11,12 @@ export default function CatalogPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [usingMock, setUsingMock] = useState(false);
-  const { addItem } = useCart();
+  const { items, addItem } = useCart();
 
   useEffect(() => {
     let active = true;
     api
-      .get('/products?available=true')
+      .get('/products')
       .then((res) => {
         if (!active) return;
         setProducts(res.data?.data || []);
@@ -91,46 +91,87 @@ export default function CatalogPage() {
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProducts.map((product) => (
-            <Card key={product.id} className="flex flex-col overflow-hidden transition-shadow hover:shadow-md">
-              <Link
-                to={`/products/${product.slug}`}
-                className="flex h-44 items-center justify-center bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 px-4 text-center text-sagumi-800"
-              >
-                {product.image_url ? (
-                  <img
-                    src={product.image_url}
-                    alt={product.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="text-sm font-semibold">{product.name}</span>
-                )}
-              </Link>
+          {filteredProducts.map((product) => {
+            const hasNumericStock = typeof product.stock === 'number';
+            const isOutOfStock = !product.is_available || (hasNumericStock && product.stock <= 0);
+            const inCartQty = items.find((i) => i.id === product.id)?.qty || 0;
+            const reachedCartLimit = hasNumericStock && inCartQty >= product.stock;
 
-              <div className="flex flex-1 flex-col p-4">
+            return (
+              <Card
+                key={product.id}
+                className="flex flex-col overflow-hidden transition-shadow hover:shadow-md"
+              >
                 <Link
                   to={`/products/${product.slug}`}
-                  className="text-base font-semibold text-stone-900 hover:text-sagumi-700"
+                  className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800"
                 >
-                  {product.name}
+                  {product.image_url ? (
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className={`h-full w-full object-cover ${isOutOfStock ? 'opacity-60 grayscale-[30%]' : ''}`}
+                    />
+                  ) : (
+                    <span className={`px-4 text-sm font-semibold ${isOutOfStock ? 'opacity-60' : ''}`}>
+                      {product.name}
+                    </span>
+                  )}
+                  {isOutOfStock && (
+                    <span className="absolute right-3 top-3 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700 shadow-sm">
+                      Habis
+                    </span>
+                  )}
                 </Link>
-                <p className="mt-1 line-clamp-2 flex-1 text-sm text-stone-500">
-                  {product.description}
-                </p>
 
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-base font-bold text-sagumi-700">
-                    {formatRupiah(product.price)}
-                  </span>
-                  <Button size="sm" onClick={() => addItem(product, 1)}>
-                    <Plus className="h-4 w-4" />
-                    <span>Tambah</span>
-                  </Button>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      to={`/products/${product.slug}`}
+                      className="text-base font-semibold text-stone-900 hover:text-sagumi-700"
+                    >
+                      {product.name}
+                    </Link>
+                    {!isOutOfStock && hasNumericStock && product.stock <= 5 && (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Sisa {product.stock}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 line-clamp-2 flex-1 text-sm text-stone-500">
+                    {product.description}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <div>
+                      <span className="block text-base font-bold text-sagumi-700">
+                        {formatRupiah(product.price)}
+                      </span>
+                      {hasNumericStock && (
+                        <span
+                          className={`text-xs ${
+                            isOutOfStock ? 'font-medium text-red-600' : 'text-stone-400'
+                          }`}
+                        >
+                          {isOutOfStock ? 'Stok habis' : `Stok: ${product.stock}`}
+                        </span>
+                      )}
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={isOutOfStock || reachedCartLimit}
+                      onClick={() => addItem(product, 1)}
+                    >
+                      {!isOutOfStock && !reachedCartLimit && <Plus className="h-4 w-4" />}
+                      <span>
+                        {isOutOfStock ? 'Habis' : reachedCartLimit ? 'Maks. Stok' : 'Tambah'}
+                      </span>
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
