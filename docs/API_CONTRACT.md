@@ -80,6 +80,7 @@ Mengambil daftar produk yang tersedia untuk ditampilkan di katalog.
       "description": "Cemilan sagu renyah khas Kendari.",
       "price": 15000,
       "image_url": "https://...",
+      "stock": 20,
       "is_available": true
     }
   ]
@@ -253,6 +254,7 @@ Memperbarui status pesanan dan mencatat log ke `order_status_history`.
 }
 ```
 - **Response `200`:** `{ "id": "uuid", "status": "DIPROSES", "updated_at": "..." }`.
+- **Catatan stok:** Transisi status ke `DIBATALKAN` otomatis mengembalikan `products.stock` sesuai `qty` tiap item pada pesanan tersebut.
 - **Error:** `400 INVALID_STATUS_TRANSITION`, `404 NOT_FOUND`.
 
 ---
@@ -301,12 +303,13 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 
 ---
 
-### 3.4 CRUD Produk (Admin)
+### 3.4 CRUD Produk & Upload Foto (Admin)
 
-- `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false`).
-- `POST /api/v1/admin/products` — tambah produk (`name`, `slug`, `description`, `price`, `image_url`, `is_available`).
-- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/ketersediaan produk.
-- `DELETE /api/v1/admin/products/:id` — hapus produk (atau nonaktifkan via `is_available: false` jika sudah memiliki riwayat order).
+- `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false` dan kolom `stock`).
+- `POST /api/v1/admin/products/upload-image` — unggah foto produk (`multipart/form-data` field `file`; JPG/PNG/WebP maks. **5 MB**). Gambar otomatis di-auto-orient EXIF, di-crop 1:1 (`800×800`), dan dikonversi ke WebP ke bucket publik Supabase (`product-images`), mengembalikan `{ image_url, file_path, width, height, format, size_bytes }`.
+- `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock`, `image_url`, `is_available`).
+- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock`/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
+- `DELETE /api/v1/admin/products/:id` — hapus permanen produk (beserta foto managed-nya) bila belum pernah dipesan, atau *soft-deactivate* (`is_available: false`, `stock: 0`) jika sudah memiliki riwayat order.
 
 ---
 
