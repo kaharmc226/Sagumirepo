@@ -1,5 +1,7 @@
 # Folder internal perencanaan & resource
 .ASAH/
+docs/USER_PERSONAS.md
+docs/UX_AUDIT_*.md
 
 # OS files
 .DS_Store

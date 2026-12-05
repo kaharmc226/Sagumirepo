@@ -201,6 +201,15 @@ test('2. GET /api/v1/admin/orders returns FIFO order (created_at ASC) with items
   assert.equal(json.meta.page, 1);
   assert.equal(json.meta.limit, 100);
   assert.ok(json.meta.total >= 2);
+  assert.equal(typeof json.meta.status_counts?.ALL, 'number');
+  const summedCounts =
+    (json.meta.status_counts.MENUNGGU_KONFIRMASI ?? 0) +
+    (json.meta.status_counts.DIPROSES ?? 0) +
+    (json.meta.status_counts.SIAP_DIKIRIM ?? 0) +
+    (json.meta.status_counts.SELESAI ?? 0) +
+    (json.meta.status_counts.DIBATALKAN ?? 0);
+  assert.equal(json.meta.status_counts.ALL, summedCounts);
+  assert.ok(json.meta.status_counts.MENUNGGU_KONFIRMASI >= 2);
 
   const idxA = json.data.findIndex((o) => o.id === orderA.id);
   const idxB = json.data.findIndex((o) => o.id === orderB.id);
@@ -233,6 +242,7 @@ test('3. GET /api/v1/admin/orders supports status filter & pagination, and rejec
   assert.equal(filteredRes.status, 200);
   assert.equal(filteredJson.success, true);
   assert.equal(filteredJson.data.length, 1);
+  assert.ok(filteredJson.meta.status_counts?.ALL >= filteredJson.meta.total);
   assert.equal(filteredJson.data[0].status, 'MENUNGGU_KONFIRMASI');
   assert.equal(filteredJson.meta.page, 1);
   assert.equal(filteredJson.meta.limit, 1);
