@@ -115,7 +115,7 @@ export default function AdminLayout() {
           </NavLink>
           <NavLink to="/admin/analytics" className={tabClass}>
             <BarChart3 className="h-4 w-4" />
-            <span>Analytics &amp; Forecast</span>
+            <span>Laporan Penjualan</span>
           </NavLink>
         </div>
 

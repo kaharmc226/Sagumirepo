@@ -78,7 +78,7 @@
 | `[x]` | `BE-09` | Analytics endpoints (summary, sales-trend) | Kahar | `DS-03` | [View](#be-09) |
 | `[x]` | `FE-07` | Halaman login Owner | Annisa | `BE-07` | [View](#fe-07) |
 | `[x]` | `FE-08` | Dashboard antrian (list, detail, preview bukti, update status) | Annisa | `BE-08` | [View](#fe-08) |
-| `[ ]` | `FE-09` | Chart Recharts + halaman analytics + filter tanggal/produk | Annisa | `BE-09` | [View](#fe-09) |
+| `[x]` | `FE-09` | Chart Recharts + halaman analytics + filter tanggal/produk | Annisa | `BE-09` | [View](#fe-09) |
 | `[ ]` | `AI-09` | RAG: embedding katalog/FAQ + FAISS + integrasi `/chat` | Raffi | `AI-06`, `AI-03` | [View](#ai-09) |
 | `[ ]` | `AI-10` | Deploy & hardening service FastAPI (classify + chat) | Al-Fath | `AI-02`, `AI-06` | [View](#ai-10) |
 | `[ ]` | `DS-06` | Model forecast stok (MA vs regresi) + MAE/RMSE | Fatih | `DS-03` | [View](#ds-06) |

@@ -1,4 +1,18 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  BarChart3,
+  Boxes,
+  Calendar,
+  Package,
+  RefreshCw,
+  ShoppingBag,
+  Sparkles,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -9,172 +23,614 @@ import {
   YAxis,
 } from 'recharts';
 import {
-  MOCK_ANALYTICS_SUMMARY,
-  MOCK_PRODUCTS,
-  MOCK_SALES_TREND,
-  MOCK_STOCK_FORECAST,
-} from '../lib/mockData';
-import { formatRupiah } from '../lib/api';
-import { Card } from '../components/ui';
+  fetchAdminAnalyticsSummary,
+  fetchAdminSalesTrend,
+  fetchProductsList,
+  formatRupiah,
+  parseApiError,
+} from '../lib/api';
+import { Button, Card, Loader } from '../components/ui';
+
+function toUtcIsoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function shiftUtcDays(days) {
+  const now = new Date();
+  const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return toUtcIsoDate(new Date(todayUtcMs + days * 86_400_000));
+}
+
+function formatShortDateId(isoDate) {
+  if (!isoDate) return '-';
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function formatFullDateId(isoDate) {
+  if (!isoDate) return '-';
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function formatDayMonthWeekdayId(isoDate) {
+  if (!isoDate) return '-';
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function formatYAxisTick(value, metric) {
+  if (metric === 'total_orders') {
+    return `${Math.round(value)}`;
+  }
+  if (value === 0) return 'Rp 0';
+  if (value >= 1_000_000) {
+    const jt = value / 1_000_000;
+    return `Rp ${Number.isInteger(jt) ? jt : jt.toFixed(1)}jt`;
+  }
+  if (value >= 1_000) {
+    return `Rp ${Math.round(value / 1_000)}rb`;
+  }
+  return `Rp ${value}`;
+}
+
+function SalesTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+
+  return (
+    <div className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs shadow-lg">
+      <p className="font-semibold text-stone-900">{formatFullDateId(point.date)}</p>
+      <div className="mt-1.5 space-y-1 text-stone-600">
+        <p className="flex items-center justify-between gap-4">
+          <span>Omzet</span>
+          <span className="font-semibold text-sagumi-700">{formatRupiah(point.total_revenue)}</span>
+        </p>
+        <p className="flex items-center justify-between gap-4">
+          <span>Pesanan</span>
+          <span className="font-semibold text-stone-900">{point.total_orders} pesanan</span>
+        </p>
+        <p className="flex items-center justify-between gap-4">
+          <span>Terjual</span>
+          <span className="font-semibold text-stone-900">{point.total_qty} pcs</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const PERIOD_OPTIONS = [
+  { id: '7d', label: '7 Hari Terakhir' },
+  { id: '30d', label: '30 Hari Terakhir' },
+  { id: 'custom', label: 'Pilih Tanggal' },
+];
 
 export default function AdminAnalyticsPage() {
-  const [range, setRange] = useState('7d');
+  const [activeTab, setActiveTab] = useState('sales'); // 'sales' | 'forecast'
+  const [periodMode, setPeriodMode] = useState('30d');
+  const [customStartDate, setCustomStartDate] = useState(() => shiftUtcDays(-6));
+  const [customEndDate, setCustomEndDate] = useState(() => shiftUtcDays(0));
   const [selectedProduct, setSelectedProduct] = useState('all');
+  const [chartMetric, setChartMetric] = useState('total_revenue'); // 'total_revenue' | 'total_orders'
 
-  const multiplier = selectedProduct === 'all' ? 1 : 0.35;
-  const chartData = MOCK_SALES_TREND.points.map((pt) => ({
-    ...pt,
-    total_revenue: Math.round(pt.total_revenue * multiplier),
-    total_orders: Math.max(1, Math.round(pt.total_orders * multiplier)),
-  }));
+  const [products, setProducts] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [trendPoints, setTrendPoints] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const reqSeqRef = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    fetchProductsList()
+      .then((list) => {
+        if (active) setProducts(list);
+      })
+      .catch(() => {
+        // Keep dropdown usable with "Semua Produk" if catalog list fails silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const customDateError = useMemo(() => {
+    if (periodMode !== 'custom') return '';
+    if (!customStartDate || !customEndDate) {
+      return 'Pilih tanggal mulai dan tanggal akhir terlebih dahulu.';
+    }
+    if (customStartDate > customEndDate) {
+      return 'Tanggal mulai tidak boleh lebih besar dari tanggal akhir.';
+    }
+    return '';
+  }, [periodMode, customStartDate, customEndDate]);
+
+  const effectiveRange = useMemo(() => {
+    const today = shiftUtcDays(0);
+    if (periodMode === '7d') {
+      return { startDate: shiftUtcDays(-6), endDate: today, label: '7 hari terakhir' };
+    }
+    if (periodMode === '30d') {
+      return { startDate: shiftUtcDays(-29), endDate: today, label: '30 hari terakhir' };
+    }
+    return {
+      startDate: customStartDate,
+      endDate: customEndDate,
+      label: `${formatShortDateId(customStartDate)} – ${formatShortDateId(customEndDate)}`,
+    };
+  }, [periodMode, customStartDate, customEndDate]);
+
+  const loadAnalytics = useCallback(async () => {
+    if (customDateError) return;
+
+    const seq = ++reqSeqRef.current;
+    setLoading(true);
+    setError('');
+
+    const filters = {
+      startDate: effectiveRange.startDate,
+      endDate: effectiveRange.endDate,
+      productId: selectedProduct,
+    };
+
+    try {
+      const [summaryData, trendData] = await Promise.all([
+        fetchAdminAnalyticsSummary(filters),
+        fetchAdminSalesTrend(filters),
+      ]);
+      if (seq !== reqSeqRef.current) return;
+      setSummary(summaryData);
+      setTrendPoints(trendData?.points || []);
+    } catch (err) {
+      if (seq !== reqSeqRef.current) return;
+      if (err?.response?.status === 401) return;
+      setError(parseApiError(err).message);
+    } finally {
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [effectiveRange.startDate, effectiveRange.endDate, selectedProduct, customDateError]);
+
+  useEffect(() => {
+    if (activeTab === 'sales') {
+      loadAnalytics();
+    }
+  }, [activeTab, loadAnalytics]);
+
+  const hasChartData = useMemo(
+    () => trendPoints.some((pt) => pt.total_revenue > 0 || pt.total_orders > 0),
+    [trendPoints],
+  );
+
+  const highlight = useMemo(() => {
+    if (!summary || summary.total_orders === 0) return null;
+
+    let bestDay = null;
+    for (const pt of trendPoints) {
+      if (pt.total_revenue <= 0 && pt.total_orders <= 0) continue;
+      if (
+        !bestDay ||
+        pt.total_revenue > bestDay.total_revenue ||
+        (pt.total_revenue === bestDay.total_revenue && pt.total_orders > bestDay.total_orders)
+      ) {
+        bestDay = pt;
+      }
+    }
+
+    const topProduct = summary.top_products?.[0] || null;
+    return { bestDay, topProduct };
+  }, [summary, trendPoints]);
+
+  const topProducts = summary?.top_products || [];
+  const maxTopRevenue = topProducts[0]?.total_revenue || 1;
+  const pendingCount = summary?.pending_orders || 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Analytics &amp; Stock Forecast</h1>
+          <h1 className="text-2xl font-bold text-stone-900">Laporan Penjualan</h1>
           <p className="text-sm text-stone-500">
-            Pesanan <code className="font-mono">DIBATALKAN</code> dikecualikan dari seluruh metrik.
+            Pantau perkembangan usaha Sagumi. Pesanan yang dibatalkan tidak dihitung dalam laporan ini.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={range}
-            onChange={(e) => setRange(e.target.value)}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+        {activeTab === 'sales' && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading || Boolean(customDateError)}
+            onClick={loadAnalytics}
           >
-            <option value="7d">7 hari terakhir</option>
-            <option value="30d">30 hari terakhir</option>
-          </select>
-          <select
-            value={selectedProduct}
-            onChange={(e) => setSelectedProduct(e.target.value)}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
-          >
-            <option value="all">Semua Produk</option>
-            {MOCK_PRODUCTS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </div>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Perbarui</span>
+          </Button>
+        )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-xs text-stone-500">Total Pesanan ({range})</p>
-          <p className="mt-1 text-2xl font-bold">{MOCK_ANALYTICS_SUMMARY.total_orders}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-stone-500">Total Omzet</p>
-          <p className="mt-1 text-2xl font-bold text-sagumi-700">
-            {formatRupiah(MOCK_ANALYTICS_SUMMARY.total_revenue)}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-stone-500">Rata-rata Nilai Pesanan</p>
-          <p className="mt-1 text-2xl font-bold">
-            {formatRupiah(MOCK_ANALYTICS_SUMMARY.average_order_value)}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-stone-500">Horizon Forecast</p>
-          <p className="mt-1 text-2xl font-bold">{MOCK_STOCK_FORECAST.horizon_days} hari</p>
-        </Card>
+      <div className="inline-flex rounded-xl border border-stone-200 bg-stone-100/80 p-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab('sales')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            activeTab === 'sales'
+              ? 'bg-white text-stone-900 shadow-sm'
+              : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          <BarChart3 className="h-4 w-4 text-sagumi-600" />
+          <span>Ringkasan Penjualan</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('forecast')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            activeTab === 'forecast'
+              ? 'bg-white text-stone-900 shadow-sm'
+              : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          <Boxes className="h-4 w-4 text-sagumi-600" />
+          <span>Perkiraan Stok</span>
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-5 lg:col-span-2">
-          <h2 className="font-semibold text-stone-900">Tren Omzet Harian</h2>
-          <p className="mb-4 text-xs text-stone-500">
-            Sumber Sprint 3: <code className="font-mono">GET /api/v1/admin/analytics/sales-trend</code>
-          </p>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                <YAxis
-                  tick={{ fontSize: 12 }}
-                  tickFormatter={(v) => `${Math.round(v / 1000)}k`}
-                />
-                <Tooltip formatter={(value) => formatRupiah(value)} />
-                <Area
-                  type="monotone"
-                  dataKey="total_revenue"
-                  name="Omzet"
-                  stroke="#c46628"
-                  fill="#faeee0"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-
-        <Card className="space-y-3 p-5">
-          <h2 className="font-semibold text-stone-900">Produk Terlaris</h2>
-          <div className="space-y-3">
-            {MOCK_ANALYTICS_SUMMARY.top_products.map((prod, idx) => (
-              <div
-                key={prod.product_id}
-                className="flex items-center justify-between border-b border-stone-100 pb-2 text-sm last:border-0"
-              >
-                <div>
-                  <p className="font-medium text-stone-900">
-                    {idx + 1}. {prod.name}
-                  </p>
-                  <p className="text-xs text-stone-500">{prod.total_qty} terjual</p>
-                </div>
-                <span className="font-semibold text-sagumi-700">
-                  {formatRupiah(prod.total_revenue)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <Card className="overflow-x-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-5 py-4">
-          <div>
-            <h2 className="font-semibold text-stone-900">
-              Prediksi Kebutuhan Stok ({MOCK_STOCK_FORECAST.horizon_days} Hari ke Depan)
+      {activeTab === 'forecast' ? (
+        <Card className="mx-auto max-w-2xl space-y-4 p-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sagumi-50 text-sagumi-700">
+            <Boxes className="h-6 w-6" />
+          </span>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold text-stone-900">
+              Perkiraan Kebutuhan Stok Sedang Disiapkan
             </h2>
+            <p className="text-sm text-stone-600">
+              Fitur ini akan membantu memperkirakan jumlah produksi tiap varian untuk 7–14 hari ke
+              depan berdasarkan pola penjualan Sagumi, sehingga stok tetap aman tanpa menumpuk.
+            </p>
             <p className="text-xs text-stone-500">
-              Sumber Sprint 3: <code className="font-mono">GET /api/v1/admin/analytics/stock-forecast</code>
+              Rekomendasi stok akan tampil otomatis di tab ini setelah model prediksi dari tim Data
+              Science selesai dihubungkan.
             </p>
           </div>
-          <span className="rounded bg-stone-100 px-2.5 py-1 font-mono text-xs text-stone-600">
-            model: {MOCK_STOCK_FORECAST.model_used}
-          </span>
-        </div>
+          <div className="pt-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab('sales')}>
+              Kembali ke Ringkasan Penjualan
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <Card className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {PERIOD_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPeriodMode(opt.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      periodMode === opt.id
+                        ? 'bg-sagumi-600 text-white shadow-sm'
+                        : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    {opt.id === 'custom' && <Calendar className="h-3.5 w-3.5" />}
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
 
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
-            <tr>
-              <th className="px-5 py-3">Produk</th>
-              <th className="px-5 py-3">Rata-rata / Hari</th>
-              <th className="px-5 py-3">Prediksi Permintaan</th>
-              <th className="px-5 py-3">Rekomendasi Stok (+Buffer)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-stone-100">
-            {MOCK_STOCK_FORECAST.items.map((item) => (
-              <tr key={item.product_id} className="hover:bg-stone-50">
-                <td className="px-5 py-3 font-medium text-stone-900">{item.product_name}</td>
-                <td className="px-5 py-3">{item.avg_daily_sales} pcs</td>
-                <td className="px-5 py-3">{item.predicted_demand} pcs</td>
-                <td className="px-5 py-3 font-bold text-sagumi-700">
-                  {item.recommended_stock} pcs
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
+              <div className="w-full sm:w-auto">
+                <label htmlFor="analytics-product-filter" className="sr-only">
+                  Filter Produk
+                </label>
+                <select
+                  id="analytics-product-filter"
+                  value={selectedProduct}
+                  onChange={(e) => setSelectedProduct(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-w-[210px]"
+                >
+                  <option value="all">Semua Produk</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {periodMode === 'custom' && (
+              <div className="flex flex-wrap items-end gap-3 border-t border-stone-100 pt-3">
+                <label className="block space-y-1">
+                  <span className="text-xs font-medium text-stone-600">Dari Tanggal</span>
+                  <input
+                    type="date"
+                    value={customStartDate}
+                    max={shiftUtcDays(0)}
+                    onChange={(e) => setCustomStartDate(e.target.value)}
+                    className="block rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none"
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-xs font-medium text-stone-600">Sampai Tanggal</span>
+                  <input
+                    type="date"
+                    value={customEndDate}
+                    max={shiftUtcDays(0)}
+                    onChange={(e) => setCustomEndDate(e.target.value)}
+                    className="block rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none"
+                  />
+                </label>
+                {customDateError && <p className="text-xs text-red-600">{customDateError}</p>}
+              </div>
+            )}
+          </Card>
+
+          {loading && !summary ? (
+            <Card className="p-8">
+              <Loader text="Memuat laporan penjualan..." />
+            </Card>
+          ) : error ? (
+            <Card className="space-y-3 border-red-200 bg-red-50/60 p-6 text-center">
+              <AlertCircle className="mx-auto h-9 w-9 text-red-600" />
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-red-900">Gagal memuat laporan penjualan</h2>
+                <p className="text-sm text-red-700">{error}</p>
+              </div>
+              <div className="pt-1">
+                <Button size="sm" variant="outline" onClick={loadAnalytics}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Coba Lagi</span>
+                </Button>
+              </div>
+            </Card>
+          ) : summary ? (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <Card className="p-4">
+                  <div className="flex items-center justify-between text-stone-500">
+                    <span className="text-xs font-medium">Total Penjualan</span>
+                    <Wallet className="h-4 w-4 text-sagumi-600" />
+                  </div>
+                  <p className="mt-1.5 text-xl font-bold text-sagumi-700 sm:text-2xl">
+                    {formatRupiah(summary.total_revenue)}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">Omzet bersih periode ini</p>
+                </Card>
+
+                <Card className="p-4">
+                  <div className="flex items-center justify-between text-stone-500">
+                    <span className="text-xs font-medium">Jumlah Pesanan</span>
+                    <ShoppingBag className="h-4 w-4 text-stone-500" />
+                  </div>
+                  <p className="mt-1.5 text-xl font-bold text-stone-900 sm:text-2xl">
+                    {summary.total_orders}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">Pesanan aktif &amp; selesai</p>
+                </Card>
+
+                <Card className="p-4">
+                  <div className="flex items-center justify-between text-stone-500">
+                    <span className="text-xs font-medium">Rata-rata Belanja</span>
+                    <TrendingUp className="h-4 w-4 text-stone-500" />
+                  </div>
+                  <p className="mt-1.5 text-xl font-bold text-stone-900 sm:text-2xl">
+                    {formatRupiah(summary.average_order_value)}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">Rata-rata per pesanan</p>
+                </Card>
+
+                <Card
+                  className={`p-4 ${
+                    pendingCount > 0 ? 'border-amber-200 bg-amber-50/70' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-stone-500">
+                    <span className="text-xs font-medium">Perlu Dicek</span>
+                    <Package
+                      className={`h-4 w-4 ${
+                        pendingCount > 0 ? 'text-amber-700' : 'text-stone-400'
+                      }`}
+                    />
+                  </div>
+                  <p
+                    className={`mt-1.5 text-xl font-bold sm:text-2xl ${
+                      pendingCount > 0 ? 'text-amber-800' : 'text-stone-900'
+                    }`}
+                  >
+                    {pendingCount}
+                  </p>
+                  <Link
+                    to="/admin?status=MENUNGGU_KONFIRMASI"
+                    className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-sagumi-700 hover:underline"
+                  >
+                    <span>Lihat Antrian</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </Card>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-xl border border-sagumi-200 bg-sagumi-50/70 px-4 py-3 text-sm text-sagumi-900">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sagumi-600" />
+                {highlight?.bestDay ? (
+                  <p>
+                    Dalam <span className="font-medium">{effectiveRange.label}</span>, penjualan
+                    paling ramai terjadi pada{' '}
+                    <strong className="font-semibold">
+                      {formatDayMonthWeekdayId(highlight.bestDay.date)}
+                    </strong>{' '}
+                    ({formatRupiah(highlight.bestDay.total_revenue)} ·{' '}
+                    {highlight.bestDay.total_orders} pesanan)
+                    {highlight.topProduct ? (
+                      <>
+                        {' '}
+                        dengan produk paling laris{' '}
+                        <strong className="font-semibold">{highlight.topProduct.name}</strong> (
+                        {highlight.topProduct.total_qty} terjual).
+                      </>
+                    ) : (
+                      '.'
+                    )}
+                  </p>
+                ) : (
+                  <p>
+                    Belum ada transaksi aktif pada periode{' '}
+                    <span className="font-medium">{effectiveRange.label}</span>
+                    {selectedProduct !== 'all' ? ' untuk produk yang dipilih' : ''}. Coba pilih
+                    rentang tanggal lain atau semua produk.
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-3">
+                <Card className="p-5 lg:col-span-2">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-semibold text-stone-900">Grafik Penjualan Harian</h2>
+                      <p className="text-xs text-stone-500">
+                        Arahkan kursor atau ketuk grafik untuk melihat rincian per hari.
+                      </p>
+                    </div>
+
+                    <div className="inline-flex rounded-lg border border-stone-200 bg-stone-50 p-0.5 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setChartMetric('total_revenue')}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          chartMetric === 'total_revenue'
+                            ? 'bg-white text-sagumi-700 shadow-sm'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        Omzet (Rp)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChartMetric('total_orders')}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          chartMetric === 'total_orders'
+                            ? 'bg-white text-sagumi-700 shadow-sm'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        Jumlah Pesanan
+                      </button>
+                    </div>
+                  </div>
+
+                  {hasChartData ? (
+                    <div className="h-64 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={trendPoints} margin={{ top: 16, right: 24, left: 4, bottom: 4 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                          <XAxis
+                            dataKey="date"
+                            tick={{ fontSize: 11, fill: '#78716c' }}
+                            tickFormatter={formatShortDateId}
+                            minTickGap={18}
+                          />
+                          <YAxis
+                            width={74}
+                            tick={{ fontSize: 11, fill: '#78716c' }}
+                            allowDecimals={chartMetric !== 'total_orders'}
+                            tickFormatter={(val) => formatYAxisTick(val, chartMetric)}
+                          />
+                          <Tooltip content={<SalesTooltip />} />
+                          <Area
+                            type="monotone"
+                            dataKey={chartMetric}
+                            stroke="#c46628"
+                            fill="#faeee0"
+                            strokeWidth={2}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 text-center">
+                      <BarChart3 className="h-8 w-8 text-stone-400" />
+                      <p className="mt-2 text-sm font-medium text-stone-700">
+                        Belum ada data grafik di periode ini
+                      </p>
+                      <p className="mt-0.5 text-xs text-stone-500">
+                        Grafik akan muncul otomatis setelah ada pesanan aktif.
+                      </p>
+                    </div>
+                  )}
+                </Card>
+
+                <Card className="space-y-4 p-5">
+                  <div>
+                    <h2 className="font-semibold text-stone-900">Produk Terlaris</h2>
+                    <p className="text-xs text-stone-500">Urutan berdasarkan total penjualan.</p>
+                  </div>
+
+                  {topProducts.length > 0 ? (
+                    <div className="space-y-3.5">
+                      {topProducts.map((prod, idx) => {
+                        const widthPct = Math.max(
+                          6,
+                          Math.round((prod.total_revenue / maxTopRevenue) * 100),
+                        );
+
+                        return (
+                          <div key={prod.product_id || prod.name} className="space-y-1.5 text-sm">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="truncate font-medium text-stone-900">
+                                  {idx + 1}. {prod.name}
+                                </p>
+                                <p className="text-xs text-stone-500">{prod.total_qty} terjual</p>
+                              </div>
+                              <span className="shrink-0 font-semibold text-sagumi-700">
+                                {formatRupiah(prod.total_revenue)}
+                              </span>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                              <div
+                                className="h-full rounded-full bg-sagumi-500 transition-all"
+                                style={{ width: `${widthPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/70 p-6 text-center text-xs text-stone-500">
+                      Belum ada produk terjual pada periode ini.
+                    </div>
+                  )}
+                </Card>
+              </div>
+            </>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
