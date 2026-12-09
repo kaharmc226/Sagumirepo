@@ -60,7 +60,7 @@
 | `[x]` | `FE-06` | Halaman sukses (ID Referensi) + halaman tracking | Annisa | `BE-06` | [View](#fe-06) |
 | `[ ]` | `AI-05` | Refine model intent v2 (class balance, hyperparameter) | Raffi | `AI-02` | [View](#ai-05) |
 | `[ ]` | `FE-10` | Chat widget UI (state, render jawaban, error/loading) | Annisa | `OPS-05`, `FE-02` | [View](#fe-10) |
-| `[ ]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
+| `[x]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
 | `[ ]` | `AI-07` | Guardrail refusal + uji ≥10 out-of-context | Al-Fath | `AI-06` | [View](#ai-07) |
 | `[ ]` | `DS-05` | Rekomendasi bisnis awal dari data | Rezki | `DS-02` | [View](#ds-05) |
 | `[ ]` | `QA-00` | Uji integrasi katalog → checkout → tracking | Annisa / Kahar | `FE-06` | [View](#qa-00) |

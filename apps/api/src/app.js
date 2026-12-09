@@ -5,6 +5,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import productsRouter from './routes/products.routes.js';
 import uploadsRouter from './routes/uploads.routes.js';
 import ordersRouter from './routes/orders.routes.js';
+import chatRouter from './routes/chat.routes.js';
 import authRouter from './routes/auth.routes.js';
 import adminOrdersRouter from './routes/adminOrders.routes.js';
 import adminAnalyticsRouter from './routes/adminAnalytics.routes.js';
@@ -35,6 +36,7 @@ app.get('/api/v1/health', (_req, res) => {
 app.use('/api/v1/products', productsRouter);
 app.use('/api/v1/uploads', uploadsRouter);
 app.use('/api/v1/orders', ordersRouter);
+app.use('/api/v1/chat', chatRouter);
 app.use('/api/v1/auth', authRouter);
 
 // Protect all /api/v1/admin/* endpoints with Owner JWT authentication
