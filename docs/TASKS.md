@@ -61,7 +61,7 @@
 | `[x]` | `AI-05` | Refine model intent v2 (DS-04, hold-out, class balance, tuning, README) | Raffi | `AI-02` | [View](#ai-05) |
 | `[x]` | `FE-10` | Chat widget UI (state, render jawaban, error/loading) | Annisa | `OPS-05`, `FE-02` | [View](#fe-10) |
 | `[x]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
-| `[ ]` | `AI-07` | Guardrail refusal + few-shot prompt + uji ≥10 out-of-context | Al-Fath | `AI-06` | [View](#ai-07) |
+| `[x]` | `AI-07` | Guardrail refusal + few-shot prompt + uji ≥10 out-of-context | Al-Fath | `AI-06` | [View](#ai-07) |
 | `[ ]` | `DS-05` | Rekomendasi bisnis awal dari data | Rezki | `DS-02` | [View](#ds-05) |
 | `[ ]` | `QA-00` | Uji integrasi katalog → checkout → tracking | Annisa / Kahar | `FE-06` | [View](#qa-00) |
 
