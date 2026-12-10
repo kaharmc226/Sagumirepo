@@ -38,7 +38,7 @@
 | `[ ]` | `DS-01` | Ekstraksi & wrangling data penjualan | Rezki | `OPS-07` | [View](#ds-01) |
 | `[ ]` | `DS-02` | Pertanyaan bisnis + data dictionary | Rezki | `DS-01` | [View](#ds-02) |
 | `[ ]` | `DS-03` | Agregasi harian (analytics & forecast basis) | Fatih | `DS-01` | [View](#ds-03) |
-| `[ ]` | `DS-04` | Dataset intent (≥4 kelas) + augmentasi + split | Fatih | `OPS-07` | [View](#ds-04) |
+| `[x]` | `DS-04` | Dataset intent (≥4 kelas) + augmentasi + split | Fatih | `OPS-07` | [View](#ds-04) |
 | `[x]` | `AI-01` | Eksperimen intent baseline v0: LinearSVC vs LogReg | Raffi | `DS-04` | [View](#ai-01) |
 | `[x]` | `AI-02` | FastAPI `/classify-intent` + docs | Al-Fath | `AI-01`, `OPS-09` | [View](#ai-02) |
 | `[x]` | `AI-03` | Prompt template chatbot + knowledge base FAQ | Al-Fath | `OPS-07` | [View](#ai-03) |
@@ -58,7 +58,7 @@
 | `[x]` | `FE-04` | Form checkout + ringkasan harga + validasi client | Annisa | `BE-05` | [View](#fe-04) |
 | `[x]` | `FE-05` | Upload bukti bayar + state proses/berhasil/gagal | Annisa | `BE-04` | [View](#fe-05) |
 | `[x]` | `FE-06` | Halaman sukses (ID Referensi) + halaman tracking | Annisa | `BE-06` | [View](#fe-06) |
-| `[ ]` | `AI-05` | Refine model intent v2 (DS-04, hold-out, class balance, tuning, README) | Raffi | `AI-02` | [View](#ai-05) |
+| `[x]` | `AI-05` | Refine model intent v2 (DS-04, hold-out, class balance, tuning, README) | Raffi | `AI-02` | [View](#ai-05) |
 | `[x]` | `FE-10` | Chat widget UI (state, render jawaban, error/loading) | Annisa | `OPS-05`, `FE-02` | [View](#fe-10) |
 | `[x]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
 | `[ ]` | `AI-07` | Guardrail refusal + few-shot prompt + uji ≥10 out-of-context | Al-Fath | `AI-06` | [View](#ai-07) |

@@ -27,8 +27,8 @@ class Settings:
     intent_confidence_threshold: float = float(
         os.getenv("INTENT_CONFIDENCE_THRESHOLD", "0.6")
     )
-    model_path: Path = SERVICE_ROOT / "models" / "intent_v0.joblib"
-    dataset_path: Path = SERVICE_ROOT / "data" / "processed" / "intent_synthetic_v0.csv"
+    model_path: Path = SERVICE_ROOT / "models" / "intent_v1.joblib"
+    dataset_path: Path = SERVICE_ROOT / "data" / "processed" / "intent_synthetic_v1.csv"
     prompt_path: Path = SERVICE_ROOT / "prompts" / "system_prompt.txt"
     kb_path: Path = SERVICE_ROOT / "rag" / "faqs_seed.json"
 
