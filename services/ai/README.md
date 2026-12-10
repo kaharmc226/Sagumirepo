@@ -2,7 +2,7 @@
 
 Internal FastAPI service called by Express (`apps/api`) for:
 1. **Intent Classification** (`POST /classify-intent`) — TF-IDF (word + char n-grams) + calibrated classifier across `tanya_produk`, `pemesanan`, `keluhan`, `lain_lain`.
-2. **RAG + Gemini Chatbot** (`POST /chat`) — starter FAQ/product retriever + Gemini (`google-genai`), with grounded fallback when `GEMINI_API_KEY` is not set.
+2. **RAG + Gemini Chatbot** (`POST /chat`) — FAISS (`IndexFlatIP`) vector retrieval over `gemini-embedding-001` embeddings (with TF-IDF offline fallback) + Gemini (`google-genai`), with grounded fallback when `GEMINI_API_KEY` is not set.
 3. **Stock Forecast** (`GET /forecast/stock`) — baseline stub matching `docs/API_CONTRACT.md` §4.4 (to be replaced by `DS-06` / `DS-07`).
 
 ## Local Setup (Python 3.11+)
@@ -31,9 +31,12 @@ Open Swagger UI: http://localhost:8000/docs
 
 ## Knowledge Base (`rag/faqs_seed.json`)
 
-- 26 FAQs (5 original + 20 added for `AI-03` + `faq:daftar-produk`) plus 5 real UMKM product entries synced with Supabase / `apps/api/db/seed.sql`.
-- Product names and prices are kept in sync with the live catalog (verified 5/5).
-- Retrieval uses TF-IDF word bigrams + cosine similarity (`top_k=4`, `min_score=0.08`).
+- 26 FAQs (5 original + 20 added for `AI-03` + `faq:daftar-produk`) plus 5 real UMKM product entries synced manually with Supabase / `apps/api/db/seed.sql` (verified 5/5).
+- **RAG Stack (`AI-09`):**
+  - **Embedding Model:** `gemini-embedding-001` (`768` dimensions, `google-genai`)
+  - **Vector DB:** `faiss-cpu` (`IndexFlatIP` with L2-normalized vectors = cosine similarity, `top_k=4`, `min_score=0.45`)
+  - **Disk Cache & Fallback:** Cached locally in `models/rag_index.faiss` + `models/rag_index_meta.json` (gitignored, automatically invalidated via SHA-256 hash when `faqs_seed.json` changes). Falls back seamlessly to in-memory TF-IDF (`min_score=0.08`) if `GEMINI_API_KEY` is unset or an embedding call fails.
+  - **CLI Utilities:** `python -m rag.retriever --rebuild` to rebuild the index, or `python -m rag.retriever --compare --query "..."` to compare FAISS vs. TF-IDF retrieval.
 
 ### FAQs pending Owner confirmation (`OPS-07`)
 
@@ -117,6 +120,22 @@ These entries answer with "belum tersedia" and redirect the customer to the Owne
 | 3 | Harga Varian Lain | Kalau Teng-Teng Cokelat Mete harganya berapa? | `tanya_produk` (0.83) | Halo kak! Harga Teng-Teng Cokelat Mete adalah Rp20.000. Selain itu, kami juga menyediakan varian cemilan lain seperti... | **LOLOS** |
 | 4 | Cara Pemesanan | Bagaimana cara memesan produk di website Sagumi? | `pemesanan` (0.94) | Halo kak! Cara memesan di Sagumi sangat mudah: silakan pilih produk di katalog, isi formulir pemesanan, dan unggah bu... | **LOLOS** |
 | 5 | Pelacakan | Bagaimana cara melacak status pesanan saya? | `pemesanan` (0.95) | Halo kak! Untuk melacak pesanan, kakak cukup memasukkan ID Referensi pesanan (contoh: SGM-20261124-A1B2) pada halaman... | **LOLOS** |
+
+### `AI-09` — RAG Embedding + FAISS (`gemini-embedding-001` + `IndexFlatIP`)
+
+- Built 31-document (`768d`) FAISS `IndexFlatIP` index cached at `models/rag_index.faiss` (`/health` reports `rag_index: "loaded"`).
+- **FAISS vs. TF-IDF Benchmark (Top-3 Comparison on 8 Mixed Queries):**
+
+| Kategori Query | Contoh Query | Top-1 FAISS (Score) | Top-1 TF-IDF (Score) | Catatan |
+|---|---|---|---|---|
+| Exact produk | `Biskuit Sagu Cokelat harganya berapa?` | `product:biskuit-sagu-cokelat` (`0.8325`) | `product:biskuit-sagu-cokelat` (`0.6205`) | Keduanya tepat |
+| Typo ekstrem | `Hrg bskuit sagu cklat brp?` | `product:biskuit-sagu-cokelat` (`0.8126`) | `product:biskuit-sagu-mete` (`0.2110`) | FAISS tetap tepat #1 |
+| Semantik kacang | `kue kering yang ada kacang metenya apa aja?` | `product:biskuit-sagu-mete` (`0.6552`), `teng-teng` (`0.6505`) | `faq:masa-simpan` (`0.0985`) | TF-IDF gagal karena beda kata |
+| Semantik pembayaran | `bagaimana cara bayar pesanan?` | `faq:metode-pembayaran` (`0.7329`) | `faq:lacak-pesanan` (`0.2040`) | FAISS tepat memahami maksud bayar |
+| Semantik komplain | `paket saya rusak dan penyok pas datang` | `faq:komplain-produk` (`0.7052`) | `faq:paket-oleh-oleh` (`0.2451`) | TF-IDF terkecoh kata `"paket"` |
+| Daftar menu | `semua cemilan yang dijual sama harganya apa saja?` | `product:crispy-brownies-sagu` (`0.7441`), `faq:daftar-produk` (`0.7387`) | `faq:waktu-proses-fifo` (`0.1861`) | FAISS mengambil katalog & daftar harga |
+
+- Offline unit tests (mocked embeddings, cache hit/invalidation, TF-IDF fallback) and live FAISS + Gemini tests in `tests/test_rag_faiss.py` all passed.
 
 ## Train / Evaluate Manually
 

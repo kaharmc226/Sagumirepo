@@ -43,6 +43,7 @@ services/ai/data/interim/
 *.pkl
 *.pickle
 *.faiss
+services/ai/models/rag_index_meta.json
 *.h5
 *.pt
 *.onnx
