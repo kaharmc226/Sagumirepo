@@ -252,3 +252,15 @@ export async function uploadAdminProductImage(file) {
   });
   return data.data;
 }
+
+/**
+ * Send a customer chat message to Express (`POST /api/v1/chat`).
+ * Returns `{ answer, intent, sources }`.
+ */
+export async function sendChatMessage({ sessionId, message }) {
+  const { data } = await api.post('/chat', {
+    session_id: sessionId,
+    message,
+  });
+  return data.data;
+}

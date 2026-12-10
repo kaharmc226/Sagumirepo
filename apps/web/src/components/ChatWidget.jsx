@@ -1,8 +1,16 @@
-import { useState } from 'react';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, MessageCircle, RefreshCw, RotateCcw, Send, X } from 'lucide-react';
+import { parseApiError, sendChatMessage } from '../lib/api';
+
+const SESSION_STORAGE_KEY = 'sagumi_chat_session_id';
+const MESSAGES_STORAGE_KEY = 'sagumi_chat_messages';
+const SESSION_ID_PATTERN = /^[a-zA-Z0-9_-]{4,128}$/;
+const MAX_MESSAGE_LENGTH = 1000;
+const MAX_STORED_MESSAGES = 30;
 
 const INITIAL_MESSAGES = [
   {
+    id: 'welcome',
     role: 'assistant',
     text: 'Halo kak! Saya Asisten AI Sagumi. Ada yang bisa dibantu soal produk sagu, harga, atau cara pesan?',
     intent: null,
@@ -15,47 +23,137 @@ const QUICK_PROMPTS = [
   'Pesanan saya belum sampai',
 ];
 
-function mockReply(text) {
-  const lower = text.toLowerCase();
-  if (lower.includes('belum') || lower.includes('rusak') || lower.includes('komplain') || lower.includes('keluh')) {
-    return {
-      intent: 'keluhan',
-      text: 'Mohon maaf atas ketidaknyamanannya kak. Untuk penanganan cepat, silakan hubungi langsung Owner Sagumi melalui WhatsApp resmi dengan menyertakan kode referensi pesanan.',
-    };
+function createMessageId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function generateSessionId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `sess-${crypto.randomUUID()}`;
   }
-  if (lower.includes('pesan') || lower.includes('order') || lower.includes('beli')) {
-    return {
-      intent: 'pemesanan',
-      text: 'Cara pesan mudah kak: pilih produk di Katalog, buka Keranjang/Checkout, isi alamat, unggah bukti transfer, lalu simpan kode referensi (SGM-...) untuk melacak pesanan.',
-    };
+  return `sess-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function loadOrCreateSessionId() {
+  try {
+    const existing = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing && SESSION_ID_PATTERN.test(existing)) {
+      return existing;
+    }
+    const created = generateSessionId();
+    window.localStorage.setItem(SESSION_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return generateSessionId();
   }
-  if (lower.includes('harga') || lower.includes('pedas') || lower.includes('produk') || lower.includes('sagu')) {
-    return {
-      intent: 'tanya_produk',
-      text: 'Keripik Sagu Original Rp15.000, Keripik Sagu Pedas Rp16.000, dan Bagea Sagu Kenari Rp25.000 kak. Semua varian lengkap bisa dilihat di halaman Katalog.',
-    };
+}
+
+function loadInitialMessages() {
+  try {
+    const raw = window.localStorage.getItem(MESSAGES_STORAGE_KEY);
+    if (!raw) return INITIAL_MESSAGES;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_MESSAGES;
+    const valid = parsed
+      .filter(
+        (m) =>
+          m &&
+          (m.role === 'user' || m.role === 'assistant') &&
+          typeof m.text === 'string' &&
+          m.text.trim().length > 0,
+      )
+      .slice(-MAX_STORED_MESSAGES);
+    return valid.length > 0 ? valid : INITIAL_MESSAGES;
+  } catch {
+    return INITIAL_MESSAGES;
   }
-  return {
-    intent: 'lain_lain',
-    text: 'Ini balasan mockup (Sprint 1). Di Sprint 2 widget ini terhubung ke POST /api/v1/chat (Intent Classifier + RAG + Gemini).',
-  };
+}
+
+function formatChatError(err) {
+  const parsed = parseApiError(err);
+  if (parsed.code === 'RATE_LIMITED') {
+    return 'Terlalu banyak pesan dalam waktu singkat. Mohon tunggu sebentar lalu klik Kirim Ulang ya kak.';
+  }
+  if (parsed.code === 'AI_SERVICE_UNAVAILABLE') {
+    return 'Maaf kak, layanan Asisten AI sedang tidak tersedia atau sibuk. Silakan klik Kirim Ulang beberapa saat lagi, atau hubungi langsung Owner Sagumi.';
+  }
+  if (parsed.code === 'VALIDATION_ERROR') {
+    return parsed.message || 'Pesan tidak valid. Pastikan pesan tidak kosong dan maksimal 1000 karakter.';
+  }
+  if (parsed.code === 'TIMEOUT') {
+    return 'Respon Asisten AI memakan waktu terlalu lama. Silakan klik Kirim Ulang ya kak.';
+  }
+  return parsed.message || 'Gagal terhubung ke Asisten Sagumi. Periksa koneksi lalu coba kirim ulang.';
 }
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [sessionId, setSessionId] = useState(loadOrCreateSessionId);
+  const [messages, setMessages] = useState(loadInitialMessages);
+  const [isLoading, setIsLoading] = useState(false);
+  const [failedRequest, setFailedRequest] = useState(null);
+  const messagesEndRef = useRef(null);
 
-  function sendText(rawText) {
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        MESSAGES_STORAGE_KEY,
+        JSON.stringify(messages.slice(-MAX_STORED_MESSAGES)),
+      );
+    } catch {
+      // Ignore storage quota/privacy-mode errors
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    if (!open) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading, failedRequest, open]);
+
+  async function sendText(rawText, { isRetry = false } = {}) {
     const text = rawText.trim();
-    if (!text) return;
-    const reply = mockReply(text);
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text, intent: null },
-      { role: 'assistant', text: reply.text, intent: reply.intent },
-    ]);
-    setInput('');
+    if (!text || isLoading) return;
+
+    if (text.length > MAX_MESSAGE_LENGTH) {
+      setFailedRequest({
+        text,
+        errorMessage: `Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter.`,
+      });
+      return;
+    }
+
+    setFailedRequest(null);
+
+    if (!isRetry) {
+      setMessages((prev) => [
+        ...prev,
+        { id: createMessageId('u'), role: 'user', text, intent: null },
+      ]);
+      setInput('');
+    }
+
+    setIsLoading(true);
+    try {
+      const data = await sendChatMessage({ sessionId, message: text });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createMessageId('a'),
+          role: 'assistant',
+          text: data.answer,
+          intent: data.intent || null,
+          sources: Array.isArray(data.sources) ? data.sources : [],
+        },
+      ]);
+    } catch (err) {
+      setFailedRequest({
+        text,
+        errorMessage: formatChatError(err),
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handleSubmit(e) {
@@ -63,29 +161,60 @@ export default function ChatWidget() {
     sendText(input);
   }
 
+  function handleResetChat() {
+    if (isLoading) return;
+    const nextSessionId = generateSessionId();
+    try {
+      window.localStorage.setItem(SESSION_STORAGE_KEY, nextSessionId);
+      window.localStorage.removeItem(MESSAGES_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setSessionId(nextSessionId);
+    setMessages(INITIAL_MESSAGES);
+    setFailedRequest(null);
+    setInput('');
+  }
+
   return (
     <div className="fixed bottom-4 right-4 z-40">
       {open ? (
-        <div className="flex h-[28rem] w-80 flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl sm:w-96">
+        <div className="flex h-[min(30rem,calc(100vh-5.5rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl">
           <div className="flex items-center justify-between bg-sagumi-600 px-4 py-3 text-white">
             <div>
               <p className="text-sm font-semibold">Asisten Sagumi</p>
-              <p className="text-[11px] text-sagumi-100">Mockup UI · Sprint 1</p>
+              <p className="text-[11px] text-sagumi-100">Tanya produk, harga &amp; cara pesan</p>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Tutup chat"
-              className="rounded p-1 hover:bg-sagumi-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleResetChat}
+                disabled={isLoading}
+                aria-label="Mulai percakapan baru"
+                title="Mulai percakapan baru"
+                className="rounded p-1 hover:bg-sagumi-700 disabled:opacity-50"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup chat"
+                className="rounded p-1 hover:bg-sagumi-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 space-y-2.5 overflow-y-auto p-3 text-sm">
             {messages.map((m, idx) => (
-              <div key={idx} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+              <div
+                key={m.id || idx}
+                className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
+              >
                 <div
-                  className={`max-w-[85%] rounded-xl px-3 py-2 ${
+                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 ${
                     m.role === 'user'
                       ? 'bg-sagumi-600 text-white'
                       : 'bg-stone-100 text-stone-800'
@@ -93,46 +222,97 @@ export default function ChatWidget() {
                 >
                   {m.text}
                 </div>
-                {m.intent && (
-                  <span className="mt-1 px-1 text-[10px] font-mono text-stone-400">
-                    intent: {m.intent}
+                {m.role === 'assistant' && m.intent === 'keluhan' && (
+                  <span className="mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                    Bantuan langsung Owner
                   </span>
                 )}
               </div>
             ))}
-          </div>
 
-          <div className="flex flex-wrap gap-1.5 border-t border-stone-100 bg-stone-50 px-3 py-2">
-            {QUICK_PROMPTS.map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => sendText(q)}
-                className="rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-600 hover:border-sagumi-300 hover:text-sagumi-700"
+            {isLoading && (
+              <div className="flex items-start">
+                <div className="flex items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 text-xs text-stone-600">
+                  <span className="flex gap-1" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400 [animation-delay:150ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400 [animation-delay:300ms]" />
+                  </span>
+                  <span>Asisten Sagumi sedang mengetik...</span>
+                </div>
+              </div>
+            )}
+
+            {failedRequest && !isLoading && (
+              <div
+                role="alert"
+                className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"
               >
-                {q}
-              </button>
-            ))}
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="flex-1 space-y-2">
+                    <p>{failedRequest.errorMessage}</p>
+                    <button
+                      type="button"
+                      onClick={() => sendText(failedRequest.text, { isRetry: true })}
+                      className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-amber-700"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Kirim Ulang</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
           </div>
 
-          <form onSubmit={handleSubmit} className="flex gap-2 border-t border-stone-200 p-2.5">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Tanya harga atau cara pesan..."
-              className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:border-sagumi-500 focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Kirim"
-              className="rounded-lg bg-sagumi-600 p-2 text-white hover:bg-sagumi-700"
-            >
-              <Send className="h-4 w-4" />
-            </button>
+          {messages.length <= 2 && (
+            <div className="flex flex-wrap gap-1.5 border-t border-stone-100 bg-stone-50 px-3 py-2">
+              {QUICK_PROMPTS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => sendText(q)}
+                  className="rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-600 hover:border-sagumi-300 hover:text-sagumi-700 disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="border-t border-stone-200 p-2.5">
+            <div className="flex gap-2">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={MAX_MESSAGE_LENGTH}
+                disabled={isLoading}
+                placeholder="Tanya harga atau cara pesan..."
+                className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:border-sagumi-500 focus:outline-none disabled:bg-stone-50"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isLoading}
+                aria-label="Kirim"
+                className="rounded-lg bg-sagumi-600 p-2 text-white hover:bg-sagumi-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+            {input.length > 800 && (
+              <p className="mt-1 text-right text-[10px] text-stone-400">
+                {input.length}/{MAX_MESSAGE_LENGTH}
+              </p>
+            )}
           </form>
         </div>
       ) : (
         <button
+          type="button"
           onClick={() => setOpen(true)}
           className="flex items-center gap-2 rounded-full bg-sagumi-600 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-sagumi-700"
         >
