@@ -23,6 +23,10 @@ class Settings:
     ai_port: int = int(os.getenv("AI_PORT", "8000"))
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    gemini_embedding_model: str = os.getenv(
+        "GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"
+    ).strip()
+    embedding_dim: int = int(os.getenv("EMBEDDING_DIM", "768"))
     gemini_timeout_seconds: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "20"))
     intent_confidence_threshold: float = float(
         os.getenv("INTENT_CONFIDENCE_THRESHOLD", "0.6")
@@ -31,6 +35,8 @@ class Settings:
     dataset_path: Path = SERVICE_ROOT / "data" / "processed" / "intent_synthetic_v1.csv"
     prompt_path: Path = SERVICE_ROOT / "prompts" / "system_prompt.txt"
     kb_path: Path = SERVICE_ROOT / "rag" / "faqs_seed.json"
+    rag_index_path: Path = SERVICE_ROOT / "models" / "rag_index.faiss"
+    rag_meta_path: Path = SERVICE_ROOT / "models" / "rag_index_meta.json"
 
     @property
     def has_gemini_key(self) -> bool:
