@@ -27,7 +27,7 @@ uvicorn app.main:app --reload --port 8000
 
 Open Swagger UI: http://localhost:8000/docs
 
-> **Auto-training on first boot:** `models/*.joblib` files are gitignored. If `models/intent_v0.joblib` is missing locally, FastAPI automatically trains the v0 baseline from `data/processed/intent_synthetic_v0.csv` on startup (~1 second).
+> **Auto-training on first boot:** `models/*.joblib` files are gitignored. If `models/intent_v1.joblib` is missing locally, FastAPI automatically trains the v2 baseline from `data/processed/intent_synthetic_v1.csv` on startup (~1 second).
 
 ## Knowledge Base (`rag/faqs_seed.json`)
 
@@ -79,13 +79,19 @@ These entries answer with "belum tersedia" and redirect the customer to the Owne
 - `GEMINI_MODEL` from `.env` confirmed working with `google-genai`.
 - The local fallback path (no `GEMINI_API_KEY`) is implemented in `chat_service.py` but has not been exercised yet.
 
+### `AI-05` — Intent Classifier v2 (`intent_synthetic_v1.csv`, 80/20 Hold-out)
+
+- Dataset: 240 unique synthetic utterances (60 per class) aligned with Sagumi's 5 real products.
+- Winning model: `calibrated_linear_svc_tuned` (`C=1.0`, word `(1,1)`, char `(3,4)`), reaching **81.25% Hold-out Accuracy** and **0.8112 Hold-out Macro-F1** (up from baseline `0.7460` on v1 and `0.7200` on v0).
+- Full comparison table, confusion matrix, and sample `--predict` results are documented in [`training/README.md`](training/README.md).
+
 ## Train / Evaluate Manually
 
 ```bash
-python -m training.train_intent
+python -m training.train_intent --mode tune
 ```
 
-This compares `LogisticRegression` vs `CalibratedClassifierCV(LinearSVC)` via 5-fold Stratified CV (macro-F1) and writes the winning bundle to `models/intent_v0.joblib`.
+This runs an 80/20 stratified hold-out comparison across `LogisticRegression`, `CalibratedClassifierCV(LinearSVC)`, and `MultinomialNB`, performs 5-fold `GridSearchCV` on the 80% train split, and writes the winning bundle to `models/intent_v1.joblib`.
 
 ## External Training (Colab / Kaggle)
 
