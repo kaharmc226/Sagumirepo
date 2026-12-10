@@ -123,7 +123,7 @@
     "id": "faq:bebas-gluten",
     "category": "produk",
     "title": "Produk bebas gluten",
-    "content": "Brownies Sagu Panggang dipromosikan sebagai produk bebas gluten berbahan dasar tepung sagu. Untuk kebutuhan alergi tertentu, konfirmasi komposisi lengkap ke Owner Sagumi."
+    "content": "Produk Sagumi berbahan dasar tepung sagu. Untuk status bebas gluten serta informasi alergen dan komposisi lengkap tiap varian, silakan konfirmasi langsung ke Owner Sagumi."
   },
   {
     "id": "faq:masa-simpan",
@@ -135,7 +135,13 @@
     "id": "faq:paket-oleh-oleh",
     "category": "produk",
     "title": "Paket oleh-oleh",
-    "content": "Paket Oleh-Oleh Sagumi Hemat berisi 3 varian cemilan sagu pilihan dengan harga Rp50.000."
+    "content": "Saat ini paket bundling khusus belum tersedia di katalog. Pelanggan dapat memilih langsung varian produk Sagumi (Biskuit Sagu Cokelat, Crispy Brownies Sagu, Chips Sagu Daun Kelor, Biskuit Sagu Mete, dan Teng-Teng Cokelat Mete) atau konfirmasi permintaan paket oleh-oleh ke Owner Sagumi."
+  },
+  {
+    "id": "faq:daftar-produk",
+    "category": "produk",
+    "title": "Daftar produk dan harga Sagumi",
+    "content": "Daftar produk Sagumi saat ini: Biskuit Sagu Cokelat Rp17.000, Crispy Brownies Sagu Rp17.000, Chips Sagu Daun Kelor Rp17.000, Biskuit Sagu Mete Rp17.000, dan Teng-Teng Cokelat Mete Rp20.000. Ketersediaan stok terbaru dapat dilihat langsung di halaman Katalog."
   },
   {
     "id": "faq:komplain-produk",
@@ -150,76 +156,34 @@
     "content": "Kebijakan retur dan penukaran resmi belum tersedia. Komplain akan ditangani Owner Sagumi secara kasus per kasus."
   },
   {
-    "id": "product:keripik-sagu-original",
+    "id": "product:biskuit-sagu-cokelat",
     "category": "produk",
-    "title": "Keripik Sagu Original",
-    "content": "Keripik Sagu Original: Cemilan keripik sagu renyah rasa original khas Kendari. Harga Rp15.000."
+    "title": "Biskuit Sagu Cokelat",
+    "content": "Biskuit Sagu Cokelat: Varian cemilan sagu Sagumi. Harga Rp17.000."
   },
   {
-    "id": "product:keripik-sagu-pedas",
+    "id": "product:crispy-brownies-sagu",
     "category": "produk",
-    "title": "Keripik Sagu Pedas",
-    "content": "Keripik Sagu Pedas: Keripik sagu renyah dengan balutan bumbu pedas gurih. Harga Rp16.000."
+    "title": "Crispy Brownies Sagu",
+    "content": "Crispy Brownies Sagu: Varian cemilan sagu Sagumi. Harga Rp17.000."
   },
   {
-    "id": "product:keripik-sagu-keju",
+    "id": "product:chips-sagu-daun-kelor",
     "category": "produk",
-    "title": "Keripik Sagu Keju",
-    "content": "Keripik Sagu Keju: Keripik sagu dengan taburan keju gurih. Harga Rp18.000."
+    "title": "Chips Sagu Daun Kelor",
+    "content": "Chips Sagu Daun Kelor: Varian cemilan sagu Sagumi. Harga Rp17.000."
   },
   {
-    "id": "product:bagea-sagu-klasik",
+    "id": "product:biskuit-sagu-mete",
     "category": "produk",
-    "title": "Bagea Sagu Klasik",
-    "content": "Bagea Sagu Klasik: Kue bagea tradisional berbahan sagu khas Sulawesi Tenggara. Harga Rp20.000."
+    "title": "Biskuit Sagu Mete",
+    "content": "Biskuit Sagu Mete: Varian cemilan sagu Sagumi. Harga Rp17.000."
   },
   {
-    "id": "product:bagea-sagu-kenari",
+    "id": "product:teng-teng-cokelat-mete",
     "category": "produk",
-    "title": "Bagea Sagu Kenari",
-    "content": "Bagea Sagu Kenari: Bagea sagu panggang dengan campuran kacang kenari. Harga Rp25.000."
-  },
-  {
-    "id": "product:bagea-sagu-cokelat",
-    "category": "produk",
-    "title": "Bagea Sagu Cokelat",
-    "content": "Bagea Sagu Cokelat: Varian modern kue bagea sagu dengan rasa cokelat. Harga Rp24.000."
-  },
-  {
-    "id": "product:kue-sagu-keju-toples",
-    "category": "produk",
-    "title": "Kue Sagu Keju Toples",
-    "content": "Kue Sagu Keju Toples: Kue kering sagu keju lumer kemasan toples. Harga Rp45.000."
-  },
-  {
-    "id": "product:stick-sagu-balado",
-    "category": "produk",
-    "title": "Stick Sagu Balado",
-    "content": "Stick Sagu Balado: Stik sagu goreng renyah rasa balado. Harga Rp15.000."
-  },
-  {
-    "id": "product:stick-sagu-rumput-laut",
-    "category": "produk",
-    "title": "Stick Sagu Rumput Laut",
-    "content": "Stick Sagu Rumput Laut: Stik sagu renyah dengan taburan rumput laut. Harga Rp17.000."
-  },
-  {
-    "id": "product:brownies-sagu-panggang",
-    "category": "produk",
-    "title": "Brownies Sagu Panggang",
-    "content": "Brownies Sagu Panggang: Brownies panggang bebas gluten berbahan dasar tepung sagu. Harga Rp35.000."
-  },
-  {
-    "id": "product:kue-bangkit-sagu-pandan",
-    "category": "produk",
-    "title": "Kue Bangkit Sagu Pandan",
-    "content": "Kue Bangkit Sagu Pandan: Kue bangkit sagu aroma pandan wangi. Harga Rp22.000."
-  },
-  {
-    "id": "product:paket-oleh-oleh-sagumi-hemat",
-    "category": "produk",
-    "title": "Paket Oleh-Oleh Sagumi Hemat",
-    "content": "Paket Oleh-Oleh Sagumi Hemat: Paket bundling isi 3 varian cemilan sagu pilihan. Harga Rp50.000."
+    "title": "Teng-Teng Cokelat Mete",
+    "content": "Teng-Teng Cokelat Mete: Varian cemilan sagu Sagumi. Harga Rp20.000."
   }
 ]
 

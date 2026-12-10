@@ -6,13 +6,14 @@ from app.schemas import ForecastItem, StockForecastResponse
 
 router = APIRouter(tags=["Forecast"])
 
-# Baseline starter data aligned with docs/API_CONTRACT.md §4.4
+# Baseline starter data aligned with real UMKM catalog products (placeholder avg daily sales)
 # Replaced by real DS-06 / DS-07 forecast model in Sprint 3.
 _BASELINE_PRODUCTS = [
-    ("product-keripik-original", "Keripik Sagu Original", 6.5),
-    ("product-keripik-pedas", "Keripik Sagu Pedas", 4.8),
-    ("product-bagea-kenari", "Bagea Sagu Kenari", 3.1),
-    ("product-brownies-sagu", "Brownies Sagu Panggang", 2.2),
+    ("19ffbcc1-bf2f-4407-b11f-a07126aa0ed4", "Biskuit Sagu Cokelat", 6.5),
+    ("7d398a14-2ca5-4560-9ab0-c07e5548e2a1", "Crispy Brownies Sagu", 4.8),
+    ("adbf5138-3b0f-4240-85e3-2b087fc87cfe", "Chips Sagu Daun Kelor", 3.5),
+    ("76409f60-788d-4d6a-bc86-e6279d9eb937", "Biskuit Sagu Mete", 4.2),
+    ("1ac7a9f9-dba3-4b84-8f12-7c024c1d1d3b", "Teng-Teng Cokelat Mete", 2.8),
 ]
 
 

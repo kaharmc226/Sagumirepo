@@ -31,8 +31,8 @@ Open Swagger UI: http://localhost:8000/docs
 
 ## Knowledge Base (`rag/faqs_seed.json`)
 
-- 25 FAQs (5 original + 20 added for `AI-03`) plus 12 product entries mirroring `apps/api/db/seed.sql`.
-- Product names and prices are kept in sync with `seed.sql` (verified 12/12).
+- 26 FAQs (5 original + 20 added for `AI-03` + `faq:daftar-produk`) plus 5 real UMKM product entries synced with Supabase / `apps/api/db/seed.sql`.
+- Product names and prices are kept in sync with the live catalog (verified 5/5).
 - Retrieval uses TF-IDF word bigrams + cosine similarity (`top_k=4`, `min_score=0.08`).
 
 ### FAQs pending Owner confirmation (`OPS-07`)

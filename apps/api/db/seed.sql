@@ -1,24 +1,17 @@
 -- ============================================================================
--- Sagumi (A26-CS277) — Initial Seed Data (Katalog Produk & FAQ Awal)
--- CATATAN: Data di bawah adalah data sintetis/placeholder awal untuk
--- pengembangan Minggu 1 sambil menunggu konfirmasi final harga & foto dari
--- Owner Sagumi (Ibu Hajar).
+-- Sagumi (A26-CS277) — Initial Seed Data (Katalog Produk UMKM & FAQ Awal)
+-- CATATAN: Daftar produk di bawah disinkronkan dengan nama & harga produk
+-- awal UMKM Sagumi di Supabase (deskripsi & foto dapat dilengkapi via
+-- menu Owner /admin/products).
 -- ============================================================================
 
-INSERT INTO products (name, slug, description, price, image_url, is_available)
+INSERT INTO products (name, slug, description, price, image_url, stock, is_available)
 VALUES
-  ('Keripik Sagu Original', 'keripik-sagu-original', 'Cemilan keripik sagu renyah rasa original khas Kendari.', 15000, NULL, TRUE),
-  ('Keripik Sagu Pedas', 'keripik-sagu-pedas', 'Keripik sagu renyah dengan balutan bumbu pedas gurih.', 16000, NULL, TRUE),
-  ('Keripik Sagu Keju', 'keripik-sagu-keju', 'Keripik sagu dengan taburan keju gurih.', 18000, NULL, TRUE),
-  ('Bagea Sagu Klasik', 'bagea-sagu-klasik', 'Kue bagea tradisional berbahan sagu khas Sulawesi Tenggara.', 20000, NULL, TRUE),
-  ('Bagea Sagu Kenari', 'bagea-sagu-kenari', 'Bagea sagu panggang dengan campuran kacang kenari.', 25000, NULL, TRUE),
-  ('Bagea Sagu Cokelat', 'bagea-sagu-cokelat', 'Varian modern kue bagea sagu dengan rasa cokelat.', 24000, NULL, TRUE),
-  ('Kue Sagu Keju Toples', 'kue-sagu-keju-toples', 'Kue kering sagu keju lumer kemasan toples.', 45000, NULL, TRUE),
-  ('Stick Sagu Balado', 'stick-sagu-balado', 'Stik sagu goreng renyah rasa balado.', 15000, NULL, TRUE),
-  ('Stick Sagu Rumput Laut', 'stick-sagu-rumput-laut', 'Stik sagu renyah dengan taburan rumput laut.', 17000, NULL, TRUE),
-  ('Brownies Sagu Panggang', 'brownies-sagu-panggang', 'Brownies panggang bebas gluten berbahan dasar tepung sagu.', 35000, NULL, TRUE),
-  ('Kue Bangkit Sagu Pandan', 'kue-bangkit-sagu-pandan', 'Kue bangkit sagu aroma pandan wangi.', 22000, NULL, TRUE),
-  ('Paket Oleh-Oleh Sagumi Hemat', 'paket-oleh-oleh-sagumi-hemat', 'Paket bundling isi 3 varian cemilan sagu pilihan.', 50000, NULL, TRUE)
+  ('Biskuit Sagu Cokelat', 'biskuit-sagu-cokelat', NULL, 17000, NULL, 20, TRUE),
+  ('Crispy Brownies Sagu', 'crispy-brownies-sagu', NULL, 17000, NULL, 20, TRUE),
+  ('Chips Sagu Daun Kelor', 'chips-sagu-daun-kelor', NULL, 17000, NULL, 20, TRUE),
+  ('Biskuit Sagu Mete', 'biskuit-sagu-mete', NULL, 17000, NULL, 20, TRUE),
+  ('Teng-Teng Cokelat Mete', 'teng-teng-cokelat-mete', NULL, 20000, NULL, 20, TRUE)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO faqs (question, answer, category)
