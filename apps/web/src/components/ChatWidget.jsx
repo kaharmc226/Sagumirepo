@@ -18,7 +18,7 @@ const INITIAL_MESSAGES = [
 ];
 
 const QUICK_PROMPTS = [
-  'Keripik sagu pedas harganya berapa?',
+  'Biskuit Sagu Cokelat harganya berapa?',
   'Bagaimana cara memesan?',
   'Pesanan saya belum sampai',
 ];

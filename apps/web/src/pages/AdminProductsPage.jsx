@@ -683,7 +683,7 @@ export default function AdminProductsPage() {
                   id="product-name"
                   label="Nama Produk"
                   required
-                  placeholder="Contoh: Keripik Sagu Keju"
+                  placeholder="Contoh: Biskuit Sagu Cokelat"
                   value={form.name}
                   error={fieldErrors.name}
                   onChange={(e) => updateFormField('name', e.target.value)}
@@ -720,7 +720,7 @@ export default function AdminProductsPage() {
                   id="product-description"
                   label="Deskripsi Singkat (opsional)"
                   rows={2}
-                  placeholder="Keripik sagu renyah dengan balutan rasa gurih..."
+                  placeholder="Contoh: Biskuit sagu renyah dengan rasa cokelat khas Sagumi..."
                   value={form.description}
                   error={fieldErrors.description}
                   onChange={(e) => updateFormField('description', e.target.value)}
