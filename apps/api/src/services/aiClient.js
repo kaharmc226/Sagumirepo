@@ -4,6 +4,71 @@ import { AppError } from '../utils/AppError.js';
 const AI_UNAVAILABLE_MESSAGE =
   'Layanan AI sedang tidak tersedia, silakan coba beberapa saat lagi.';
 
+const warmupState = {
+  lastCheckedAt: 0,
+  lastStatus: null,
+  inFlightPromise: null,
+};
+
+/**
+ * Reset cached AI warmup state (used by automated tests for isolation).
+ */
+export function resetWarmupState() {
+  warmupState.lastCheckedAt = 0;
+  warmupState.lastStatus = null;
+  warmupState.inFlightPromise = null;
+}
+
+/**
+ * Wake up the FastAPI AI service via public `GET /health` (0 Gemini tokens) with
+ * cooldown caching and concurrent request deduplication. Never throws on cold start.
+ */
+export async function warmupAiService({ baseUrl, timeoutMs, cooldownMs, force = false } = {}) {
+  const targetBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
+  const effectiveTimeout = timeoutMs ?? env.aiWarmupTimeoutMs;
+  const effectiveCooldown = cooldownMs ?? env.aiWarmupCooldownMs;
+
+  if (
+    !force &&
+    warmupState.lastStatus === 'ready' &&
+    Date.now() - warmupState.lastCheckedAt < effectiveCooldown
+  ) {
+    return { ai_status: 'ready', cached: true };
+  }
+
+  if (!force && warmupState.inFlightPromise) {
+    return await warmupState.inFlightPromise;
+  }
+
+  warmupState.inFlightPromise = (async () => {
+    try {
+      const response = await fetch(`${targetBase}/health`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(effectiveTimeout),
+      });
+
+      if (response.ok) {
+        const data = await response.json().catch(() => null);
+        if (data?.status === 'ok') {
+          warmupState.lastStatus = 'ready';
+          warmupState.lastCheckedAt = Date.now();
+          return { ai_status: 'ready', cached: false };
+        }
+      }
+    } catch {
+      // Render container may still be booting or network timed out; treat as warming
+    } finally {
+      warmupState.inFlightPromise = null;
+    }
+
+    warmupState.lastStatus = 'warming';
+    warmupState.lastCheckedAt = Date.now();
+    return { ai_status: 'warming', cached: false };
+  })();
+
+  return await warmupState.inFlightPromise;
+}
+
 /**
  * Send a JSON POST request to the internal FastAPI AI service with timeout handling.
  */

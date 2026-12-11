@@ -29,7 +29,7 @@ services:
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_TIMEOUT_MS
-        value: "30000"
+        value: "45000"
       - key: AI_INTERNAL_API_KEY
         sync: false
       - key: INTENT_CONFIDENCE_THRESHOLD

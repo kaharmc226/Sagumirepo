@@ -1,12 +1,29 @@
 import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
-import { classifyIntent, generateChatReply } from '../services/aiClient.js';
+import { classifyIntent, generateChatReply, warmupAiService } from '../services/aiClient.js';
 import { AppError } from '../utils/AppError.js';
 
 export const COMPLAINT_ESCALATION_ANSWER =
   'Mohon maaf atas kendala yang kakak alami. Untuk penanganan cepat, silakan hubungi langsung Owner Sagumi melalui WhatsApp resmi dengan menyertakan kode referensi pesanan (SGM-...) serta foto/video produk jika ada agar segera kami bantu.';
 
 const MAX_HISTORY_CONTENT_LENGTH = 2000;
+
+/**
+ * Lightweight prefire/warm-up endpoint to wake the FastAPI AI service before a customer sends a chat message.
+ */
+export async function warmupChat(_req, res, next) {
+  try {
+    const result = await warmupAiService();
+    return res.json({
+      success: true,
+      data: {
+        ai_status: result.ai_status,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
 
 /**
  * Orchestrate customer chat: fetch recent history, classify intent, route complaints or call Gemini RAG, and persist turns.

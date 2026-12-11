@@ -254,13 +254,26 @@ export async function uploadAdminProductImage(file) {
 }
 
 /**
+ * Wake up the Express + FastAPI AI service before a customer starts chatting (`GET /api/v1/chat/warmup`).
+ * Returns `{ ai_status: 'ready' | 'warming' }`.
+ */
+export async function warmupChat() {
+  const { data } = await api.get('/chat/warmup', { timeout: 12000 });
+  return data.data;
+}
+
+/**
  * Send a customer chat message to Express (`POST /api/v1/chat`).
  * Returns `{ answer, intent, sources }`.
  */
 export async function sendChatMessage({ sessionId, message }) {
-  const { data } = await api.post('/chat', {
-    session_id: sessionId,
-    message,
-  });
+  const { data } = await api.post(
+    '/chat',
+    {
+      session_id: sessionId,
+      message,
+    },
+    { timeout: 55000 },
+  );
   return data.data;
 }

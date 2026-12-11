@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, MessageCircle, RefreshCw, RotateCcw, Send, X } from 'lucide-react';
-import { parseApiError, sendChatMessage } from '../lib/api';
+import { parseApiError, sendChatMessage, warmupChat } from '../lib/api';
 
 const SESSION_STORAGE_KEY = 'sagumi_chat_session_id';
 const MESSAGES_STORAGE_KEY = 'sagumi_chat_messages';
+const WARMUP_STORAGE_KEY = 'sagumi_ai_warmup_at';
+const WARMUP_TTL_MS = 10 * 60 * 1000;
+const WARMUP_RECHECK_INTERVAL_MS = 10_000;
+const MAX_WARMUP_RECHECKS = 3;
 const SESSION_ID_PATTERN = /^[a-zA-Z0-9_-]{4,128}$/;
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_STORED_MESSAGES = 30;
@@ -22,6 +26,25 @@ const QUICK_PROMPTS = [
   'Bagaimana cara memesan?',
   'Pesanan saya belum sampai',
 ];
+
+function isWarmupFresh() {
+  try {
+    const raw = window.sessionStorage.getItem(WARMUP_STORAGE_KEY);
+    if (!raw) return false;
+    const timestamp = Number(raw);
+    return Number.isFinite(timestamp) && Date.now() - timestamp < WARMUP_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markWarmupReady() {
+  try {
+    window.sessionStorage.setItem(WARMUP_STORAGE_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage quota/privacy-mode errors
+  }
+}
 
 function createMessageId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -93,7 +116,66 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState(loadInitialMessages);
   const [isLoading, setIsLoading] = useState(false);
   const [failedRequest, setFailedRequest] = useState(null);
+  const [aiStatus, setAiStatus] = useState(() => (isWarmupFresh() ? 'ready' : 'idle'));
+  const [warmupAttempt, setWarmupAttempt] = useState(0);
   const messagesEndRef = useRef(null);
+  const mountedRef = useRef(true);
+  const warmupInFlightRef = useRef(false);
+  const aiStatusRef = useRef(aiStatus);
+  aiStatusRef.current = aiStatus;
+
+  const triggerWarmup = useCallback(async ({ force = false } = {}) => {
+    if (warmupInFlightRef.current) return;
+    if (!force && isWarmupFresh()) {
+      if (mountedRef.current) {
+        setAiStatus('ready');
+      }
+      return;
+    }
+
+    warmupInFlightRef.current = true;
+    try {
+      const result = await warmupChat();
+      if (!mountedRef.current) return;
+      if (result?.ai_status === 'ready') {
+        markWarmupReady();
+        setAiStatus('ready');
+      } else {
+        setAiStatus('warming');
+      }
+    } catch {
+      if (mountedRef.current) {
+        setAiStatus('warming');
+      }
+    } finally {
+      warmupInFlightRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    if (!isWarmupFresh()) {
+      triggerWarmup();
+    }
+    return () => {
+      mountedRef.current = false;
+    };
+  }, [triggerWarmup]);
+
+  useEffect(() => {
+    if (!open || aiStatusRef.current === 'ready') return;
+    setWarmupAttempt(0);
+    triggerWarmup({ force: true });
+  }, [open, triggerWarmup]);
+
+  useEffect(() => {
+    if (!open || aiStatus !== 'warming' || warmupAttempt >= MAX_WARMUP_RECHECKS) return;
+    const timer = window.setTimeout(() => {
+      setWarmupAttempt((prev) => prev + 1);
+      triggerWarmup({ force: true });
+    }, WARMUP_RECHECK_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, aiStatus, warmupAttempt, triggerWarmup]);
 
   useEffect(() => {
     try {
@@ -136,6 +218,8 @@ export default function ChatWidget() {
     setIsLoading(true);
     try {
       const data = await sendChatMessage({ sessionId, message: text });
+      markWarmupReady();
+      setAiStatus('ready');
       setMessages((prev) => [
         ...prev,
         {
@@ -183,7 +267,25 @@ export default function ChatWidget() {
           <div className="flex items-center justify-between bg-sagumi-600 px-4 py-3 text-white">
             <div>
               <p className="text-sm font-semibold">Asisten Sagumi</p>
-              <p className="text-[11px] text-sagumi-100">Tanya produk, harga &amp; cara pesan</p>
+              {aiStatus === 'warming' ? (
+                <p className="flex items-center gap-1.5 text-[11px] text-sagumi-100">
+                  <span
+                    className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300"
+                    aria-hidden="true"
+                  />
+                  <span>Menyiapkan Asisten AI...</span>
+                </p>
+              ) : aiStatus === 'ready' ? (
+                <p className="flex items-center gap-1.5 text-[11px] text-sagumi-100">
+                  <span
+                    className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-300"
+                    aria-hidden="true"
+                  />
+                  <span>Siap membantu · Online</span>
+                </p>
+              ) : (
+                <p className="text-[11px] text-sagumi-100">Tanya produk, harga &amp; cara pesan</p>
+              )}
             </div>
             <div className="flex items-center gap-1">
               <button
