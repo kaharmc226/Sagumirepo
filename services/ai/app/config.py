@@ -21,6 +21,7 @@ _PLACEHOLDER_KEYS = {"", "your-gemini-api-key", "change-me"}
 @dataclass(frozen=True)
 class Settings:
     ai_port: int = int(os.getenv("AI_PORT", "8000"))
+    ai_internal_api_key: str = os.getenv("AI_INTERNAL_API_KEY", "").strip()
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
     gemini_embedding_model: str = os.getenv(

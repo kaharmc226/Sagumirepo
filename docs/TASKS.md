@@ -101,7 +101,7 @@
 | `[ ]` | `QA-03` | Uji responsif HP & desktop + catatan design rationale | Annisa | `QA-01` | [View](#qa-03) |
 | `[ ]` | `QA-04` | Uji relevansi chatbot + refusal | Al-Fath | `AI-09` | [View](#qa-04) |
 | `[ ]` | `QA-05` | Verifikasi angka analytics/forecast vs DB | Rezki / Fatih | `FE-09` | [View](#qa-05) |
-| `[ ]` | `BE-10` | Hardening: rate limit chat, validasi tambahan, CORS produksi | Kahar | `QA-02` | [View](#be-10) |
+| `[x]` | `BE-10` | Hardening: rate limit chat, validasi tambahan, CORS produksi | Kahar | `QA-02` | [View](#be-10) |
 | `[ ]` | `OPS-12` | Deploy final + env produksi | Kahar | `QA-01` | [View](#ops-12) |
 | `[ ]` | `OPS-13` | README lengkap (arsitektur, API, model, data, sumber, design rationale) | Kahar (koord.) | All | [View](#ops-13) |
 | `[ ]` | `OPS-14` | Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des) | Annisa | `FE-08` | [View](#ops-14) |

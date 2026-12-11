@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from app.routers import chat, forecast, health, intent
+from app.security import verify_internal_api_key
 from app.services.chat_service import chat_service
 from app.services.intent_service import intent_service
 
@@ -26,7 +27,7 @@ app = FastAPI(
 )
 
 app.include_router(health.router)
-app.include_router(intent.router)
-app.include_router(chat.router)
-app.include_router(forecast.router)
+app.include_router(intent.router, dependencies=[Depends(verify_internal_api_key)])
+app.include_router(chat.router, dependencies=[Depends(verify_internal_api_key)])
+app.include_router(forecast.router, dependencies=[Depends(verify_internal_api_key)])
 
