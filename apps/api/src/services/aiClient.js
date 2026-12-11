@@ -13,9 +13,14 @@ export async function postAiJson(pathname, payload, { baseUrl, timeoutMs } = {})
   const url = `${targetBase}${pathname}`;
 
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (env.aiInternalApiKey) {
+      headers['X-Internal-API-Key'] = env.aiInternalApiKey;
+    }
+
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(effectiveTimeout),
     });

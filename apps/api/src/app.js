@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import productsRouter from './routes/products.routes.js';
@@ -14,13 +15,33 @@ import { requireOwnerAuth } from './middleware/auth.js';
 
 const app = express();
 
+// Behind Render's reverse proxy, trust first hop so per-IP rate limiting uses client IP
+app.set('trust proxy', 1);
+
+const allowedOrigins = new Set(
+  env.corsOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+);
+
+app.use(helmet());
 app.use(
   cors({
-    origin: env.corsOrigin.split(',').map((o) => o.trim()),
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.has(normalized)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/v1/health', (_req, res) => {
   res.json({

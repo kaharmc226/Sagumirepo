@@ -24,12 +24,16 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
    - **`sagumi-ai-staging`:**
      - `GEMINI_API_KEY` *(optional for first boot—chat falls back to local FAQ retrieval if left blank)*
      - `GEMINI_MODEL` *(enter a verified Gemini model ID for your key, e.g. `gemini-2.5-flash`)*
+     - `GEMINI_EMBEDDING_MODEL` *(pre-set to `gemini-embedding-001` in `render.yaml`)*
+     - `AI_INTERNAL_API_KEY` *(generate a shared secret string; set the exact same value on `sagumi-api-staging`)*
    - **`sagumi-api-staging`:**
      - `SUPABASE_URL`
      - `SUPABASE_SERVICE_ROLE_KEY`
+     - `SUPABASE_PRODUCT_IMAGES_BUCKET` *(pre-set to `product-images` in `render.yaml`)*
      - `JWT_SECRET` *(generate a long random secret string)*
      - `CORS_ORIGIN` = `http://localhost:5173` *(temporary until Vercel URL is created)*
      - `AI_SERVICE_URL` = `http://localhost:8000` *(temporary; update as soon as `sagumi-ai-staging` deploys)*
+     - `AI_INTERNAL_API_KEY` *(must match the `AI_INTERNAL_API_KEY` set on `sagumi-ai-staging`)*
 4. Wait for **`sagumi-ai-staging`** to finish its initial deploy, copy its URL (e.g. `https://sagumi-ai-staging.onrender.com`), and paste it into **`sagumi-api-staging` → Environment → `AI_SERVICE_URL`** (save to trigger a quick redeploy).
 
 ---
@@ -70,5 +74,5 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 
 - **Render Free sleep:** Web services sleep after 15 minutes of inactivity and take ~30–50s to wake up. Hit `/health` and `/api/v1/health` before demos or testing.
 - **Supabase Free pause:** Projects can pause after 7 days of inactivity—keep an eye on the Supabase dashboard between sprints.
-- **AI service visibility:** On Render Free, `sagumi-ai-staging` has a public `onrender.com` URL. Remember to harden it with an internal API key header in `AI-10` before production (`OPS-12`).
+- **AI service visibility:** On Render Free, `sagumi-ai-staging` has a public `onrender.com` URL. `AI-10` protects `/classify-intent`, `/chat`, and `/forecast/stock` via the `X-Internal-API-Key` header whenever `AI_INTERNAL_API_KEY` is set on both Render services (while `/health` and `/docs` remain accessible).
 

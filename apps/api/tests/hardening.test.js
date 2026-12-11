@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { after, before, test } from 'node:test';
+import express from 'express';
+import app from '../src/app.js';
+import { env } from '../src/config/env.js';
+import { createRateLimiter } from '../src/middleware/rateLimit.js';
+import { postAiJson } from '../src/services/aiClient.js';
+
+let server;
+let baseUrl;
+
+before(async () => {
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      baseUrl = `http://127.0.0.1:${address.port}`;
+      resolve();
+    });
+  });
+});
+
+after(async () => {
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('1. Express sets Helmet security headers and hides x-powered-by', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/health`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('2. CORS allows configured origin and omits Access-Control-Allow-Origin for unknown origin', async () => {
+  const allowedOrigin = env.corsOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .find(Boolean);
+
+  const okRes = await fetch(`${baseUrl}/api/v1/health`, {
+    headers: { Origin: allowedOrigin },
+  });
+  assert.equal(okRes.status, 200);
+  assert.equal(okRes.headers.get('access-control-allow-origin'), allowedOrigin);
+
+  const blockedRes = await fetch(`${baseUrl}/api/v1/health`, {
+    headers: { Origin: 'https://unauthorized.example.com' },
+  });
+  assert.equal(blockedRes.status, 200);
+  assert.equal(blockedRes.headers.get('access-control-allow-origin'), null);
+});
+
+test('3. createRateLimiter returns 429 RATE_LIMITED when threshold is exceeded', async () => {
+  const limitedApp = express();
+  limitedApp.use(
+    '/probe',
+    createRateLimiter({
+      windowMs: 60_000,
+      max: 2,
+      message: 'Rate limit probe exceeded',
+    }),
+  );
+  limitedApp.post('/probe', (_req, res) => res.json({ ok: true }));
+
+  let probeServer;
+  await new Promise((resolve) => {
+    probeServer = limitedApp.listen(0, '127.0.0.1', resolve);
+  });
+
+  try {
+    const port = probeServer.address().port;
+    const probeUrl = `http://127.0.0.1:${port}/probe`;
+
+    const r1 = await fetch(probeUrl, { method: 'POST' });
+    const r2 = await fetch(probeUrl, { method: 'POST' });
+    const r3 = await fetch(probeUrl, { method: 'POST' });
+    const json3 = await r3.json();
+
+    assert.equal(r1.status, 200);
+    assert.equal(r2.status, 200);
+    assert.equal(r3.status, 429);
+    assert.equal(json3.success, false);
+    assert.equal(json3.error.code, 'RATE_LIMITED');
+    assert.equal(json3.error.message, 'Rate limit probe exceeded');
+  } finally {
+    await new Promise((resolve) => probeServer.close(resolve));
+  }
+});
+
+test('4. POST /api/v1/chat applies chatRateLimiter headers', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: 'ab', message: '' }),
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.headers.get('ratelimit-limit'), String(env.chatRateLimitMax));
+});
+
+test('5. postAiJson forwards X-Internal-API-Key when configured', async () => {
+  const originalKey = env.aiInternalApiKey;
+  let capturedHeader = null;
+
+  const stubAi = http.createServer((req, res) => {
+    capturedHeader = req.headers['x-internal-api-key'] || null;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  });
+
+  await new Promise((resolve) => stubAi.listen(0, '127.0.0.1', resolve));
+  try {
+    const stubUrl = `http://127.0.0.1:${stubAi.address().port}`;
+    env.aiInternalApiKey = 'secret-internal-key-test';
+    const data = await postAiJson('/ping', { hello: 'world' }, { baseUrl: stubUrl });
+    assert.deepEqual(data, { ok: true });
+    assert.equal(capturedHeader, 'secret-internal-key-test');
+  } finally {
+    env.aiInternalApiKey = originalKey;
+    await new Promise((resolve) => stubAi.close(resolve));
+  }
+});
+
