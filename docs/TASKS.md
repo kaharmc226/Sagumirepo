@@ -80,7 +80,7 @@
 | `[x]` | `FE-08` | Dashboard antrian (list, detail, preview bukti, update status) | Annisa | `BE-08` | [View](#fe-08) |
 | `[x]` | `FE-09` | Chart Recharts + halaman analytics + filter tanggal/produk | Annisa | `BE-09` | [View](#fe-09) |
 | `[x]` | `AI-09` | RAG: embedding katalog/FAQ + FAISS + integrasi `/chat` | Raffi | `AI-06`, `AI-03` | [View](#ai-09) |
-| `[ ]` | `AI-10` | Deploy & hardening service FastAPI (classify + chat) | Al-Fath | `AI-02`, `AI-06` | [View](#ai-10) |
+| `[x]` | `AI-10` | Deploy & hardening service FastAPI (classify + chat) | Al-Fath | `AI-02`, `AI-06` | [View](#ai-10) |
 | `[ ]` | `DS-06` | Model forecast stok (MA vs regresi) + MAE/RMSE | Fatih | `DS-03` | [View](#ds-06) |
 | `[ ]` | `DS-07` | Integrasi forecast → endpoint + chart | Fatih / Kahar | `DS-06`, `BE-09` | [View](#ds-07) |
 | `[ ]` | `DS-08` | Analisis tren final + rekomendasi | Rezki | `DS-05` | [View](#ds-08) |

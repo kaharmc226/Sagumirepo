@@ -5,6 +5,7 @@ import { after, before, test } from 'node:test';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { COMPLAINT_ESCALATION_ANSWER } from '../src/controllers/chat.controller.js';
+import { resetWarmupState } from '../src/services/aiClient.js';
 import { supabase } from '../src/config/supabase.js';
 
 let apiServer;
@@ -357,5 +358,79 @@ test('7. POST /api/v1/chat truncates history item content to 2000 chars', async 
   assert.equal(chatCall.body.history.length, 1);
   assert.equal(chatCall.body.history[0].content.length, 2000);
   assert.equal(chatCall.body.history[0].content, 'A'.repeat(2000));
+});
+
+test('8. GET /api/v1/chat/warmup returns ready when FastAPI /health succeeds and uses 60s cooldown cache', async () => {
+  resetWarmupState();
+  recordedCalls.length = 0;
+
+  stubHandler = async (url) => {
+    if (url === '/health') {
+      return { status: 200, body: { status: 'ok', models: { intent_classifier: 'loaded' } } };
+    }
+    return { status: 404, body: {} };
+  };
+
+  const res1 = await fetch(`${apiBaseUrl}/api/v1/chat/warmup`);
+  const json1 = await res1.json();
+  assert.equal(res1.status, 200);
+  assert.deepEqual(json1, { success: true, data: { ai_status: 'ready' } });
+
+  const res2 = await fetch(`${apiBaseUrl}/api/v1/chat/warmup`);
+  const json2 = await res2.json();
+  assert.equal(res2.status, 200);
+  assert.deepEqual(json2, { success: true, data: { ai_status: 'ready' } });
+
+  const healthCalls = recordedCalls.filter((c) => c.url === '/health');
+  assert.equal(healthCalls.length, 1);
+});
+
+test('9. GET /api/v1/chat/warmup returns 200 warming when FastAPI /health fails or is unreachable', async () => {
+  resetWarmupState();
+  recordedCalls.length = 0;
+
+  stubHandler = async () => ({ status: 503, body: { status: 'booting' } });
+
+  const res503 = await fetch(`${apiBaseUrl}/api/v1/chat/warmup`);
+  const json503 = await res503.json();
+  assert.equal(res503.status, 200);
+  assert.deepEqual(json503, { success: true, data: { ai_status: 'warming' } });
+
+  resetWarmupState();
+  env.aiServiceUrl = 'http://127.0.0.1:1';
+  try {
+    const resDown = await fetch(`${apiBaseUrl}/api/v1/chat/warmup`);
+    const jsonDown = await resDown.json();
+    assert.equal(resDown.status, 200);
+    assert.deepEqual(jsonDown, { success: true, data: { ai_status: 'warming' } });
+  } finally {
+    env.aiServiceUrl = stubAiBaseUrl;
+  }
+});
+
+test('10. GET /api/v1/chat/warmup coalesces concurrent requests into a single /health call', async () => {
+  resetWarmupState();
+  recordedCalls.length = 0;
+
+  stubHandler = async (url) => {
+    if (url === '/health') {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return { status: 200, body: { status: 'ok' } };
+    }
+    return { status: 404, body: {} };
+  };
+
+  const responses = await Promise.all([
+    fetch(`${apiBaseUrl}/api/v1/chat/warmup`).then((r) => r.json()),
+    fetch(`${apiBaseUrl}/api/v1/chat/warmup`).then((r) => r.json()),
+    fetch(`${apiBaseUrl}/api/v1/chat/warmup`).then((r) => r.json()),
+  ]);
+
+  for (const json of responses) {
+    assert.deepEqual(json, { success: true, data: { ai_status: 'ready' } });
+  }
+
+  const healthCalls = recordedCalls.filter((c) => c.url === '/health');
+  assert.equal(healthCalls.length, 1);
 });
 

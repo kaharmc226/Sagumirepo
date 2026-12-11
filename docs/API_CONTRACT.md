@@ -204,6 +204,19 @@ Orkestrasi chatbot pelanggan:
 ```
 - **Error:** `429 RATE_LIMITED`, `503 AI_SERVICE_UNAVAILABLE` (jika FastAPI/Gemini gagal atau timeout).
 
+#### `GET /api/v1/chat/warmup`
+Endpoint *prefire* ringan untuk membangunkan service FastAPI (Render free-tier *cold start*) sebelum pelanggan mengirim pesan chat (0 token Gemini, memiliki *in-memory cooldown* `ready` 60 detik dan *request coalescing*).
+- **Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "ai_status": "ready"
+  }
+}
+```
+*(Nilai `ai_status`: `"ready"` atau `"warming"` — tetap mengembalikan HTTP `200` meski FastAPI masih booting agar tidak memicu error di UI).*
+
 ---
 
 ## 3. Endpoint Owner / Admin — Express (`/api/v1`)
