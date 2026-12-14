@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import { supabase } from '../config/supabase.js';
-import { notifyNewOrder } from '../services/pushService.js';
 import { AppError } from '../utils/AppError.js';
 import { deductProductStocks, restoreProductStocks } from '../utils/stock.js';
 
@@ -142,22 +141,6 @@ export async function createOrder(req, res, next) {
       await restoreProductStocks(deductedStocks);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
     }
-
-    const lowStockProducts = productIds
-      .map((productId) => {
-        const product = productMap.get(productId);
-        const remaining = product.stock - qtyByProductId.get(productId);
-        return remaining <= 5 ? { name: product.name, remaining } : null;
-      })
-      .filter(Boolean);
-
-    void notifyNewOrder({
-      referenceCode: order.reference_code,
-      customerName: customer_name,
-      total: order.total,
-      items: orderItemsPayload,
-      lowStockProducts,
-    }).catch((pushErr) => console.error('[WebPush] notifyNewOrder:', pushErr));
 
     return res.status(201).json({
       success: true,

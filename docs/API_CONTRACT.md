@@ -326,15 +326,6 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 
 ---
 
-### 3.5 Web Push Notification Perangkat Owner (Admin)
-
-- `GET /api/v1/admin/push/public-key` — mengembalikan `{ enabled: boolean, public_key: string | null }` (VAPID public key).
-- `POST /api/v1/admin/push/subscribe` — menyimpan/memperbarui langganan Web Push browser Owner (`{ endpoint, keys: { p256dh, auth } }`). Response `201 { subscribed: true, endpoint }`, atau `503 PUSH_NOT_CONFIGURED` bila VAPID key belum diset.
-- `DELETE /api/v1/admin/push/unsubscribe` — menghapus langganan Web Push berdasarkan `{ endpoint }`. Response `200 { subscribed: false }`.
-- `POST /api/v1/admin/push/test` — mengirim notifikasi uji ke seluruh perangkat terdaftar milik Owner (`200 { sent, removed, total }`).
-
----
-
 ## 4. Endpoint Internal AI Service — FastAPI
 
 > Hanya diakses secara internal oleh Express (tidak diekspos langsung ke browser). Dokumentasi interaktif otomatis tersedia di `/docs` (Swagger UI).

@@ -254,38 +254,6 @@ export async function uploadAdminProductImage(file) {
 }
 
 /**
- * Fetch VAPID public key & availability for Owner push notifications (`GET /api/v1/admin/push/public-key`).
- */
-export async function fetchAdminPushPublicKey() {
-  const { data } = await api.get('/admin/push/public-key');
-  return data.data;
-}
-
-/**
- * Save browser Web Push subscription for Owner notifications (`POST /api/v1/admin/push/subscribe`).
- */
-export async function subscribeAdminPush(subscription) {
-  const { data } = await api.post('/admin/push/subscribe', subscription);
-  return data.data;
-}
-
-/**
- * Remove browser Web Push subscription (`DELETE /api/v1/admin/push/unsubscribe`).
- */
-export async function unsubscribeAdminPush(endpoint) {
-  const { data } = await api.delete('/admin/push/unsubscribe', { data: { endpoint } });
-  return data.data;
-}
-
-/**
- * Trigger a test push notification for Owner's registered devices (`POST /api/v1/admin/push/test`).
- */
-export async function sendAdminPushTest() {
-  const { data } = await api.post('/admin/push/test');
-  return data.data;
-}
-
-/**
  * Wake up the Express + FastAPI AI service before a customer starts chatting (`GET /api/v1/chat/warmup`).
  * Returns `{ ai_status: 'ready' | 'warming' }`.
  */

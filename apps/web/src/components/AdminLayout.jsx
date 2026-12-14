@@ -11,7 +11,6 @@ import {
   setOwnerSession,
 } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
-import OwnerPushControl from './OwnerPushControl';
 import { Button, Card, Loader } from './ui';
 
 export default function AdminLayout() {
@@ -125,7 +124,6 @@ export default function AdminLayout() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {status === 'authenticated' && <OwnerPushControl />}
           {owner?.email && (
             <span className="rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800">
               {owner.email}

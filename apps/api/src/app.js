@@ -11,7 +11,6 @@ import authRouter from './routes/auth.routes.js';
 import adminOrdersRouter from './routes/adminOrders.routes.js';
 import adminAnalyticsRouter from './routes/adminAnalytics.routes.js';
 import adminProductsRouter from './routes/adminProducts.routes.js';
-import adminPushRouter from './routes/adminPush.routes.js';
 import { requireOwnerAuth } from './middleware/auth.js';
 
 const app = express();
@@ -66,7 +65,6 @@ app.use('/api/v1/admin', requireOwnerAuth);
 app.use('/api/v1/admin/orders', adminOrdersRouter);
 app.use('/api/v1/admin/analytics', adminAnalyticsRouter);
 app.use('/api/v1/admin/products', adminProductsRouter);
-app.use('/api/v1/admin/push', adminPushRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
