@@ -1,9 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Copy, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  ClipboardCopy,
+  Copy,
+  Loader2,
+  MessageCircle,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useCart } from '../lib/CartContext';
 import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
 import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
+import {
+  buildCustomerOrderSummaryText,
+  buildOwnerConfirmationWhatsAppUrl,
+} from '../lib/whatsapp';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -134,8 +147,21 @@ export default function CheckoutPage() {
         items,
         paymentProofUrl: paymentProofPath,
       });
+      const orderSnapshot = {
+        customer_name: form.customer_name.trim(),
+        address: form.address.trim(),
+        notes: form.notes.trim(),
+        items: items.map((item) => ({
+          product_name: item.product.name,
+          qty: item.qty,
+          line_total: item.product.price * item.qty,
+        })),
+      };
       const created = await createOrder(payload);
-      setSubmittedOrder(created);
+      setSubmittedOrder({
+        ...created,
+        ...orderSnapshot,
+      });
       clearCart();
       showToast('Pesanan berhasil dibuat');
     } catch (err) {
@@ -159,10 +185,21 @@ export default function CheckoutPage() {
     }
   }
 
+  async function copyOrderSummary() {
+    if (!submittedOrder) return;
+    try {
+      await navigator.clipboard.writeText(buildCustomerOrderSummaryText(submittedOrder));
+      showToast('Ringkasan pesanan disalin');
+    } catch {
+      showToast('Gagal menyalin otomatis, silakan salin manual.');
+    }
+  }
+
   if (submittedOrder) {
     const statusLabel = (submittedOrder.status || 'MENUNGGU_KONFIRMASI').replaceAll('_', ' ');
+    const ownerWhatsAppUrl = buildOwnerConfirmationWhatsAppUrl(submittedOrder);
     return (
-      <Card className="mx-auto max-w-lg p-8 text-center">
+      <Card className="mx-auto max-w-lg p-6 sm:p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
         <h1 className="mt-3 text-xl font-bold">Pesanan Diterima</h1>
         <p className="mt-1 text-sm text-stone-600">
@@ -181,6 +218,35 @@ export default function CheckoutPage() {
             <Copy className="h-4 w-4" />
           </button>
         </div>
+
+        {Array.isArray(submittedOrder.items) && submittedOrder.items.length > 0 && (
+          <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-left text-xs text-stone-700">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-semibold text-stone-900">Ringkasan Pesanan</span>
+              <button
+                type="button"
+                onClick={copyOrderSummary}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-sagumi-700 hover:underline"
+              >
+                <ClipboardCopy className="h-3 w-3" />
+                <span>Salin Rincian</span>
+              </button>
+            </div>
+            <ul className="space-y-1">
+              {submittedOrder.items.map((item, idx) => (
+                <li key={`${item.product_name}-${idx}`} className="flex justify-between gap-2">
+                  <span>
+                    {item.product_name} × {item.qty}
+                  </span>
+                  <span className="font-medium text-stone-900">
+                    {formatRupiah(item.line_total)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-3 space-y-1 text-xs text-stone-500">
           <p>
             Total pembayaran: <strong className="text-stone-800">{formatRupiah(submittedOrder.total)}</strong>
@@ -189,7 +255,22 @@ export default function CheckoutPage() {
             Status awal: <strong>{statusLabel}</strong>
           </p>
         </div>
-        <div className="mt-6 flex justify-center gap-3">
+
+        {ownerWhatsAppUrl && (
+          <div className="mt-5">
+            <a
+              href={ownerWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Konfirmasi ke WhatsApp Owner</span>
+            </a>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
             <Button>Lacak Pesanan</Button>
           </Link>
