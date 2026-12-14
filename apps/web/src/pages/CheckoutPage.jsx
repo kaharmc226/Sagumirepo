@@ -5,7 +5,6 @@ import {
   ClipboardCopy,
   Copy,
   Loader2,
-  MessageCircle,
   RefreshCw,
   Trash2,
   Upload,
@@ -13,10 +12,7 @@ import {
 import { useCart } from '../lib/CartContext';
 import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
 import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
-import {
-  buildCustomerOrderSummaryText,
-  buildOwnerConfirmationWhatsAppUrl,
-} from '../lib/whatsapp';
+import { buildCustomerOrderSummaryText } from '../lib/whatsapp';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -197,7 +193,6 @@ export default function CheckoutPage() {
 
   if (submittedOrder) {
     const statusLabel = (submittedOrder.status || 'MENUNGGU_KONFIRMASI').replaceAll('_', ' ');
-    const ownerWhatsAppUrl = buildOwnerConfirmationWhatsAppUrl(submittedOrder);
     return (
       <Card className="mx-auto max-w-lg p-6 sm:p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
@@ -256,21 +251,11 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        {ownerWhatsAppUrl && (
-          <div className="mt-5">
-            <a
-              href={ownerWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>Konfirmasi ke WhatsApp Owner</span>
-            </a>
-          </div>
-        )}
+        <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900">
+          Pesanan Anda sudah otomatis masuk ke antrian Owner Sagumi. Tidak perlu konfirmasi ulang lewat WhatsApp — pantau progresnya di halaman Lacak Pesanan.
+        </p>
 
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
             <Button>Lacak Pesanan</Button>
           </Link>

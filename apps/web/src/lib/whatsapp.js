@@ -23,7 +23,7 @@ export function getOwnerWhatsAppNumber() {
 }
 
 /**
- * Format multi-line order summary text from a submitted customer order snapshot.
+ * Format multi-line personal receipt summary text from a submitted customer order snapshot.
  */
 export function buildCustomerOrderSummaryText(order) {
   const itemLines = (order?.items || []).map(
@@ -31,13 +31,12 @@ export function buildCustomerOrderSummaryText(order) {
   );
 
   const lines = [
-    'Halo Sagumi, saya baru saja membuat pesanan melalui website:',
-    '',
+    'Ringkasan Pesanan Sagumi',
     `Kode Pesanan: ${order?.reference_code || '-'}`,
     `Nama: ${order?.customer_name || '-'}`,
     `Alamat: ${order?.address || '-'}`,
     '',
-    'Rincian Pesanan:',
+    'Item:',
     ...(itemLines.length > 0 ? itemLines : ['-']),
     '',
     `Total: ${formatRupiah(order?.total)}`,
@@ -46,20 +45,35 @@ export function buildCustomerOrderSummaryText(order) {
   if (order?.notes) {
     lines.push(`Catatan: ${order.notes}`);
   }
-  lines.push('Bukti transfer sudah saya unggah di website. Mohon konfirmasinya ya kak!');
 
   return lines.join('\n');
 }
 
 /**
- * Build a `wa.me` URL targeting the Owner WhatsApp number prefilled with the customer's order details.
+ * Build a `wa.me` inquiry URL from TrackingPage when a customer needs to ask the Owner about an order.
  * Returns `null` when `VITE_OWNER_WHATSAPP` is not configured.
  */
-export function buildOwnerConfirmationWhatsAppUrl(order) {
+export function buildOwnerOrderInquiryWhatsAppUrl(order) {
   const ownerNumber = getOwnerWhatsAppNumber();
   if (!ownerNumber || !order?.reference_code) return null;
-  const text = buildCustomerOrderSummaryText(order);
-  return `https://wa.me/${ownerNumber}?text=${encodeURIComponent(text)}`;
+
+  const statusText = String(order.status || 'MENUNGGU_KONFIRMASI').replaceAll('_', ' ');
+  const itemSummary = (order.items || [])
+    .map((item) => `${item.qty}x ${item.product_name}`)
+    .join(', ');
+
+  const lines = [
+    'Halo Sagumi, saya ingin menanyakan mengenai pesanan saya:',
+    '',
+    `Kode Pesanan: ${order.reference_code}`,
+    `Status saat ini: ${statusText}`,
+    ...(itemSummary ? [`Item: ${itemSummary}`] : []),
+    `Total: ${formatRupiah(order.total)}`,
+    '',
+    'Pertanyaan / kendala saya: ',
+  ];
+
+  return `https://wa.me/${ownerNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 /**
