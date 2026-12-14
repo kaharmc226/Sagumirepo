@@ -152,9 +152,9 @@ export default function CheckoutPage() {
         address: form.address.trim(),
         notes: form.notes.trim(),
         items: items.map((item) => ({
-          product_name: item.product.name,
+          product_name: item.name,
           qty: item.qty,
-          line_total: item.product.price * item.qty,
+          line_total: item.price * item.qty,
         })),
       };
       const created = await createOrder(payload);
