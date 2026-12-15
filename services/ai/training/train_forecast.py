@@ -81,10 +81,9 @@ PHASE_LABELS: dict[str, str] = {
     "acara_hari_h": "Hari pameran",
 }
 PHASES = list(PHASE_LABELS)
-# Dominant-phase priority: holiday dips > pre-Lebaran > exhibition > pre-Adha > prep > Ramadan
+# Dominant-phase priority: holiday dips > pre-Lebaran > exhibition > pre-Adha > prep > Ramadan > neutralized recovery
 PHASE_PRIORITY = [
     "lebaran_libur",
-    "pasca_lebaran",
     "adha_libur",
     "pasca_adha",
     "pra_lebaran_puncak",
@@ -93,6 +92,7 @@ PHASE_PRIORITY = [
     "pra_adha",
     "acara_persiapan",
     "ramadan_reguler",
+    "pasca_lebaran",
 ]
 # Per-product lift is only learned for "demand-up" phases with enough observations;
 # holiday/recovery phases share one pooled lift across products (too few observed days).
@@ -251,7 +251,7 @@ def build_phase_frame(kalender: pd.DataFrame) -> pd.DataFrame:
             raw["pasca_adha"][i] = True
         if bool(k.at[i, "flag_acara_bi"]):
             raw["acara_hari_h"][i] = True
-        elif "persiapan" in labels[i]:
+        elif "persiapan" in labels[i].lower():
             raw["acara_persiapan"][i] = True
 
     out = pd.DataFrame({"tanggal": k["tanggal"]})
@@ -302,6 +302,21 @@ def _export_tables(model: PoissonRegressor) -> tuple[list[list[float]], dict[str
         estimated[ph] = row
     served = {ph: ([0.0] * N_PROD if ph in NEUTRALIZED_PHASES else vals) for ph, vals in estimated.items()}
     return base_log, estimated, served
+
+
+def _predict_from_tables(
+    df: pd.DataFrame,
+    base_log: list[list[float]],
+    log_lift: dict[str, list[float]],
+) -> np.ndarray:
+    """Evaluate collapsed base_log + log_lift tables on a DataFrame."""
+    return np.array(
+        [
+            math.exp(base_log[p][t.dayofweek] + sum(log_lift[ph][p] * row[ph] for ph in PHASES))
+            for p, t, (_, row) in zip(df["pidx"], df["tanggal"], df[PHASES].iterrows())
+        ],
+        dtype=float,
+    )
 
 
 # --------------------------------------------------------------------------------------------
@@ -377,28 +392,16 @@ def _evaluate_split(obs: pd.DataFrame, full: pd.DataFrame, start: pd.Timestamp, 
     train = obs[obs["tanggal"] < start]
     ev = obs[(obs["tanggal"] >= start) & (obs["tanggal"] < end)]
     scale = _mase_scale(full[full["tanggal"] < start])
+    glm = _fit_glm(train)
+    base_log, _, served_log_lift = _export_tables(glm)
     res = {
-        MODEL_NAME: _eval(ev, _fit_glm(train).predict(_design_matrix(ev)), scale),
+        MODEL_NAME: _eval(ev, _predict_from_tables(ev, base_log, served_log_lift), scale),
         "seasonal_naive_m7": _eval(ev, _seasonal_naive(train, ev), scale),
     }
     v1 = _v1_lightgbm_predictions(train, ev)
     if v1 is not None:
         res["v1_lightgbm_calendar_l2"] = _eval(ev, v1, scale)
     return res
-
-
-def _seasonal_naive_by_dow(df: pd.DataFrame) -> dict[str, dict[str, float]]:
-    recorded = df[df["y_tercatat"].notna()].copy()
-    recorded["dow"] = recorded["tanggal"].dt.dayofweek
-    out: dict[str, dict[str, float]] = {}
-    for p in DS_NAMES:
-        sub = recorded[recorded["nama_produk"] == p]
-        overall_mean = float(sub["y_tercatat"].mean()) if len(sub) else 0.0
-        out[p] = {}
-        for d in range(7):
-            sd = sub[sub["dow"] == d].sort_values("tanggal")["y_tercatat"].tail(8)
-            out[p][str(d)] = round(float(sd.mean()) if len(sd) else overall_mean, 3)
-    return out
 
 
 def _simulate_total(base_log: list[list[float]], log_lift: dict[str, list[float]], start: pd.Timestamp, days: int, scenario: str) -> float:
@@ -444,12 +447,7 @@ def train_and_export() -> Path:
     # Parity check: collapsed tables reproduce sklearn predictions exactly
     sample = obs.iloc[:500]
     sk_pred = final_model.predict(_design_matrix(sample))
-    tbl_pred = np.array(
-        [
-            math.exp(base_log[p][t.dayofweek] + sum(estimated_log_lift[ph][p] * row[ph] for ph in PHASES))
-            for p, t, (_, row) in zip(sample["pidx"], sample["tanggal"], sample[PHASES].iterrows())
-        ]
-    )
+    tbl_pred = _predict_from_tables(sample, base_log, estimated_log_lift)
     max_abs_diff = float(np.max(np.abs(sk_pred - tbl_pred)))
     if max_abs_diff >= 1e-6:
         raise RuntimeError(f"Coefficient-table evaluator mismatch: max_abs_diff={max_abs_diff}")
@@ -464,7 +462,6 @@ def train_and_export() -> Path:
                 for m in pd.date_range("2027-01-01", periods=12, freq="MS")
             }
 
-    sn_by_dow = _seasonal_naive_by_dow(df_sagumi)
     artifact = {
         "model_name": MODEL_NAME,
         "model_version": 2,
@@ -483,7 +480,6 @@ def train_and_export() -> Path:
             {
                 **item,
                 "base_log": [round(v, 8) for v in base_log[i]],
-                "seasonal_naive_by_dow": sn_by_dow[item["ds_name"]],
             }
             for i, item in enumerate(PRODUCT_CATALOG)
         ],
