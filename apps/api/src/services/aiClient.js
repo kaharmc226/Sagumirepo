@@ -107,6 +107,49 @@ export async function postAiJson(pathname, payload, { baseUrl, timeoutMs } = {})
 }
 
 /**
+ * Send a JSON GET request to the internal FastAPI AI service with timeout handling.
+ */
+export async function getAiJson(pathname, queryParams = {}, { baseUrl, timeoutMs } = {}) {
+  const targetBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
+  const effectiveTimeout = timeoutMs ?? env.aiTimeoutMs;
+  const search = new URLSearchParams();
+  for (const [key, val] of Object.entries(queryParams || {})) {
+    if (val !== undefined && val !== null && val !== '') {
+      search.set(key, String(val));
+    }
+  }
+  const qs = search.toString();
+  const url = `${targetBase}${pathname}${qs ? `?${qs}` : ''}`;
+
+  try {
+    const headers = {};
+    if (env.aiInternalApiKey) {
+      headers['X-Internal-API-Key'] = env.aiInternalApiKey;
+    }
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers,
+      signal: AbortSignal.timeout(effectiveTimeout),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      console.error(`[AI Service] ${pathname}: HTTP ${response.status} ${errorText}`);
+      throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+    }
+
+    return await response.json();
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err;
+    }
+    console.error(`[AI Service] ${pathname}:`, err);
+    throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+  }
+}
+
+/**
  * Classify customer message intent via FastAPI `POST /classify-intent`.
  */
 export async function classifyIntent(text, options) {
@@ -134,5 +177,25 @@ export async function generateChatReply({ message, intent, history }, options) {
     answer: data.answer,
     sources: Array.isArray(data.sources) ? data.sources : [],
   };
+}
+
+/**
+ * Fetch stock demand forecast via FastAPI `GET /forecast/stock`.
+ */
+export async function fetchStockForecast({ days = 7, eventMode = 'normal', startDate } = {}, options) {
+  const data = await getAiJson(
+    '/forecast/stock',
+    {
+      days,
+      event_mode: eventMode,
+      start_date: startDate,
+    },
+    options,
+  );
+  if (!data || typeof data.horizon_days !== 'number' || !Array.isArray(data.items)) {
+    console.error('[AI Service] /forecast/stock: Invalid response shape', data);
+    throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+  }
+  return data;
 }
 

@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { fetchStockForecast } from '../services/aiClient.js';
 import { AppError } from '../utils/AppError.js';
 import { resolveDateRange } from '../validators/adminAnalytics.validator.js';
 
@@ -164,6 +165,27 @@ export async function getSalesTrend(req, res, next) {
         interval: 'daily',
         points: Array.from(dailyBuckets.values()),
       },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * Forward stock demand forecast request to FastAPI AI service (`GET /forecast/stock`).
+ */
+export async function getStockForecast(req, res, next) {
+  try {
+    const { days = 7, event_mode = 'normal', start_date } = req.query;
+    const forecast = await fetchStockForecast({
+      days: Number(days),
+      eventMode: event_mode,
+      startDate: start_date,
+    });
+
+    return res.json({
+      success: true,
+      data: forecast,
     });
   } catch (err) {
     return next(err);

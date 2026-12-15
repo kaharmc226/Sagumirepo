@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI
 from app.routers import chat, forecast, health, intent
 from app.security import verify_internal_api_key
 from app.services.chat_service import chat_service
+from app.services.forecast_service import forecast_service
 from app.services.intent_service import intent_service
 
 
@@ -16,6 +17,7 @@ from app.services.intent_service import intent_service
 async def lifespan(_app: FastAPI):
     intent_service.load_or_train()
     chat_service.load()
+    forecast_service.load()
     yield
 
 

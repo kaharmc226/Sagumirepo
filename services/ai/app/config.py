@@ -38,6 +38,7 @@ class Settings:
     kb_path: Path = SERVICE_ROOT / "rag" / "faqs_seed.json"
     rag_index_path: Path = SERVICE_ROOT / "models" / "rag_index.faiss"
     rag_meta_path: Path = SERVICE_ROOT / "models" / "rag_index_meta.json"
+    forecast_model_path: Path = SERVICE_ROOT / "models" / "stock_forecast_lgbm.json"
 
     @property
     def has_gemini_key(self) -> bool:

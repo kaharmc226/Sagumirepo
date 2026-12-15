@@ -74,3 +74,20 @@ export function resolveDateRange({ start_date, end_date } = {}) {
   };
 }
 
+export const FORECAST_EVENT_MODES = [
+  'normal',
+  'ramadan',
+  'pra_idul_fitri',
+  'idul_fitri',
+  'idul_adha',
+  'acara_bi',
+];
+
+export const stockForecastQuerySchema = Joi.object({
+  days: Joi.number().integer().min(1).max(30).default(7),
+  event_mode: Joi.string()
+    .valid(...FORECAST_EVENT_MODES)
+    .default('normal'),
+  start_date: isoDateField.optional(),
+});
+

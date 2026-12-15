@@ -23,7 +23,7 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 3. Fill in the prompted `sync: false` environment variables:
    - **`sagumi-ai-staging`:**
      - `GEMINI_API_KEY` *(optional for first boot—chat falls back to local FAQ retrieval if left blank)*
-     - `GEMINI_MODEL` *(enter a verified Gemini model ID for your key, e.g. `gemini-2.5-flash`)*
+     - `GEMINI_MODEL` *(enter a verified Gemini model ID for your key, e.g. `gemini-3.8-flash`)*
      - `GEMINI_EMBEDDING_MODEL` *(pre-set to `gemini-embedding-001` in `render.yaml`)*
      - `AI_INTERNAL_API_KEY` *(generate a shared secret string; set the exact same value on `sagumi-api-staging`)*
    - **`sagumi-api-staging`:**
@@ -75,4 +75,34 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 - **Render Free sleep:** Web services sleep after 15 minutes of inactivity and take ~30–50s to wake up. Hit `/health` and `/api/v1/health` before demos or testing.
 - **Supabase Free pause:** Projects can pause after 7 days of inactivity—keep an eye on the Supabase dashboard between sprints.
 - **AI service visibility:** On Render Free, `sagumi-ai-staging` has a public `onrender.com` URL. `AI-10` protects `/classify-intent`, `/chat`, and `/forecast/stock` via the `X-Internal-API-Key` header whenever `AI_INTERNAL_API_KEY` is set on both Render services (while `/health` and `/docs` remain accessible).
+
+---
+
+## 7. Optional Low-Latency Upgrade: Deploy `services/ai` to Google Cloud Run (Always Free)
+
+To eliminate Render's 30–50s cold-start on the FastAPI AI service while keeping costs at **\$0/month** (within Google Cloud Run's Always Free tier: 180,000 vCPU-s, 360,000 GiB-s, 2M requests/month):
+
+1. **Create a dedicated GCP Project** (e.g., `sagumi-ai-prod`) and link your Billing Account.
+2. **Set a Budget Alert (\$1)** under **Billing → Budgets & alerts** filtered to the Sagumi project (50%, 90%, 100% email alerts).
+3. **Choose a Tier-1 nearby region** (`asia-southeast3` Bangkok or `asia-southeast4` Kuala Lumpur) for optimal Always Free allowance and low latency to Indonesia.
+4. **Deploy from `services/ai/`** using [`services/ai/Dockerfile`](../services/ai/Dockerfile) with hard cost-control limits (`min-instances=0` scale-to-zero, `max-instances=2`, `512Mi` RAM, request-based CPU throttling):
+   ```bash
+   gcloud run deploy sagumi-ai \
+     --source ./services/ai \
+     --region asia-southeast3 \
+     --allow-unauthenticated \
+     --memory 512Mi \
+     --cpu 1 \
+     --cpu-throttling \
+     --min-instances 0 \
+     --max-instances 2 \
+     --concurrency 20 \
+     --timeout 30 \
+     --set-env-vars "GEMINI_MODEL=gemini-3.8-flash,GEMINI_EMBEDDING_MODEL=gemini-embedding-001,GEMINI_TIMEOUT_SECONDS=20,INTENT_CONFIDENCE_THRESHOLD=0.6" \
+     --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest,AI_INTERNAL_API_KEY=AI_INTERNAL_API_KEY:latest"
+   ```
+   *(Or pass `--set-env-vars` directly during staging if not using Secret Manager, never committing keys to Git.)*
+5. **Keep Artifact Registry free (<500 MB):** Configure a **Cleanup Policy** on the `cloud-run-source-deploy` repository to keep only the 1–2 most recent container image versions. Because `services/ai` exports the LightGBM forecast trees as pure JSON (no `pandas`/`lightgbm`/`statsmodels` in `requirements.txt`), the image stays lean and boots in a few seconds.
+6. **Wire Express to Cloud Run:** Copy the `https://sagumi-ai-....run.app` URL and set it as `AI_SERVICE_URL` on Render (`sagumi-api-staging`), keeping `AI_INTERNAL_API_KEY` identical on both services.
+
 

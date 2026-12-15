@@ -6,14 +6,19 @@ Datasets for intent classification, analytics and stock forecasting.
 |---|---|---|
 | `raw/` | ❌ **No** (gitignored) | Original data from the Owner (sales exports, chat logs). May contain customer names/phone numbers. |
 | `interim/` | ❌ No (gitignored) | Temporary cleaning outputs. |
-| `processed/` | ✅ Yes | Cleaned, **anonymized** datasets used for training (e.g. `intent_synthetic_v1.csv`, `daily_sales.csv`). |
+| `processed/` | ✅ Yes | Cleaned, **anonymized** datasets used for training (`intent_synthetic_v1.csv`, `sagumi_clean_harian.csv`, `sagumi_clean_mingguan.csv`). |
 
 ## Rules
 
 - Never commit raw Owner data or anything containing customer personal data (name, phone, address).
 - Share raw files through the team drive; put the link in the team chat, not here.
-- Synthetic data must be clearly labeled (e.g. `intent_synthetic_v0.csv`, `intent_synthetic_v1.csv`).
-- Keep processed files small (< 5 MB). Document every column in the data dictionary (`DS-02`).
+- Synthetic data must be clearly labeled (e.g. `intent_synthetic_v0.csv`, `intent_synthetic_v1.csv`, `sagumi_clean_harian.csv`).
+- Keep processed files small (< 5 MB). Document every column in [`data_dictionary.md`](data_dictionary.md) (`DS-02`).
+
+## Dataset Penjualan & Forecasting (`sagumi_clean_harian.csv`, `sagumi_clean_mingguan.csv`)
+
+- **Label / Sifat Data:** **100% data sintetis v2** (`synthetic`), dirancang menyerupai dinamika UMKM Sagumi (5 varian produk, pola *weekday* restock 18 mitra toko, serta lonjakan Pra-Idul Fitri, Idul Adha, dan acara KPwBI Sultra).
+- **Kamus Data & Keterbatasan Lengkap:** Lihat [`data_dictionary.md`](data_dictionary.md).
 
 ## Dataset Intent Classifier (`intent_synthetic_v1.csv`)
 
