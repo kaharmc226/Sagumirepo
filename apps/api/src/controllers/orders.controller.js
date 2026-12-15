@@ -3,9 +3,12 @@ import { supabase } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { deductProductStocks, restoreProductStocks } from '../utils/stock.js';
 
-function generateReferenceCode() {
+/**
+ * Generate a daily order reference code with 32-bit random hex entropy.
+ */
+export function generateReferenceCode() {
   const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
-  const suffix = randomBytes(2).toString('hex').toUpperCase();
+  const suffix = randomBytes(4).toString('hex').toUpperCase();
   return `SGM-${today}-${suffix}`;
 }
 

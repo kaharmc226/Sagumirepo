@@ -74,7 +74,7 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 
 - **Render Free sleep:** Web services sleep after 15 minutes of inactivity and take ~30–50s to wake up. Hit `/health` and `/api/v1/health` before demos or testing.
 - **Supabase Free pause:** Projects can pause after 7 days of inactivity—keep an eye on the Supabase dashboard between sprints.
-- **AI service visibility:** On Render Free, `sagumi-ai-staging` has a public `onrender.com` URL. `AI-10` protects `/classify-intent`, `/chat`, and `/forecast/stock` via the `X-Internal-API-Key` header whenever `AI_INTERNAL_API_KEY` is set on both Render services (while `/health` and `/docs` remain accessible).
+- **AI service visibility:** On Render Free, `sagumi-ai-staging` has a public `onrender.com` URL. `AI-10` protects `/classify-intent`, `/chat`, and `/forecast/stock` via the `X-Internal-API-Key` header whenever `AI_INTERNAL_API_KEY` is set on both Render services (while `/health` and `/docs` remain accessible). Outside local development (`AI_ENV=production`, auto-detected on Render and Cloud Run), FastAPI **fails closed** (`503 INTERNAL_AUTH_MISCONFIGURED`) if `AI_INTERNAL_API_KEY` is omitted.
 
 ---
 

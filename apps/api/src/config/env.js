@@ -37,6 +37,10 @@ export const env = {
   authRateLimitMax: Number(process.env.AUTH_RATE_LIMIT_MAX) || 15,
   orderRateLimitWindowMs: Number(process.env.ORDER_RATE_LIMIT_WINDOW_MS) || 60_000,
   orderRateLimitMax: Number(process.env.ORDER_RATE_LIMIT_MAX) || 10,
+  uploadRateLimitWindowMs: Number(process.env.UPLOAD_RATE_LIMIT_WINDOW_MS) || 60_000,
+  uploadRateLimitMax: Number(process.env.UPLOAD_RATE_LIMIT_MAX) || 10,
+  trackRateLimitWindowMs: Number(process.env.TRACK_RATE_LIMIT_WINDOW_MS) || 60_000,
+  trackRateLimitMax: Number(process.env.TRACK_RATE_LIMIT_MAX) || 30,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
