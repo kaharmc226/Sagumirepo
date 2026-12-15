@@ -9,6 +9,11 @@ from pydantic import BaseModel, Field, field_validator
 IntentLabel = Literal["tanya_produk", "pemesanan", "keluhan", "lain_lain"]
 ForecastEventMode = Literal[
     "normal",
+    "pameran_bi",
+    "awal_ramadan",
+    "menjelang_lebaran",
+    "menjelang_idul_adha",
+    # Legacy v1 aliases kept backward-compatible
     "ramadan",
     "pra_idul_fitri",
     "idul_fitri",
@@ -88,7 +93,8 @@ class StockForecastResponse(BaseModel):
     model_used: str
     start_date: str | None = None
     event_mode: str = "normal"
-    baseline_model: str = "seasonal_naive_m7"
+    scenario_label: str | None = None
+    baseline_model: str = "normal_scenario_same_model"
     evaluation: dict[str, Any] | None = None
     items: list[ForecastItem]
 

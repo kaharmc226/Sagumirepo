@@ -15,7 +15,7 @@ COPY training ./training
 COPY rag ./rag
 COPY prompts ./prompts
 COPY data/processed/intent_synthetic_v1.csv ./data/processed/intent_synthetic_v1.csv
-COPY models/stock_forecast_lgbm.json ./models/stock_forecast_lgbm.json
+COPY models/stock_forecast_glm.json ./models/stock_forecast_glm.json
 
 # Pre-train intent classifier during image build to minimize Cloud Run cold-start
 RUN python -m training.train_intent --mode tune
