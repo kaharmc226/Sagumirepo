@@ -558,7 +558,7 @@ export default function AdminAnalyticsPage() {
                     <span>Operasional Rutin (Mitra &amp; Satuan)</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                     <span>Tambahan Persiapan Event</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -608,7 +608,7 @@ export default function AdminAnalyticsPage() {
                                 {forecastEventMode !== 'normal' && diffVsBaseline !== null && diffVsBaseline !== 0 ? (
                                   <span
                                     className={`ml-1 font-medium ${
-                                      diffVsBaseline > 0 ? 'text-amber-700' : 'text-stone-600'
+                                      diffVsBaseline > 0 ? 'text-blue-700' : 'text-stone-600'
                                     }`}
                                   >
                                     ({diffVsBaseline > 0 ? `+${diffVsBaseline}%` : `${diffVsBaseline}%`})
@@ -621,7 +621,7 @@ export default function AdminAnalyticsPage() {
 
                         <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                           <div
-                            className="flex h-full overflow-hidden rounded-full transition-all"
+                            className="flex h-full divide-x divide-white/80 overflow-hidden rounded-full transition-all"
                             style={{ width: `${totalBarPct}%` }}
                           >
                             {item.routineQty > 0 && (
@@ -633,7 +633,7 @@ export default function AdminAnalyticsPage() {
                             )}
                             {item.eventExtraQty > 0 && (
                               <div
-                                className="h-full bg-amber-500"
+                                className="h-full bg-blue-500"
                                 style={{ width: `${eventPct}%` }}
                                 title={`Tambahan Persiapan Event: +${item.eventExtraQty} bks`}
                               />
@@ -648,16 +648,21 @@ export default function AdminAnalyticsPage() {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-stone-500">
-                          <span>Rutin (Mitra &amp; Satuan): {item.routineQty} bks</span>
+                        <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-medium text-sagumi-800">
+                            <span className="h-2 w-2 rounded-full bg-sagumi-600" />
+                            <span>Rutin (Mitra &amp; Satuan): {item.routineQty} bks</span>
+                          </span>
                           {item.eventExtraQty > 0 && (
-                            <span className="font-medium text-amber-700">
-                              Tambahan Event: +{item.eventExtraQty} bks
+                            <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                              <span className="h-2 w-2 rounded-full bg-blue-500" />
+                              <span>Tambahan Event: +{item.eventExtraQty} bks</span>
                             </span>
                           )}
                           {item.safetyBuffer > 0 && (
-                            <span className="font-medium text-emerald-700">
-                              Cadangan 15%: +{item.safetyBuffer} bks
+                            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                              <span>Cadangan 15%: +{item.safetyBuffer} bks</span>
                             </span>
                           )}
                         </div>
