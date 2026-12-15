@@ -19,12 +19,57 @@ export function resetWarmupState() {
   warmupState.inFlightPromise = null;
 }
 
+function resolveServiceTargets({ baseUrl, fallbackBaseUrl } = {}) {
+  const primaryBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
+  const rawFallback =
+    fallbackBaseUrl !== undefined
+      ? fallbackBaseUrl
+      : baseUrl
+        ? ''
+        : env.aiFallbackServiceUrl;
+  const fallbackBase = (rawFallback || '').trim().replace(/\/+$/, '');
+  const hasFallback = Boolean(fallbackBase) && fallbackBase !== primaryBase;
+  return { primaryBase, fallbackBase: hasFallback ? fallbackBase : '' };
+}
+
+function isFastApiGeminiUnavailable(status, errorText) {
+  if (status !== 503 || !errorText) return false;
+  try {
+    const parsed = JSON.parse(errorText);
+    return parsed?.detail?.code === 'AI_SERVICE_UNAVAILABLE';
+  } catch {
+    return false;
+  }
+}
+
+async function probeHealth(targetBase, timeoutMs) {
+  try {
+    const response = await fetch(`${targetBase}/health`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (response.ok) {
+      const data = await response.json().catch(() => null);
+      return data?.status === 'ok';
+    }
+  } catch {
+    // Host may still be warming up or unreachable
+  }
+  return false;
+}
+
 /**
  * Wake up the FastAPI AI service via public `GET /health` (0 Gemini tokens) with
- * cooldown caching and concurrent request deduplication. Never throws on cold start.
+ * cooldown caching, concurrent request deduplication, and optional fallback probe.
  */
-export async function warmupAiService({ baseUrl, timeoutMs, cooldownMs, force = false } = {}) {
-  const targetBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
+export async function warmupAiService({
+  baseUrl,
+  fallbackBaseUrl,
+  timeoutMs,
+  cooldownMs,
+  force = false,
+} = {}) {
+  const { primaryBase, fallbackBase } = resolveServiceTargets({ baseUrl, fallbackBaseUrl });
   const effectiveTimeout = timeoutMs ?? env.aiWarmupTimeoutMs;
   const effectiveCooldown = cooldownMs ?? env.aiWarmupCooldownMs;
 
@@ -42,21 +87,21 @@ export async function warmupAiService({ baseUrl, timeoutMs, cooldownMs, force = 
 
   warmupState.inFlightPromise = (async () => {
     try {
-      const response = await fetch(`${targetBase}/health`, {
-        method: 'GET',
-        signal: AbortSignal.timeout(effectiveTimeout),
-      });
+      const primaryReady = await probeHealth(primaryBase, effectiveTimeout);
+      if (primaryReady) {
+        warmupState.lastStatus = 'ready';
+        warmupState.lastCheckedAt = Date.now();
+        return { ai_status: 'ready', cached: false };
+      }
 
-      if (response.ok) {
-        const data = await response.json().catch(() => null);
-        if (data?.status === 'ok') {
+      if (fallbackBase) {
+        const fallbackReady = await probeHealth(fallbackBase, effectiveTimeout);
+        if (fallbackReady) {
           warmupState.lastStatus = 'ready';
           warmupState.lastCheckedAt = Date.now();
           return { ai_status: 'ready', cached: false };
         }
       }
-    } catch {
-      // Render container may still be booting or network timed out; treat as warming
     } finally {
       warmupState.inFlightPromise = null;
     }
@@ -69,84 +114,106 @@ export async function warmupAiService({ baseUrl, timeoutMs, cooldownMs, force = 
   return await warmupState.inFlightPromise;
 }
 
-/**
- * Send a JSON POST request to the internal FastAPI AI service with timeout handling.
- */
-export async function postAiJson(pathname, payload, { baseUrl, timeoutMs } = {}) {
-  const targetBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
-  const effectiveTimeout = timeoutMs ?? env.aiTimeoutMs;
-  const url = `${targetBase}${pathname}`;
+async function executeAiFetch(targetBase, { method, pathWithQuery, pathname, body, timeoutMs }) {
+  const url = `${targetBase}${pathWithQuery}`;
+  const headers = {};
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (env.aiInternalApiKey) {
+    headers['X-Internal-API-Key'] = env.aiInternalApiKey;
+  }
 
   try {
-    const headers = { 'Content-Type': 'application/json' };
-    if (env.aiInternalApiKey) {
-      headers['X-Internal-API-Key'] = env.aiInternalApiKey;
-    }
-
     const response = await fetch(url, {
-      method: 'POST',
+      method,
       headers,
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(effectiveTimeout),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => '');
       console.error(`[AI Service] ${pathname}: HTTP ${response.status} ${errorText}`);
-      throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+      const isClientErr = response.status >= 400 && response.status < 500;
+      const isUpstreamGeminiDown = isFastApiGeminiUnavailable(response.status, errorText);
+      const failoverEligible = !isClientErr && !isUpstreamGeminiDown;
+      return { ok: false, failoverEligible };
     }
 
-    return await response.json();
+    return { ok: true, data: await response.json() };
   } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
     console.error(`[AI Service] ${pathname}:`, err);
-    throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+    return { ok: false, failoverEligible: true };
   }
 }
 
-/**
- * Send a JSON GET request to the internal FastAPI AI service with timeout handling.
- */
-export async function getAiJson(pathname, queryParams = {}, { baseUrl, timeoutMs } = {}) {
-  const targetBase = (baseUrl || env.aiServiceUrl).replace(/\/+$/, '');
-  const effectiveTimeout = timeoutMs ?? env.aiTimeoutMs;
-  const search = new URLSearchParams();
-  for (const [key, val] of Object.entries(queryParams || {})) {
-    if (val !== undefined && val !== null && val !== '') {
-      search.set(key, String(val));
+async function requestAiJson(
+  method,
+  pathname,
+  { queryParams, body, baseUrl, fallbackBaseUrl, timeoutMs, primaryTimeoutMs, fallbackTimeoutMs } = {},
+) {
+  let pathWithQuery = pathname;
+  if (queryParams) {
+    const search = new URLSearchParams();
+    for (const [key, val] of Object.entries(queryParams)) {
+      if (val !== undefined && val !== null && val !== '') {
+        search.set(key, String(val));
+      }
+    }
+    const qs = search.toString();
+    if (qs) {
+      pathWithQuery = `${pathname}?${qs}`;
     }
   }
-  const qs = search.toString();
-  const url = `${targetBase}${pathname}${qs ? `?${qs}` : ''}`;
 
-  try {
-    const headers = {};
-    if (env.aiInternalApiKey) {
-      headers['X-Internal-API-Key'] = env.aiInternalApiKey;
-    }
+  const { primaryBase, fallbackBase } = resolveServiceTargets({ baseUrl, fallbackBaseUrl });
+  const effectivePrimaryTimeout = fallbackBase
+    ? (primaryTimeoutMs ?? env.aiPrimaryTimeoutMs)
+    : (timeoutMs ?? env.aiTimeoutMs);
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers,
-      signal: AbortSignal.timeout(effectiveTimeout),
+  const primaryResult = await executeAiFetch(primaryBase, {
+    method,
+    pathWithQuery,
+    pathname,
+    body,
+    timeoutMs: effectivePrimaryTimeout,
+  });
+
+  if (primaryResult.ok) {
+    return primaryResult.data;
+  }
+
+  if (fallbackBase && primaryResult.failoverEligible) {
+    console.warn(`[AI Service] Primary (${pathname}) unavailable; failing over to fallback.`);
+    const effectiveFallbackTimeout = fallbackTimeoutMs ?? env.aiFallbackTimeoutMs;
+    const fallbackResult = await executeAiFetch(fallbackBase, {
+      method,
+      pathWithQuery,
+      pathname,
+      body,
+      timeoutMs: effectiveFallbackTimeout,
     });
-
-    if (!response.ok) {
-      const errorText = await response.text().catch(() => '');
-      console.error(`[AI Service] ${pathname}: HTTP ${response.status} ${errorText}`);
-      throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+    if (fallbackResult.ok) {
+      return fallbackResult.data;
     }
-
-    return await response.json();
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
-    console.error(`[AI Service] ${pathname}:`, err);
-    throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
   }
+
+  throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', AI_UNAVAILABLE_MESSAGE);
+}
+
+/**
+ * Send a JSON POST request to the internal FastAPI AI service with smart failover & timeout handling.
+ */
+export async function postAiJson(pathname, payload, options = {}) {
+  return await requestAiJson('POST', pathname, { ...options, body: payload });
+}
+
+/**
+ * Send a JSON GET request to the internal FastAPI AI service with smart failover & timeout handling.
+ */
+export async function getAiJson(pathname, queryParams = {}, options = {}) {
+  return await requestAiJson('GET', pathname, { ...options, queryParams });
 }
 
 /**
@@ -198,4 +265,3 @@ export async function fetchStockForecast({ days = 7, eventMode = 'normal', start
   }
   return data;
 }
-
