@@ -70,7 +70,7 @@ $$\hat{y}_{p, d, t} = \exp\big(\text{base\_log}_{p, d} + \text{log\_lift}_{p, \t
    - `menjelang_lebaran`: `0..6` `pra_lebaran_awal`, `7..13` `pra_lebaran_puncak`, `14..17` `lebaran_libur`, `18..21` `pasca_lebaran` (dinetralkan), `22+` normal.
    - `menjelang_idul_adha`: `0..6` `pra_adha`, `7..9` `adha_libur`, `10..12` `pasca_adha`, `13+` normal.
    - Nilai `event_mode` lama (`ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi`) tetap diterima lewat alias kompatibel di schema & service.
-6. **Artefak lebih ringan 96% (`11,5 KB` vs `300 KB`):** Serving cukup mengevaluasi `math.exp(base_z + lift_z)` murni dengan stdlib Python (**0 dependency tambahan**), dengan parity `max_abs_diff = 1.42e-13` terhadap `sklearn.PoissonRegressor`.
+6. **Artefak lebih ringan 96% (`10,8 KB` vs `300 KB`):** Serving cukup mengevaluasi `math.exp(base_z + lift_z)` murni dengan stdlib Python (**0 dependency tambahan**), dengan parity `max_abs_diff = 1.42e-13` terhadap `sklearn.PoissonRegressor`.
 
 ---
 
@@ -100,7 +100,7 @@ $$\hat{y}_{p, d, t} = \exp\big(\text{base\_log}_{p, d} + \text{log\_lift}_{p, \t
 
 | Kuartal | `seasonal_naive_m7` | `v1_lightgbm_calendar_l2` | **`poisson_glm_event_phase_v2`** |
 |---|---:|---:|---:|
-| Q1 2026 (`2026-01-01`) | `72,46%` | `63,55%` | **`60,86%`** |
+| Q1 2026 (`2026-01-01`) | `72,46%` | `63,55%` | **`60,75%`** |
 | Q2 2026 (`2026-04-01`) | `141,75%` | `69,61%` | **`59,23%`** |
 | Q3 2026 (`2026-07-01`) | `76,49%` | `55,51%` | **`47,63%`** |
 | Q4 2026 (`2026-10-01`) | `80,81%` | `61,60%` | **`59,59%`** |
@@ -136,3 +136,17 @@ Perbandingan rasio total prediksi terhadap skenario `normal` pada bulan Januari,
 - Anomali "bulan sepi Juni > Desember" dan lonjakan palsu bulan normal Agustus (`1.710`) hilang sepenuhnya.
 - Simulasi `30 hari` tidak lagi menggandakan event selama 30 hari penuh—rasio `pameran_bi` turun wajar dari `2,30×` (7 hari) menjadi `1,54–1,62×` (30 hari), dan `menjelang_idul_adha` turun wajar dari `1,79×` (7 hari) menjadi `1,06–1,08×` (30 hari) karena memperhitungkan hari libur setelah hari raya.
 - Model wajib dievaluasi dan dikalibrasi ulang setelah data transaksi live di tabel `orders` Supabase cukup untuk periode musiman nyata UMKM Sagumi.
+
+### 4. Uji Ketahanan Data Hilang (`realistis` vs `lengkap`) & Rencana Pengembangan Kanal
+
+Untuk memastikan model `v2` tidak rapuh terhadap ~`45%` baris `tidak_ada_catatan` pada `sagumi_harian_realistis.csv`, dilakukan uji banding terhadap dataset penuh `sagumi_harian_lengkap.csv` (`0%` missing) dengan mengevaluasi keduanya pada *ground truth* lengkap (`n = 460` baris per split):
+
+| Split Evaluasi (*Ground Truth* Lengkap) | Dilatih di `realistis` *(45% hilang)* | Dilatih di `lengkap` *(0% hilang)* | Selisih Simulasi 30 Hari (`Jan 2027`) |
+|---|---|---|---|
+| **Validasi Jul–Sep 2026** (WAPE Mingguan / MAE) | `44,45%` / `35,95` | `46,61%` / `36,05` | `normal`: `-1,8%` · `awal_ramadan`: `-2,9%` |
+| **Hold-out Test Okt–Des 2026** (WAPE Mingguan / MAE) | `47,19%` / `27,59` | `47,38%` / `27,54` | `menjelang_lebaran`: `-3,2%` · `menjelang_idul_adha`: `-5,8%` · `pameran_bi`: `+6,9%` |
+
+**Kesimpulan & Rencana Pengembangan Lanjutan (*Zero-Friction*):**
+- Struktur Poisson GLM `v2` tetap stabil meski `45%` catatan hilang, sehingga estimasi saat ini andal sebagai baseline transisi.
+- Seiring transaksi masuk otomatis ke tabel `orders` Supabase, ketergantungan pada data historis sintetis yang bolong `45%` akan berkurang dan kalibrasi dapat mengikuti volume nyata toko.
+- Jika ke depan mitra toko juga bertransaksi lewat web, pemisahan kanal **restock mitra** vs **penjualan satuan** dirancang **tanpa membebani pembeli maupun Owner** (*zero-friction*): (1) deteksi perilaku otomatis di pipeline DS berbasis frekuensi *repeat order* `customer_phone` + median `qty`, dan (2) daftar 18 nomor HP mitra (*setup* sekali di backend).

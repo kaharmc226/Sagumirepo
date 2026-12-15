@@ -293,15 +293,36 @@ export default function AdminAnalyticsPage() {
     const items = forecastData?.items || [];
     if (!items.length) return null;
 
-    const sorted = [...items].sort((a, b) => b.recommended_stock - a.recommended_stock);
-    const totalRecommended = items.reduce((sum, it) => sum + (it.recommended_stock || 0), 0);
-    const totalPredicted = items.reduce((sum, it) => sum + (it.predicted_demand || 0), 0);
+    const enriched = items.map((item) => {
+      const predicted = item.predicted_demand || 0;
+      const recommended = item.recommended_stock || 0;
+      const baseline = item.baseline_predicted_demand ?? predicted;
+      const routineQty = Math.min(predicted, baseline);
+      const eventExtraQty = Math.max(0, predicted - baseline);
+      const safetyBuffer = Math.max(0, recommended - predicted);
+      return {
+        ...item,
+        routineQty,
+        eventExtraQty,
+        safetyBuffer,
+      };
+    });
+
+    const sorted = [...enriched].sort((a, b) => b.recommended_stock - a.recommended_stock);
+    const totalRecommended = enriched.reduce((sum, it) => sum + (it.recommended_stock || 0), 0);
+    const totalPredicted = enriched.reduce((sum, it) => sum + (it.predicted_demand || 0), 0);
+    const totalRoutine = enriched.reduce((sum, it) => sum + it.routineQty, 0);
+    const totalEventExtra = enriched.reduce((sum, it) => sum + it.eventExtraQty, 0);
+    const totalSafetyBuffer = enriched.reduce((sum, it) => sum + it.safetyBuffer, 0);
     const maxRecommended = sorted[0]?.recommended_stock || 1;
     return {
       sorted,
       topItem: sorted[0],
       totalRecommended,
       totalPredicted,
+      totalRoutine,
+      totalEventExtra,
+      totalSafetyBuffer,
       maxRecommended,
     };
   }, [forecastData]);
@@ -484,7 +505,9 @@ export default function AdminAnalyticsPage() {
                     {forecastSummary.totalRecommended} bks
                   </p>
                   <p className="mt-0.5 text-[11px] text-stone-500">
-                    Sudah termasuk cadangan aman 15%
+                    {forecastSummary.totalEventExtra > 0
+                      ? `Rutin ${forecastSummary.totalRoutine} + Event +${forecastSummary.totalEventExtra} + Cadangan ${forecastSummary.totalSafetyBuffer} bks`
+                      : `Rutin ${forecastSummary.totalRoutine} bks + Cadangan aman ${forecastSummary.totalSafetyBuffer} bks (15%)`}
                   </p>
                 </Card>
 
@@ -529,12 +552,32 @@ export default function AdminAnalyticsPage() {
                   </Link>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-stone-200/80 bg-stone-50 px-3 py-2 text-xs text-stone-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-sagumi-600" />
+                    <span>Operasional Rutin (Mitra &amp; Satuan)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                    <span>Tambahan Persiapan Event</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    <span>Cadangan Pengaman (+15%)</span>
+                  </span>
+                </div>
+
                 <div className="space-y-3">
                   {forecastSummary.sorted.map((item) => {
-                    const barPct = Math.max(
+                    const recommended = item.recommended_stock || 0;
+                    const totalBarPct = Math.max(
                       8,
-                      Math.round((item.recommended_stock / forecastSummary.maxRecommended) * 100),
+                      Math.round((recommended / forecastSummary.maxRecommended) * 100),
                     );
+                    const denom = Math.max(1, recommended);
+                    const routinePct = (item.routineQty / denom) * 100;
+                    const eventPct = (item.eventExtraQty / denom) * 100;
+                    const bufferPct = (item.safetyBuffer / denom) * 100;
                     const baseline = item.baseline_predicted_demand ?? null;
                     const diffVsBaseline =
                       baseline && baseline > 0
@@ -565,7 +608,7 @@ export default function AdminAnalyticsPage() {
                                 {forecastEventMode !== 'normal' && diffVsBaseline !== null && diffVsBaseline !== 0 ? (
                                   <span
                                     className={`ml-1 font-medium ${
-                                      diffVsBaseline > 0 ? 'text-amber-700' : 'text-stone-600'
+                                      diffVsBaseline > 0 ? 'text-blue-700' : 'text-stone-600'
                                     }`}
                                   >
                                     ({diffVsBaseline > 0 ? `+${diffVsBaseline}%` : `${diffVsBaseline}%`})
@@ -576,11 +619,52 @@ export default function AdminAnalyticsPage() {
                           </div>
                         </div>
 
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                           <div
-                            className="h-full rounded-full bg-sagumi-600 transition-all"
-                            style={{ width: `${barPct}%` }}
-                          />
+                            className="flex h-full divide-x divide-white/80 overflow-hidden rounded-full transition-all"
+                            style={{ width: `${totalBarPct}%` }}
+                          >
+                            {item.routineQty > 0 && (
+                              <div
+                                className="h-full bg-sagumi-600"
+                                style={{ width: `${routinePct}%` }}
+                                title={`Operasional Rutin (Mitra & Satuan): ${item.routineQty} bks`}
+                              />
+                            )}
+                            {item.eventExtraQty > 0 && (
+                              <div
+                                className="h-full bg-blue-500"
+                                style={{ width: `${eventPct}%` }}
+                                title={`Tambahan Persiapan Event: +${item.eventExtraQty} bks`}
+                              />
+                            )}
+                            {item.safetyBuffer > 0 && (
+                              <div
+                                className="h-full bg-emerald-500"
+                                style={{ width: `${bufferPct}%` }}
+                                title={`Cadangan Pengaman 15%: +${item.safetyBuffer} bks`}
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px]">
+                          <span className="inline-flex items-center gap-1 font-medium text-sagumi-800">
+                            <span className="h-2 w-2 rounded-full bg-sagumi-600" />
+                            <span>Rutin (Mitra &amp; Satuan): {item.routineQty} bks</span>
+                          </span>
+                          {item.eventExtraQty > 0 && (
+                            <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                              <span className="h-2 w-2 rounded-full bg-blue-500" />
+                              <span>Tambahan Event: +{item.eventExtraQty} bks</span>
+                            </span>
+                          )}
+                          {item.safetyBuffer > 0 && (
+                            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                              <span>Cadangan 15%: +{item.safetyBuffer} bks</span>
+                            </span>
+                          )}
                         </div>
                       </div>
                     );
@@ -590,9 +674,13 @@ export default function AdminAnalyticsPage() {
                 <div className="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs text-stone-600">
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sagumi-600" />
                   <p>
-                    Angka perkiraan dihitung dari pola penjualan harian &amp; momen musiman Sagumi
-                    (dilatih dari dataset sintetis UMKM) ditambah cadangan pengaman 15% agar stok
-                    aman saat jam ramai Senin–Jumat maupun menjelang hari besar.
+                    <strong className="font-medium text-stone-700">Operasional Rutin</strong>{' '}
+                    menampilkan kebutuhan harian gabungan (restock toko mitra &amp; pembelian
+                    satuan) dari pola historis sintetis UMKM, ditambah{' '}
+                    <strong className="font-medium text-stone-700">Tambahan Event</strong> sesuai
+                    momen yang dipilih dan cadangan pengaman 15%. Seiring pesanan digital
+                    terkumpul otomatis di sistem Sagumi, kalibrasi berikutnya akan menyesuaikan
+                    volume toko secara langsung tanpa catatan yang bolong.
                   </p>
                 </div>
               </Card>
