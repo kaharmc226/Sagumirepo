@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -16,11 +16,23 @@ load_dotenv(REPO_ROOT / ".env")
 load_dotenv(SERVICE_ROOT / ".env", override=True)
 
 _PLACEHOLDER_KEYS = {"", "your-gemini-api-key", "change-me"}
+_DEV_ENVIRONMENTS = {"development", "dev", "local", "test"}
+
+
+def _resolve_ai_env() -> str:
+    """Resolve runtime environment; Render and Cloud Run default to production."""
+    explicit = os.getenv("AI_ENV", "").strip().lower()
+    if explicit:
+        return explicit
+    if os.getenv("RENDER") or os.getenv("K_SERVICE"):
+        return "production"
+    return "development"
 
 
 @dataclass(frozen=True)
 class Settings:
     ai_port: int = int(os.getenv("AI_PORT", "8000"))
+    ai_env: str = field(default_factory=_resolve_ai_env)
     ai_internal_api_key: str = os.getenv("AI_INTERNAL_API_KEY", "").strip()
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
@@ -43,6 +55,10 @@ class Settings:
     @property
     def has_gemini_key(self) -> bool:
         return self.gemini_api_key.lower() not in _PLACEHOLDER_KEYS
+
+    @property
+    def is_production(self) -> bool:
+        return self.ai_env.strip().lower() not in _DEV_ENVIRONMENTS
 
 
 settings = Settings()

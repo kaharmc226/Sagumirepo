@@ -40,3 +40,15 @@ export const orderRateLimiter = createRateLimiter({
   message: 'Terlalu banyak permintaan pembuatan pesanan. Silakan tunggu sebentar.',
 });
 
+export const uploadRateLimiter = createRateLimiter({
+  windowMs: env.uploadRateLimitWindowMs,
+  max: env.uploadRateLimitMax,
+  message: 'Terlalu banyak unggahan bukti pembayaran. Silakan tunggu sebentar sebelum mencoba lagi.',
+});
+
+export const trackOrderRateLimiter = createRateLimiter({
+  windowMs: env.trackRateLimitWindowMs,
+  max: env.trackRateLimitMax,
+  message: 'Terlalu banyak permintaan pelacakan pesanan. Silakan tunggu sebentar.',
+});
+

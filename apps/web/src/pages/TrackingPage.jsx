@@ -101,7 +101,7 @@ export default function TrackingPage() {
             <Input
               id="reference-code"
               name="reference_code"
-              placeholder="Masukkan kode referensi, mis. SGM-20261130-A1B2"
+              placeholder="Masukkan kode referensi, mis. SGM-20261130-A1B2C3D4"
               value={code}
               error={inputError}
               onChange={(e) => {
@@ -119,7 +119,7 @@ export default function TrackingPage() {
             <span>Cari</span>
           </Button>
         </form>
-        <p className="text-xs text-stone-500">Format kode referensi: SGM-YYYYMMDD-XXXX</p>
+        <p className="text-xs text-stone-500">Format kode referensi: SGM-YYYYMMDD-XXXXXXXX</p>
       </Card>
 
       {loading && (

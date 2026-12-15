@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 import uvicorn
 from fastapi import HTTPException
 
+from app.config import settings
 from app.main import app
 from app.schemas import ChatHistoryItem
 from app.services.chat_service import ChatService, chat_service
@@ -108,6 +109,7 @@ class ChatServiceUnitTests(unittest.TestCase):
         self.assertEqual(ctx.exception.detail["code"], "AI_SERVICE_UNAVAILABLE")
 
 
+@unittest.skipUnless(settings.has_gemini_key, "Requires GEMINI_API_KEY in .env")
 class ChatLiveIntegrationTests(unittest.TestCase):
     server: uvicorn.Server
     thread: threading.Thread

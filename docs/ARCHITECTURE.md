@@ -7,7 +7,7 @@
 | Frontend | React 18 + Vite + Tailwind + custom UI components + lucide-react + React Router + Axios + Recharts | `apps/web` | Vercel |
 | Backend | Node.js + Express (`/api/v1`) + Joi + JWT | `apps/api` | Render |
 | Database & Storage | Supabase (PostgreSQL + private bucket `payment-proofs`) | `apps/api/db` (SQL) | Supabase |
-| AI Service | Python + FastAPI + scikit-learn + FAISS + Poisson GLM v2 (pure-Python JSON export) + Gemini API | `services/ai` | Google Cloud Run (atau Render) |
+| AI Service | Python + FastAPI + scikit-learn + FAISS + Poisson GLM v2 (pure-Python JSON export) + Gemini API | `services/ai` | Google Cloud Run (primary) + Render (fallback) |
 
 ## System overview
 
