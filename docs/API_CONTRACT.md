@@ -55,7 +55,7 @@
 | `401` | `UNAUTHORIZED` | Token JWT tidak ada, tidak valid, atau kedaluwarsa |
 | `404` | `NOT_FOUND` | Resource (produk, order, reference code) tidak ditemukan |
 | `413` | `FILE_TOO_LARGE` | Ukuran file melebihi batas 5 MB |
-| `429` | `RATE_LIMITED` | Terlalu banyak permintaan (khususnya `/chat`) |
+| `429` | `RATE_LIMITED` | Terlalu banyak permintaan (`/chat`, `/auth/login`, `/uploads/payment-proof`, `/orders`, `/orders/track/:referenceCode`) |
 | `500` | `INTERNAL_ERROR` | Kesalahan tak terduga di server |
 | `503` | `AI_SERVICE_UNAVAILABLE` | FastAPI/Gemini timeout atau kuota habis (frontend tampilkan fallback) |
 
@@ -111,7 +111,7 @@ Mengunggah foto bukti transfer ke bucket privat Supabase (`payment-proofs`).
   }
 }
 ```
-- **Error:** `400 INVALID_FILE_TYPE`, `413 FILE_TOO_LARGE`.
+- **Error:** `400 INVALID_FILE_TYPE`, `413 FILE_TOO_LARGE`, `429 RATE_LIMITED`.
 
 ---
 
@@ -138,7 +138,7 @@ Membuat pesanan baru. **Aturan wajib:** `subtotal`, `shipping_fee`, dan `total` 
 {
   "success": true,
   "data": {
-    "reference_code": "SGM-20261123-A1B2",
+    "reference_code": "SGM-20261123-A1B2C3D4",
     "status": "MENUNGGU_KONFIRMASI",
     "subtotal": 45000,
     "shipping_fee": 0,
@@ -147,7 +147,7 @@ Membuat pesanan baru. **Aturan wajib:** `subtotal`, `shipping_fee`, dan `total` 
   }
 }
 ```
-- **Error:** `400 VALIDATION_ERROR` (item kosong, qty <= 0, produk tidak tersedia).
+- **Error:** `400 VALIDATION_ERROR` (item kosong, qty <= 0, produk tidak tersedia), `429 RATE_LIMITED`.
 
 #### `GET /api/v1/orders/track/:referenceCode`
 Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field aman** (tanpa nomor HP atau alamat lengkap pelanggan).
@@ -156,7 +156,7 @@ Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field
 {
   "success": true,
   "data": {
-    "reference_code": "SGM-20261123-A1B2",
+    "reference_code": "SGM-20261123-A1B2C3D4",
     "status": "DIPROSES",
     "total": 45000,
     "items": [
@@ -171,7 +171,7 @@ Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field
   }
 }
 ```
-- **Error:** `404 NOT_FOUND`.
+- **Error:** `404 NOT_FOUND`, `429 RATE_LIMITED`.
 
 ---
 

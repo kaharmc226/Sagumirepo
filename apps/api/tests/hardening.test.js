@@ -5,6 +5,7 @@ import express from 'express';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
+import { generateReferenceCode } from '../src/controllers/orders.controller.js';
 import { getAiJson, postAiJson } from '../src/services/aiClient.js';
 
 let server;
@@ -242,5 +243,29 @@ test('8. AI client does NOT fail over on FastAPI 503 AI_SERVICE_UNAVAILABLE (Gem
       new Promise((resolve) => fallback.close(resolve)),
     ]);
   }
+});
+
+test('9. POST /api/v1/uploads/payment-proof applies uploadRateLimiter headers', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/uploads/payment-proof`, {
+    method: 'POST',
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.headers.get('ratelimit-limit'), String(env.uploadRateLimitMax));
+});
+
+test('10. GET /api/v1/orders/track/:referenceCode applies trackOrderRateLimiter headers', async () => {
+  const res = await fetch(`${baseUrl}/api/v1/orders/track/%20`);
+  assert.equal(res.status, 404);
+  assert.equal(res.headers.get('ratelimit-limit'), String(env.trackRateLimitMax));
+});
+
+test('11. generateReferenceCode generates 8-hex-char daily codes with 32-bit entropy', () => {
+  const codes = new Set();
+  for (let i = 0; i < 20; i += 1) {
+    const code = generateReferenceCode();
+    assert.match(code, /^SGM-\d{8}-[0-9A-F]{8}$/);
+    codes.add(code);
+  }
+  assert.equal(codes.size, 20);
 });
 

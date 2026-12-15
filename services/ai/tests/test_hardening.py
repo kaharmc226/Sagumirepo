@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import threading
 import time
@@ -15,7 +16,7 @@ from urllib.request import Request, urlopen
 import uvicorn
 from fastapi import HTTPException
 
-from app.config import settings
+from app.config import _resolve_ai_env, settings
 from app.main import app
 from app.services.chat_service import ChatService
 
@@ -147,6 +148,65 @@ class FastApiHardeningTests(unittest.TestCase):
 
         self.assertEqual(ctx.exception.status_code, 503)
         self.assertEqual(ctx.exception.detail["code"], "AI_SERVICE_UNAVAILABLE")
+
+    def test_missing_internal_key_fails_closed_in_production_and_stays_open_in_dev(self) -> None:
+        prod_settings = SimpleNamespace(
+            **{
+                **settings.__dict__,
+                "ai_env": "production",
+                "ai_internal_api_key": "",
+            }
+        )
+        with patch("app.security.app_config.settings", prod_settings):
+            health_status, health_body = _http_json(f"{self.base_url}/health")
+            self.assertEqual(health_status, 200)
+            self.assertEqual(health_body["status"], "ok")
+
+            for method, path, payload in (
+                ("POST", "/classify-intent", {"text": "Harga Biskuit Sagu Cokelat?"}),
+                ("POST", "/chat", {"message": "Halo"}),
+                ("GET", "/forecast/stock?days=7", None),
+            ):
+                status, body = _http_json(
+                    f"{self.base_url}{path}",
+                    method=method,
+                    payload=payload,
+                )
+                self.assertEqual(status, 503)
+                self.assertEqual(body["detail"]["code"], "INTERNAL_AUTH_MISCONFIGURED")
+
+        dev_settings = SimpleNamespace(
+            **{
+                **settings.__dict__,
+                "ai_env": "development",
+                "ai_internal_api_key": "",
+            }
+        )
+        with patch("app.security.app_config.settings", dev_settings):
+            s_intent, b_intent = _http_json(
+                f"{self.base_url}/classify-intent",
+                method="POST",
+                payload={"text": "Harga Biskuit Sagu Cokelat berapa?"},
+            )
+            self.assertEqual(s_intent, 200)
+            self.assertEqual(b_intent["intent"], "tanya_produk")
+
+            s_forecast, b_forecast = _http_json(f"{self.base_url}/forecast/stock?days=7")
+            self.assertEqual(s_forecast, 200)
+            self.assertEqual(b_forecast["horizon_days"], 7)
+
+    def test_resolve_ai_env_detects_hosted_runtimes(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(_resolve_ai_env(), "development")
+
+        with patch.dict(os.environ, {"RENDER": "true"}, clear=True):
+            self.assertEqual(_resolve_ai_env(), "production")
+
+        with patch.dict(os.environ, {"K_SERVICE": "sagumi-ai"}, clear=True):
+            self.assertEqual(_resolve_ai_env(), "production")
+
+        with patch.dict(os.environ, {"AI_ENV": "staging", "RENDER": "true"}, clear=True):
+            self.assertEqual(_resolve_ai_env(), "staging")
 
 
 if __name__ == "__main__":
