@@ -102,7 +102,7 @@ To eliminate Render's 30–50s cold-start on the FastAPI AI service while keepin
      --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest,AI_INTERNAL_API_KEY=AI_INTERNAL_API_KEY:latest"
    ```
    *(Or pass `--set-env-vars` directly during staging if not using Secret Manager, never committing keys to Git.)*
-5. **Keep Artifact Registry free (<500 MB):** Configure a **Cleanup Policy** on the `cloud-run-source-deploy` repository to keep only the 1–2 most recent container image versions. Because `services/ai` exports the LightGBM forecast trees as pure JSON (no `pandas`/`lightgbm`/`statsmodels` in `requirements.txt`), the image stays lean and boots in a few seconds.
+5. **Keep Artifact Registry free (<500 MB):** Configure a **Cleanup Policy** on the `cloud-run-source-deploy` repository to keep only the 1–2 most recent container image versions. Because `services/ai` exports the Poisson GLM forecast coefficient tables as pure JSON (no `pandas`/`lightgbm`/`statsmodels` in `requirements.txt`), the image stays lean and boots in a few seconds.
 6. **Wire Express to Cloud Run (with Render as Automatic Fallback):**
    - Copy the `https://sagumi-ai-....run.app` URL and set it as **`AI_SERVICE_URL`** on Render (`sagumi-api-staging`).
    - Keep `sagumi-ai-staging` running on Render and set its `https://sagumi-ai-staging.onrender.com` URL as **`AI_FALLBACK_SERVICE_URL`** on `sagumi-api-staging` (with `AI_PRIMARY_TIMEOUT_MS=12000` and `AI_FALLBACK_TIMEOUT_MS=32000`, keeping `AI_INTERNAL_API_KEY` identical across all three services).

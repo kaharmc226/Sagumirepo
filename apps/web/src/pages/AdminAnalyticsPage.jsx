@@ -132,12 +132,31 @@ const FORECAST_HORIZON_OPTIONS = [
 ];
 
 const FORECAST_EVENT_OPTIONS = [
-  { id: 'normal', label: 'Hari Biasa', hint: 'Pola mingguan reguler (Senin–Jumat ramai, akhir pekan melandai)' },
-  { id: 'ramadan', label: 'Bulan Ramadan', hint: 'Simulasi permintaan saat bulan puasa' },
-  { id: 'pra_idul_fitri', label: 'Pra-Idul Fitri (H-14)', hint: 'Simulasi lonjakan persiapan hampers & oleh-oleh Lebaran' },
-  { id: 'idul_fitri', label: 'Hari Raya Idul Fitri', hint: 'Simulasi masa libur Lebaran saat mitra toko tutup' },
-  { id: 'idul_adha', label: 'Idul Adha', hint: 'Simulasi kenaikan pesanan menjelang Idul Adha' },
-  { id: 'acara_bi', label: 'Acara / Pameran BI', hint: 'Simulasi lonjakan saat pameran atau event KPwBI Sultra' },
+  {
+    id: 'normal',
+    label: 'Hari Biasa',
+    hint: 'Pola mingguan reguler (Senin–Jumat ramai, akhir pekan melandai)',
+  },
+  {
+    id: 'pameran_bi',
+    label: 'Pameran / Acara BI',
+    hint: 'Jendela realistis 7 hari persiapan + 5 hari pameran KPwBI Sultra, lalu kembali normal',
+  },
+  {
+    id: 'awal_ramadan',
+    label: 'Mulai Ramadan',
+    hint: '16 hari awal Ramadan reguler, lanjut lonjakan H-14 Lebaran dan masa libur Hari Raya',
+  },
+  {
+    id: 'menjelang_lebaran',
+    label: 'Menjelang Lebaran (H-14)',
+    hint: 'Lonjakan persiapan 14 hari menuju Lebaran, diikuti penurunan saat libur Idul Fitri (H s.d. H+3)',
+  },
+  {
+    id: 'menjelang_idul_adha',
+    label: 'Menjelang Idul Adha (H-7)',
+    hint: 'Kenaikan pesanan 7 hari sebelum Idul Adha, lalu melandai saat libur Hari Raya (H s.d. H+5)',
+  },
 ];
 
 export default function AdminAnalyticsPage() {

@@ -22,7 +22,7 @@ Data penjualan harian dan percakapan pelanggan digunakan untuk:
 - Seluruh dataset historis penjualan harian & percakapan intent yang tersimpan di `services/ai/data/processed/` bersifat **100% sintetis (`synthetic`)** yang disusun menyerupai karakteristik operasional **UMKM Sagumi Kendari** (5 varian produk, siklus *restock* 18 mitra toko pada hari kerja Senin–Jumat, lonjakan Pra-Idul Fitri H-14 s.d. H-1, Idul Adha, dan agenda acara KPwBI Sultra).
 - **Keterbatasan utama yang wajib diketahui:**
   1. Pada `sagumi_clean_harian.csv`, sekitar **45%** baris hari tidak memiliki catatan penjualan (`status != "tercatat"`, `y_tercatat = NaN`). Dari data saja tidak dapat dibedakan antara hari tanpa penjualan vs hari yang tidak dicatat.
-  2. Kolom `faktor_acara_rata2` pada kalender awal belum terverifikasi sumbernya apakah murni pra-event atau diturunkan dari historis; oleh karena itu **model produksi (`train_forecast.py` / `stock_forecast_lgbm.json`) dilatih hanya menggunakan fitur kalender & flag biner murni (`flag_*`) tanpa `faktor_acara_rata2`**.
+  2. Kolom `faktor_acara_rata2` pada kalender awal belum terverifikasi sumbernya apakah murni pra-event atau diturunkan dari historis; oleh karena itu **model produksi (`train_forecast.py` / `stock_forecast_glm.json`) dilatih hanya menggunakan fase kalender murni yang diturunkan dari flag & label tanggal tanpa `faktor_acara_rata2`**.
   3. Dataset bersifat sintetis sehingga pola di produksi wajib dievaluasi ulang setelah transaksi riil terkumpul di Supabase `orders`.
 
 ---
@@ -48,12 +48,12 @@ Data penjualan harian dan percakapan pelanggan digunakan untuk:
 | `y` | `float` / `NaN` | bungkus/hari | Nilai penjualan harian mentah sebelum pemisahan |
 | `status` | `string` | `tercatat` / `tidak_ada_catatan` | Menandai apakah hari tersebut memiliki catatan penjualan |
 | `hari_minggu` | `string` | `Senin`..`Minggu` | Nama hari dalam bahasa Indonesia |
-| `label_acara` | `string` / `NaN` | teks | Keterangan agenda/momen kalender bila ada |
+| `label_acara` | `string` / `NaN` | teks | Keterangan agenda/momen kalender bila ada (mengandung penanda `"(persiapan)"` untuk H-7 menjelang pameran, yang dipakai `train_forecast.py` membentuk fase `acara_persiapan`) |
 | `flag_ramadan` | `boolean` | `True`/`False` | Penanda periode bulan Ramadan |
-| `flag_pra_idul_fitri` | `boolean` | `True`/`False` | Penanda fase puncak persiapan Lebaran (H-14 s.d. H-1) |
-| `flag_idul_fitri` | `boolean` | `True`/`False` | Penanda hari libur Idul Fitri (H0 s.d. H+3) |
-| `flag_idul_adha` | `boolean` | `True`/`False` | Penanda periode menjelang/hari Idul Adha |
-| `flag_acara_bi` | `boolean` | `True`/`False` | Penanda pameran / agenda KPwBI Sultra |
+| `flag_pra_idul_fitri` | `boolean` | `True`/`False` | Penanda fase persiapan Lebaran (H-14 s.d. H-1) |
+| `flag_idul_fitri` | `boolean` | `True`/`False` | Di CSV mentah hanya menandai **H0 Idul Fitri (1 hari)**; jendela libur Lebaran (`H0..H+3`) & pemulihan (`H+4..H+7`) diturunkan dari offset H0 oleh `train_forecast.py` |
+| `flag_idul_adha` | `boolean` | `True`/`False` | Di CSV mentah hanya menandai **H0 Idul Adha (1 hari)**; jendela pra-Idul Adha (`H-7..H-1`), libur (`H0..H+2`), & pasca (`H+3..H+5`) diturunkan dari offset H0 oleh `train_forecast.py` |
+| `flag_acara_bi` | `boolean` | `True`/`False` | Penanda hari-H pameran / agenda KPwBI Sultra (tidak mencakup hari persiapan H-7) |
 | `faktor_acara_rata2` | `float` | `0.324`–`2.865` | Faktor pengali historis kalender *(hanya untuk eksplorasi notebook; tidak dipakai di model produksi)* |
 | `y_tercatat` | `float` / `NaN` | bungkus/hari | **Target utama training & evaluasi model forecasting** (tetap `NaN` bila tidak tercatat agar evaluasi bebas bias imputasi) |
 | `y_imputed` | `integer` | bungkus/hari | Nilai penjualan kontinu (hari `NaN` diisi median per `(nama_produk, hari_minggu)`) untuk visualisasi tren & agregasi |
@@ -90,8 +90,8 @@ Data penjualan harian dan percakapan pelanggan digunakan untuk:
 ## 6. Cara Penggunaan oleh Tim Lain
 
 - **AI Engineer / FastAPI (`services/ai`):**
-  - Jalankan `python -m training.train_forecast` (menggunakan environment dengan `pandas` & `lightgbm`) untuk menghasilkan ulang `sagumi_clean_harian.csv`, `sagumi_clean_mingguan.csv`, dan artefak ringan `models/stock_forecast_lgbm.json`.
-  - Di runtime FastAPI, `app/services/forecast_service.py` mengevaluasi langsung pohon keputusan dari `stock_forecast_lgbm.json` tanpa dependency `lightgbm`/`pandas`, dan sudah memetakan 5 `nama_produk` DS ke `product_id` Supabase.
+  - Jalankan `python -m training.train_forecast` (menggunakan environment dengan `pandas` & `scikit-learn`; `lightgbm` opsional untuk komparasi `v1`) untuk menghasilkan ulang `sagumi_clean_harian.csv`, `sagumi_clean_mingguan.csv`, dan artefak ringan `models/stock_forecast_glm.json` (`poisson_glm_event_phase_v2`, ~11,5 KB).
+  - Di runtime FastAPI, `app/services/forecast_service.py` mengevaluasi langsung tabel koefisien `base_log` & `log_lift` dari `stock_forecast_glm.json` dengan Python murni tanpa dependency `lightgbm`/`pandas`, menerapkan jendela durasi event realistis, dan memetakan 5 `nama_produk` DS ke `product_id` Supabase. (Histori perubahan v1→v2 didokumentasikan di `training/FORECAST_MODEL_HISTORY.md`.)
 - **Full-Stack (`apps/api` & `apps/web`):**
   - Gunakan `GET /api/v1/admin/analytics/stock-forecast?days=7&event_mode=normal` (dilindungi JWT Owner) untuk menampilkan rekomendasi stok per produk pada tab **Perkiraan Stok** di `AdminAnalyticsPage.jsx`.
   - Data transaksi live dari Supabase (`orders` & `order_items`) tetap menjadi sumber utama untuk grafik omzet, total order, dan produk terlaris (`/summary`, `/sales-trend`).

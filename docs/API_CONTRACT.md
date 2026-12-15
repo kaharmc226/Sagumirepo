@@ -313,7 +313,7 @@ Memperbarui status pesanan dan mencatat log ke `order_status_history`.
 Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 - **Query (opsional):** `?days=7&event_mode=normal&start_date=YYYY-MM-DD`
   - `days`: integer `1–30` (default `7`)
-  - `event_mode`: `normal` | `ramadan` | `pra_idul_fitri` | `idul_fitri` | `idul_adha` | `acara_bi` (default `normal`)
+  - `event_mode`: nilai kanonis `normal` | `pameran_bi` | `awal_ramadan` | `menjelang_lebaran` | `menjelang_idul_adha` (default `normal`). Alias v1 (`ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi`) tetap diterima dan otomatis dipetakan ke skenario kanonisnya.
   - `start_date`: `YYYY-MM-DD` (opsional, default hari ini WITA)
 - **Response `200`:** meneruskan payload forecast dari FastAPI dalam envelope `{ "success": true, "data": { ... } }` (lihat Bagian 4.4).
 
@@ -391,27 +391,50 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 ### 4.4 Prediksi Kebutuhan Stok
 
 #### `GET /forecast/stock`
-- **Query (opsional):** `?days=7&event_mode=normal&start_date=YYYY-MM-DD` (`days` default `7`, rentang `1–30`; `event_mode` salah satu dari `normal`, `ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi`).
+- **Query (opsional):** `?days=7&event_mode=normal&start_date=YYYY-MM-DD` (`days` default `7`, rentang `1–30`; `event_mode` kanonis: `normal`, `pameran_bi`, `awal_ramadan`, `menjelang_lebaran`, `menjelang_idul_adha` — alias v1 `ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi` tetap didukung).
 - **Response `200`:**
 ```json
 {
   "horizon_days": 7,
-  "model_used": "lightgbm_calendar_l2",
+  "model_used": "poisson_glm_event_phase_v2",
   "start_date": "2026-12-15",
   "event_mode": "normal",
-  "baseline_model": "seasonal_naive_m7",
+  "scenario_label": "Hari Biasa",
+  "baseline_model": "normal_scenario_same_model",
   "evaluation": {
-    "lightgbm_calendar_pure": { "mae": 25.864, "rmse": 34.402, "wape_pct": 84.093, "mase": 0.605 },
-    "seasonal_naive_m7": { "mae": 35.451, "rmse": 46.429, "wape_pct": 115.264, "mase": 0.829 }
+    "poisson_glm_event_phase_v2": {
+      "mae": 25.498,
+      "rmse": 32.458,
+      "wape_pct": 82.903,
+      "weekly_wape_pct": 59.592,
+      "bias_pct": -6.965,
+      "mase": 0.596
+    },
+    "seasonal_naive_m7": {
+      "mae": 35.451,
+      "rmse": 46.429,
+      "wape_pct": 115.264,
+      "weekly_wape_pct": 80.811,
+      "bias_pct": 16.73,
+      "mase": 0.829
+    },
+    "v1_lightgbm_calendar_l2": {
+      "mae": 25.864,
+      "rmse": 34.402,
+      "wape_pct": 84.093,
+      "weekly_wape_pct": 61.597,
+      "bias_pct": -14.539,
+      "mase": 0.605
+    }
   },
   "items": [
     {
       "product_id": "19ffbcc1-bf2f-4407-b11f-a07126aa0ed4",
       "product_name": "Biskuit Sagu Cokelat",
-      "avg_daily_sales": 23.4,
-      "predicted_demand": 164,
-      "recommended_stock": 189,
-      "baseline_predicted_demand": 152
+      "avg_daily_sales": 34.47,
+      "predicted_demand": 242,
+      "recommended_stock": 279,
+      "baseline_predicted_demand": 242
     }
   ]
 }

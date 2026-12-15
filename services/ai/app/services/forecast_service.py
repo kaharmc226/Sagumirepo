@@ -1,4 +1,4 @@
-"""Pure-Python LightGBM stock forecast service (0 extra runtime dependencies)."""
+"""Pure-Python Poisson GLM stock forecast service (0 extra runtime dependencies)."""
 
 from __future__ import annotations
 
@@ -42,27 +42,17 @@ _FALLBACK_PRODUCTS: list[dict[str, Any]] = [
     },
 ]
 
-_EVENT_FLAG_INDEX: dict[str, int] = {
-    "ramadan": 0,
-    "pra_idul_fitri": 1,
-    "idul_fitri": 2,
-    "idul_adha": 3,
-    "acara_bi": 4,
+_DEFAULT_LEGACY_ALIASES: dict[str, str] = {
+    "ramadan": "awal_ramadan",
+    "pra_idul_fitri": "menjelang_lebaran",
+    "idul_fitri": "menjelang_lebaran",
+    "idul_adha": "menjelang_idul_adha",
+    "acara_bi": "pameran_bi",
 }
 
 
-def _eval_compact_tree(tree: dict[str, Any], features: list[float]) -> float:
-    node = tree
-    while "v" not in node:
-        if features[node["f"]] <= node["t"]:
-            node = node["l"]
-        else:
-            node = node["r"]
-    return float(node["v"])
-
-
 class ForecastService:
-    """Loads exported LightGBM JSON trees and serves multi-horizon stock forecasts."""
+    """Loads exported Poisson GLM coefficient tables and serves multi-horizon stock forecasts."""
 
     def __init__(self, model_path: Path | None = None) -> None:
         self.model_path = model_path or settings.forecast_model_path
@@ -86,30 +76,6 @@ class ForecastService:
             self.load()
         return self._artifact
 
-    def _build_feature_row(
-        self,
-        product_index: int,
-        num_products: int,
-        target_date: date,
-        event_mode: ForecastEventMode,
-    ) -> list[float]:
-        dow = target_date.weekday()
-        is_weekend = 1.0 if dow >= 5 else 0.0
-        month = float(target_date.month)
-
-        row = [0.0] * (num_products + 7 + 2 + 5)
-        row[product_index] = 1.0
-        row[num_products + dow] = 1.0
-
-        offset = num_products + 7
-        row[offset] = is_weekend
-        row[offset + 1] = month
-
-        flag_idx = _EVENT_FLAG_INDEX.get(event_mode)
-        if flag_idx is not None:
-            row[offset + 2 + flag_idx] = 1.0
-        return row
-
     def predict(
         self,
         days: int = 7,
@@ -120,6 +86,7 @@ class ForecastService:
         artifact = self._ensure_loaded()
 
         if artifact is None:
+            resolved_mode = _DEFAULT_LEGACY_ALIASES.get(event_mode, event_mode)
             items: list[ForecastItem] = []
             for p in _FALLBACK_PRODUCTS:
                 predicted = math.ceil(p["avg_daily_sales"] * days)
@@ -137,28 +104,43 @@ class ForecastService:
                 horizon_days=days,
                 model_used="moving_average_baseline",
                 start_date=origin.isoformat(),
-                event_mode=event_mode,
+                event_mode=resolved_mode,
                 baseline_model="moving_average_baseline",
                 items=items,
             )
 
+        aliases: dict[str, str] = {
+            **_DEFAULT_LEGACY_ALIASES,
+            **artifact.get("legacy_event_aliases", {}),
+        }
+        resolved_mode = aliases.get(event_mode, event_mode)
+
         products: list[dict[str, Any]] = artifact["products"]
-        trees: list[dict[str, Any]] = artifact["trees"]
+        scenarios: dict[str, dict[str, Any]] = artifact["scenarios"]
+        log_lift: dict[str, list[float]] = artifact["log_lift"]
         safety_ratio = float(artifact.get("safety_buffer_ratio", 0.15))
-        num_products = len(products)
-        horizon_dates = [origin + timedelta(days=offset) for offset in range(days)]
+
+        scenario_cfg = scenarios.get(resolved_mode, scenarios["normal"])
+        windows: list[list[Any]] = scenario_cfg.get("windows", [])
+        scenario_label = scenario_cfg.get("label")
 
         items = []
         for idx, prod in enumerate(products):
+            base_log: list[float] = prod["base_log"]
             daily_preds: list[float] = []
             daily_baseline: list[float] = []
-            sn_map: dict[str, float] = prod.get("seasonal_naive_by_dow", {})
 
-            for d in horizon_dates:
-                row = self._build_feature_row(idx, num_products, d, event_mode)
-                raw_pred = sum(_eval_compact_tree(tree, row) for tree in trees)
-                daily_preds.append(max(0.0, raw_pred))
-                daily_baseline.append(max(0.0, float(sn_map.get(str(d.weekday()), 0.0))))
+            for day_idx in range(days):
+                d = origin + timedelta(days=day_idx)
+                dow = d.weekday()
+                active_phase = next(
+                    (ph for ph, start_off, end_off in windows if start_off <= day_idx < end_off),
+                    None,
+                )
+                base_z = float(base_log[dow])
+                lift_z = float(log_lift[active_phase][idx]) if active_phase and active_phase in log_lift else 0.0
+                daily_preds.append(max(0.0, math.exp(base_z + lift_z)))
+                daily_baseline.append(max(0.0, math.exp(base_z)))
 
             total_pred_float = sum(daily_preds)
             total_baseline_float = sum(daily_baseline)
@@ -181,14 +163,14 @@ class ForecastService:
         test_metrics = artifact.get("metrics", {}).get("daily_holdout_test_oct_dec_2026")
         return StockForecastResponse(
             horizon_days=days,
-            model_used=str(artifact.get("model_name", "lightgbm_calendar_l2")),
+            model_used=str(artifact.get("model_name", "poisson_glm_event_phase_v2")),
             start_date=origin.isoformat(),
-            event_mode=event_mode,
-            baseline_model=str(artifact.get("baseline_model", "seasonal_naive_m7")),
+            event_mode=resolved_mode,
+            scenario_label=scenario_label,
+            baseline_model=str(artifact.get("baseline_model", "normal_scenario_same_model")),
             evaluation=test_metrics,
             items=items,
         )
 
 
 forecast_service = ForecastService()
-

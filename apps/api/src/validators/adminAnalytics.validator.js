@@ -76,6 +76,11 @@ export function resolveDateRange({ start_date, end_date } = {}) {
 
 export const FORECAST_EVENT_MODES = [
   'normal',
+  'pameran_bi',
+  'awal_ramadan',
+  'menjelang_lebaran',
+  'menjelang_idul_adha',
+  // Legacy v1 aliases kept backward-compatible
   'ramadan',
   'pra_idul_fitri',
   'idul_fitri',

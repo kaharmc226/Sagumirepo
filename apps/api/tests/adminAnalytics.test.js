@@ -358,10 +358,11 @@ test('8. GET /api/v1/admin/analytics/stock-forecast validates query and proxies 
     res.end(
       JSON.stringify({
         horizon_days: 14,
-        model_used: 'lightgbm_calendar_l2',
+        model_used: 'poisson_glm_event_phase_v2',
         start_date: '2026-12-15',
-        event_mode: 'pra_idul_fitri',
-        baseline_model: 'seasonal_naive_m7',
+        event_mode: 'menjelang_lebaran',
+        scenario_label: 'Menjelang Lebaran (H-14)',
+        baseline_model: 'normal_scenario_same_model',
         items: [
           {
             product_id: prodA.id,
@@ -383,7 +384,7 @@ test('8. GET /api/v1/admin/analytics/stock-forecast validates query and proxies 
 
   try {
     const okRes = await fetch(
-      `${baseUrl}/api/v1/admin/analytics/stock-forecast?days=14&event_mode=pra_idul_fitri`,
+      `${baseUrl}/api/v1/admin/analytics/stock-forecast?days=14&event_mode=menjelang_lebaran`,
       { headers: { Authorization: `Bearer ${ownerToken}` } },
     );
     const okJson = await okRes.json();
@@ -391,12 +392,21 @@ test('8. GET /api/v1/admin/analytics/stock-forecast validates query and proxies 
     assert.equal(okRes.status, 200);
     assert.equal(okJson.success, true);
     assert.equal(okJson.data.horizon_days, 14);
-    assert.equal(okJson.data.event_mode, 'pra_idul_fitri');
+    assert.equal(okJson.data.event_mode, 'menjelang_lebaran');
+    assert.equal(okJson.data.model_used, 'poisson_glm_event_phase_v2');
     assert.equal(okJson.data.items.length, 1);
     assert.equal(okJson.data.items[0].recommended_stock, 202);
     assert.match(recordedUrls[0].url, /^\/forecast\/stock\?/);
     assert.match(recordedUrls[0].url, /days=14/);
-    assert.match(recordedUrls[0].url, /event_mode=pra_idul_fitri/);
+    assert.match(recordedUrls[0].url, /event_mode=menjelang_lebaran/);
+
+    // Legacy v1 alias should still pass validation and be proxied
+    const legacyRes = await fetch(
+      `${baseUrl}/api/v1/admin/analytics/stock-forecast?days=14&event_mode=pra_idul_fitri`,
+      { headers: { Authorization: `Bearer ${ownerToken}` } },
+    );
+    assert.equal(legacyRes.status, 200);
+    assert.match(recordedUrls[1].url, /event_mode=pra_idul_fitri/);
 
     stubStatus = 503;
     const downRes = await fetch(`${baseUrl}/api/v1/admin/analytics/stock-forecast?days=7`, {
