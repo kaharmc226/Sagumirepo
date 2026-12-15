@@ -210,6 +210,19 @@ export async function fetchAdminSalesTrend(filters = {}) {
 }
 
 /**
+ * Fetch Owner stock demand forecast (`GET /api/v1/admin/analytics/stock-forecast`).
+ */
+export async function fetchAdminStockForecast({ days = 7, eventMode = 'normal', startDate } = {}) {
+  const params = { days, event_mode: eventMode };
+  if (startDate) params.start_date = startDate;
+  const { data } = await api.get('/admin/analytics/stock-forecast', {
+    params,
+    timeout: 45000,
+  });
+  return data.data;
+}
+
+/**
  * Fetch all products for Owner management (`GET /api/v1/admin/products`).
  */
 export async function fetchAdminProducts() {

@@ -25,6 +25,7 @@ import {
 import {
   fetchAdminAnalyticsSummary,
   fetchAdminSalesTrend,
+  fetchAdminStockForecast,
   fetchProductsList,
   formatRupiah,
   parseApiError,
@@ -124,6 +125,21 @@ const PERIOD_OPTIONS = [
   { id: 'custom', label: 'Pilih Tanggal' },
 ];
 
+const FORECAST_HORIZON_OPTIONS = [
+  { days: 7, label: '7 Hari ke Depan' },
+  { days: 14, label: '14 Hari ke Depan' },
+  { days: 30, label: '30 Hari ke Depan' },
+];
+
+const FORECAST_EVENT_OPTIONS = [
+  { id: 'normal', label: 'Hari Biasa', hint: 'Pola mingguan reguler (Senin–Jumat ramai, akhir pekan melandai)' },
+  { id: 'ramadan', label: 'Bulan Ramadan', hint: 'Simulasi permintaan saat bulan puasa' },
+  { id: 'pra_idul_fitri', label: 'Pra-Idul Fitri (H-14)', hint: 'Simulasi lonjakan persiapan hampers & oleh-oleh Lebaran' },
+  { id: 'idul_fitri', label: 'Hari Raya Idul Fitri', hint: 'Simulasi masa libur Lebaran saat mitra toko tutup' },
+  { id: 'idul_adha', label: 'Idul Adha', hint: 'Simulasi kenaikan pesanan menjelang Idul Adha' },
+  { id: 'acara_bi', label: 'Acara / Pameran BI', hint: 'Simulasi lonjakan saat pameran atau event KPwBI Sultra' },
+];
+
 export default function AdminAnalyticsPage() {
   const [activeTab, setActiveTab] = useState('sales'); // 'sales' | 'forecast'
   const [periodMode, setPeriodMode] = useState('30d');
@@ -138,7 +154,14 @@ export default function AdminAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [forecastDays, setForecastDays] = useState(7);
+  const [forecastEventMode, setForecastEventMode] = useState('normal');
+  const [forecastData, setForecastData] = useState(null);
+  const [forecastLoading, setForecastLoading] = useState(false);
+  const [forecastError, setForecastError] = useState('');
+
   const reqSeqRef = useRef(0);
+  const forecastSeqRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -218,6 +241,57 @@ export default function AdminAnalyticsPage() {
     }
   }, [activeTab, loadAnalytics]);
 
+  const loadForecast = useCallback(async () => {
+    const seq = ++forecastSeqRef.current;
+    setForecastLoading(true);
+    setForecastError('');
+
+    try {
+      const data = await fetchAdminStockForecast({
+        days: forecastDays,
+        eventMode: forecastEventMode,
+      });
+      if (seq !== forecastSeqRef.current) return;
+      setForecastData(data);
+    } catch (err) {
+      if (seq !== forecastSeqRef.current) return;
+      if (err?.response?.status === 401) return;
+      setForecastError(parseApiError(err).message);
+    } finally {
+      if (seq === forecastSeqRef.current) {
+        setForecastLoading(false);
+      }
+    }
+  }, [forecastDays, forecastEventMode]);
+
+  useEffect(() => {
+    if (activeTab === 'forecast') {
+      loadForecast();
+    }
+  }, [activeTab, loadForecast]);
+
+  const forecastSummary = useMemo(() => {
+    const items = forecastData?.items || [];
+    if (!items.length) return null;
+
+    const sorted = [...items].sort((a, b) => b.recommended_stock - a.recommended_stock);
+    const totalRecommended = items.reduce((sum, it) => sum + (it.recommended_stock || 0), 0);
+    const totalPredicted = items.reduce((sum, it) => sum + (it.predicted_demand || 0), 0);
+    const maxRecommended = sorted[0]?.recommended_stock || 1;
+    return {
+      sorted,
+      topItem: sorted[0],
+      totalRecommended,
+      totalPredicted,
+      maxRecommended,
+    };
+  }, [forecastData]);
+
+  const activeEventMeta = useMemo(
+    () => FORECAST_EVENT_OPTIONS.find((opt) => opt.id === forecastEventMode) || FORECAST_EVENT_OPTIONS[0],
+    [forecastEventMode],
+  );
+
   const hasChartData = useMemo(
     () => trendPoints.some((pt) => pt.total_revenue > 0 || pt.total_orders > 0),
     [trendPoints],
@@ -256,7 +330,7 @@ export default function AdminAnalyticsPage() {
           </p>
         </div>
 
-        {activeTab === 'sales' && (
+        {activeTab === 'sales' ? (
           <Button
             type="button"
             variant="outline"
@@ -265,6 +339,17 @@ export default function AdminAnalyticsPage() {
             onClick={loadAnalytics}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Perbarui</span>
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={forecastLoading}
+            onClick={loadForecast}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${forecastLoading ? 'animate-spin' : ''}`} />
             <span>Perbarui</span>
           </Button>
         )}
@@ -298,29 +383,203 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {activeTab === 'forecast' ? (
-        <Card className="mx-auto max-w-2xl space-y-4 p-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sagumi-50 text-sagumi-700">
-            <Boxes className="h-6 w-6" />
-          </span>
-          <div className="space-y-1.5">
-            <h2 className="text-lg font-bold text-stone-900">
-              Perkiraan Kebutuhan Stok Sedang Disiapkan
-            </h2>
-            <p className="text-sm text-stone-600">
-              Fitur ini akan membantu memperkirakan jumlah produksi tiap varian untuk 7–14 hari ke
-              depan berdasarkan pola penjualan Sagumi, sehingga stok tetap aman tanpa menumpuk.
-            </p>
+        <div className="space-y-4">
+          <Card className="space-y-4 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-stone-500">Rentang Perkiraan</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  {FORECAST_HORIZON_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.days}
+                      type="button"
+                      onClick={() => setForecastDays(opt.days)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        forecastDays === opt.days
+                          ? 'bg-sagumi-600 text-white shadow-sm'
+                          : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="w-full sm:w-auto">
+                <label
+                  htmlFor="forecast-event-mode"
+                  className="block text-xs font-medium text-stone-500"
+                >
+                  Simulasi Momen / Acara
+                </label>
+                <select
+                  id="forecast-event-mode"
+                  value={forecastEventMode}
+                  onChange={(e) => setForecastEventMode(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-w-[230px]"
+                >
+                  {FORECAST_EVENT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <p className="text-xs text-stone-500">
-              Rekomendasi stok akan tampil otomatis di tab ini setelah model prediksi dari tim Data
-              Science selesai dihubungkan.
+              <strong className="font-medium text-stone-700">{activeEventMeta.label}:</strong>{' '}
+              {activeEventMeta.hint}.
             </p>
-          </div>
-          <div className="pt-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab('sales')}>
-              Kembali ke Ringkasan Penjualan
-            </Button>
-          </div>
-        </Card>
+          </Card>
+
+          {forecastLoading && !forecastData ? (
+            <Card className="p-8">
+              <Loader text="Menghitung perkiraan kebutuhan stok..." />
+            </Card>
+          ) : forecastError ? (
+            <Card className="space-y-3 border-red-200 bg-red-50/60 p-6 text-center">
+              <AlertCircle className="mx-auto h-9 w-9 text-red-600" />
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-red-900">
+                  Perkiraan stok belum bisa dimuat
+                </h2>
+                <p className="text-sm text-red-700">{forecastError}</p>
+              </div>
+              <div className="pt-1">
+                <Button size="sm" variant="outline" onClick={loadForecast}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Coba Lagi</span>
+                </Button>
+              </div>
+            </Card>
+          ) : forecastData && forecastSummary ? (
+            <>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                <Card className="p-4">
+                  <p className="text-xs font-medium text-stone-500">
+                    Total Siapkan Stok ({forecastData.horizon_days} hari)
+                  </p>
+                  <p className="mt-1.5 text-2xl font-bold text-sagumi-700">
+                    {forecastSummary.totalRecommended} bks
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">
+                    Sudah termasuk cadangan aman 15%
+                  </p>
+                </Card>
+
+                <Card className="p-4">
+                  <p className="text-xs font-medium text-stone-500">Perkiraan Terjual</p>
+                  <p className="mt-1.5 text-2xl font-bold text-stone-900">
+                    {forecastSummary.totalPredicted} bks
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">
+                    Mulai {formatShortDateId(forecastData.start_date)} · {activeEventMeta.label}
+                  </p>
+                </Card>
+
+                <Card className="p-4">
+                  <p className="text-xs font-medium text-stone-500">Prioritas Produksi Utama</p>
+                  <p className="mt-1.5 truncate text-lg font-bold text-stone-900">
+                    {forecastSummary.topItem?.product_name || '-'}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">
+                    Disarankan {forecastSummary.topItem?.recommended_stock || 0} bks (
+                    {forecastSummary.topItem?.avg_daily_sales || 0}/hari)
+                  </p>
+                </Card>
+              </div>
+
+              <Card className="space-y-4 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-semibold text-stone-900">
+                      Rekomendasi Stok per Varian ({forecastData.horizon_days} Hari)
+                    </h2>
+                    <p className="text-xs text-stone-500">
+                      Diurutkan dari varian dengan kebutuhan produksi terbanyak.
+                    </p>
+                  </div>
+                  <Link
+                    to="/admin/products"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-sagumi-700 hover:underline"
+                  >
+                    <span>Atur Stok Produk</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  {forecastSummary.sorted.map((item) => {
+                    const barPct = Math.max(
+                      8,
+                      Math.round((item.recommended_stock / forecastSummary.maxRecommended) * 100),
+                    );
+                    const baseline = item.baseline_predicted_demand ?? null;
+                    const diffVsBaseline =
+                      baseline && baseline > 0
+                        ? Math.round(((item.predicted_demand - baseline) / baseline) * 100)
+                        : null;
+
+                    return (
+                      <div
+                        key={item.product_id}
+                        className="space-y-2 rounded-xl border border-stone-200 bg-stone-50/50 p-3.5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-stone-900">{item.product_name}</p>
+                            <p className="text-xs text-stone-500">
+                              Rata-rata {item.avg_daily_sales} bks/hari · Perkiraan laku{' '}
+                              <strong className="text-stone-700">{item.predicted_demand} bks</strong>
+                            </p>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="inline-flex items-center rounded-lg bg-sagumi-100 px-2.5 py-1 text-xs font-bold text-sagumi-800">
+                              Siapkan {item.recommended_stock} bks
+                            </span>
+                            {baseline !== null && (
+                              <p className="mt-1 text-[11px] text-stone-500">
+                                Pola biasa: {baseline} bks
+                                {forecastEventMode !== 'normal' && diffVsBaseline !== null && diffVsBaseline !== 0 ? (
+                                  <span
+                                    className={`ml-1 font-medium ${
+                                      diffVsBaseline > 0 ? 'text-amber-700' : 'text-stone-600'
+                                    }`}
+                                  >
+                                    ({diffVsBaseline > 0 ? `+${diffVsBaseline}%` : `${diffVsBaseline}%`})
+                                  </span>
+                                ) : null}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
+                          <div
+                            className="h-full rounded-full bg-sagumi-600 transition-all"
+                            style={{ width: `${barPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs text-stone-600">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sagumi-600" />
+                  <p>
+                    Angka perkiraan dihitung dari pola penjualan harian &amp; momen musiman Sagumi
+                    (dilatih dari dataset sintetis UMKM) ditambah cadangan pengaman 15% agar stok
+                    aman saat jam ramai Senin–Jumat maupun menjelang hari besar.
+                  </p>
+                </div>
+              </Card>
+            </>
+          ) : null}
+        </div>
       ) : (
         <>
           <Card className="space-y-3 p-4">

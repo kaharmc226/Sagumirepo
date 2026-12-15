@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import http from 'node:http';
 import { after, before, test } from 'node:test';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -191,7 +192,11 @@ after(async () => {
 });
 
 test('1. Unauthenticated requests to analytics endpoints return 401 UNAUTHORIZED', async () => {
-  for (const path of ['/api/v1/admin/analytics/summary', '/api/v1/admin/analytics/sales-trend']) {
+  for (const path of [
+    '/api/v1/admin/analytics/summary',
+    '/api/v1/admin/analytics/sales-trend',
+    '/api/v1/admin/analytics/stock-forecast',
+  ]) {
     const res = await fetch(`${baseUrl}${path}`);
     const json = await res.json();
     assert.equal(res.status, 401);
@@ -327,5 +332,82 @@ test('7. Default 30-day window works when start_date and end_date are omitted', 
   assert.equal(trendJson.success, true);
   assert.equal(trendJson.data.interval, 'daily');
   assert.equal(trendJson.data.points.length, 30);
+});
+
+test('8. GET /api/v1/admin/analytics/stock-forecast validates query and proxies FastAPI forecast', async () => {
+  const badDaysRes = await fetch(`${baseUrl}/api/v1/admin/analytics/stock-forecast?days=31`, {
+    headers: { Authorization: `Bearer ${ownerToken}` },
+  });
+  assert.equal(badDaysRes.status, 400);
+
+  const badEventRes = await fetch(
+    `${baseUrl}/api/v1/admin/analytics/stock-forecast?event_mode=invalid_mode`,
+    { headers: { Authorization: `Bearer ${ownerToken}` } },
+  );
+  assert.equal(badEventRes.status, 400);
+
+  const recordedUrls = [];
+  let stubStatus = 200;
+  const stubServer = http.createServer((req, res) => {
+    recordedUrls.push({ url: req.url, apiKey: req.headers['x-internal-api-key'] });
+    res.writeHead(stubStatus, { 'Content-Type': 'application/json' });
+    if (stubStatus !== 200) {
+      res.end(JSON.stringify({ detail: 'AI error' }));
+      return;
+    }
+    res.end(
+      JSON.stringify({
+        horizon_days: 14,
+        model_used: 'lightgbm_calendar_l2',
+        start_date: '2026-12-15',
+        event_mode: 'pra_idul_fitri',
+        baseline_model: 'seasonal_naive_m7',
+        items: [
+          {
+            product_id: prodA.id,
+            product_name: prodA.name,
+            avg_daily_sales: 12.5,
+            predicted_demand: 175,
+            recommended_stock: 202,
+            baseline_predicted_demand: 140,
+          },
+        ],
+      }),
+    );
+  });
+
+  await new Promise((resolve) => stubServer.listen(0, '127.0.0.1', resolve));
+  const stubPort = stubServer.address().port;
+  const originalAiUrl = env.aiServiceUrl;
+  env.aiServiceUrl = `http://127.0.0.1:${stubPort}`;
+
+  try {
+    const okRes = await fetch(
+      `${baseUrl}/api/v1/admin/analytics/stock-forecast?days=14&event_mode=pra_idul_fitri`,
+      { headers: { Authorization: `Bearer ${ownerToken}` } },
+    );
+    const okJson = await okRes.json();
+
+    assert.equal(okRes.status, 200);
+    assert.equal(okJson.success, true);
+    assert.equal(okJson.data.horizon_days, 14);
+    assert.equal(okJson.data.event_mode, 'pra_idul_fitri');
+    assert.equal(okJson.data.items.length, 1);
+    assert.equal(okJson.data.items[0].recommended_stock, 202);
+    assert.match(recordedUrls[0].url, /^\/forecast\/stock\?/);
+    assert.match(recordedUrls[0].url, /days=14/);
+    assert.match(recordedUrls[0].url, /event_mode=pra_idul_fitri/);
+
+    stubStatus = 503;
+    const downRes = await fetch(`${baseUrl}/api/v1/admin/analytics/stock-forecast?days=7`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+    });
+    const downJson = await downRes.json();
+    assert.equal(downRes.status, 503);
+    assert.equal(downJson.error.code, 'AI_SERVICE_UNAVAILABLE');
+  } finally {
+    env.aiServiceUrl = originalAiUrl;
+    await new Promise((resolve) => stubServer.close(resolve));
+  }
 });
 
