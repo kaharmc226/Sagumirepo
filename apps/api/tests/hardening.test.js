@@ -5,7 +5,7 @@ import express from 'express';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
-import { postAiJson } from '../src/services/aiClient.js';
+import { getAiJson, postAiJson } from '../src/services/aiClient.js';
 
 let server;
 let baseUrl;
@@ -119,6 +119,128 @@ test('5. postAiJson forwards X-Internal-API-Key when configured', async () => {
   } finally {
     env.aiInternalApiKey = originalKey;
     await new Promise((resolve) => stubAi.close(resolve));
+  }
+});
+
+test('6. AI client fails over to fallback on primary 502/network error for POST & GET', async () => {
+  let fallbackCalls = 0;
+
+  const badPrimary = http.createServer((_req, res) => {
+    res.writeHead(502, { 'Content-Type': 'text/plain' });
+    res.end('Bad Gateway');
+  });
+  const healthyFallback = http.createServer((req, res) => {
+    fallbackCalls += 1;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ via: 'fallback', url: req.url }));
+  });
+
+  await Promise.all([
+    new Promise((resolve) => badPrimary.listen(0, '127.0.0.1', resolve)),
+    new Promise((resolve) => healthyFallback.listen(0, '127.0.0.1', resolve)),
+  ]);
+
+  try {
+    const primaryUrl = `http://127.0.0.1:${badPrimary.address().port}`;
+    const fallbackUrl = `http://127.0.0.1:${healthyFallback.address().port}`;
+
+    const postData = await postAiJson('/chat', { message: 'halo' }, { baseUrl: primaryUrl, fallbackBaseUrl: fallbackUrl });
+    assert.equal(postData.via, 'fallback');
+
+    const getData = await getAiJson('/forecast/stock', { days: 7 }, { baseUrl: primaryUrl, fallbackBaseUrl: fallbackUrl });
+    assert.equal(getData.via, 'fallback');
+    assert.equal(getData.url, '/forecast/stock?days=7');
+    assert.equal(fallbackCalls, 2);
+  } finally {
+    await Promise.all([
+      new Promise((resolve) => badPrimary.close(resolve)),
+      new Promise((resolve) => healthyFallback.close(resolve)),
+    ]);
+  }
+});
+
+test('7. AI client fails over to fallback when primary times out', async () => {
+  let fallbackCalls = 0;
+
+  const slowPrimary = http.createServer((_req, _res) => {
+    // Intentionally hang past primaryTimeoutMs
+  });
+  const healthyFallback = http.createServer((_req, res) => {
+    fallbackCalls += 1;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, recovered: true }));
+  });
+
+  await Promise.all([
+    new Promise((resolve) => slowPrimary.listen(0, '127.0.0.1', resolve)),
+    new Promise((resolve) => healthyFallback.listen(0, '127.0.0.1', resolve)),
+  ]);
+
+  try {
+    const primaryUrl = `http://127.0.0.1:${slowPrimary.address().port}`;
+    const fallbackUrl = `http://127.0.0.1:${healthyFallback.address().port}`;
+
+    const data = await postAiJson(
+      '/classify-intent',
+      { text: 'mau pesan' },
+      { baseUrl: primaryUrl, fallbackBaseUrl: fallbackUrl, primaryTimeoutMs: 100, fallbackTimeoutMs: 2000 },
+    );
+    assert.deepEqual(data, { ok: true, recovered: true });
+    assert.equal(fallbackCalls, 1);
+  } finally {
+    slowPrimary.closeAllConnections?.();
+    await Promise.all([
+      new Promise((resolve) => slowPrimary.close(resolve)),
+      new Promise((resolve) => healthyFallback.close(resolve)),
+    ]);
+  }
+});
+
+test('8. AI client does NOT fail over on FastAPI 503 AI_SERVICE_UNAVAILABLE (Gemini quota) or 422', async () => {
+  let primaryMode = 'gemini_503';
+  let fallbackCalls = 0;
+
+  const primary = http.createServer((_req, res) => {
+    if (primaryMode === 'gemini_503') {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ detail: { code: 'AI_SERVICE_UNAVAILABLE', message: 'Quota exceeded' } }));
+      return;
+    }
+    res.writeHead(422, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ detail: 'Validation error' }));
+  });
+  const fallback = http.createServer((_req, res) => {
+    fallbackCalls += 1;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  });
+
+  await Promise.all([
+    new Promise((resolve) => primary.listen(0, '127.0.0.1', resolve)),
+    new Promise((resolve) => fallback.listen(0, '127.0.0.1', resolve)),
+  ]);
+
+  try {
+    const primaryUrl = `http://127.0.0.1:${primary.address().port}`;
+    const fallbackUrl = `http://127.0.0.1:${fallback.address().port}`;
+
+    await assert.rejects(
+      () => postAiJson('/chat', { message: 'halo' }, { baseUrl: primaryUrl, fallbackBaseUrl: fallbackUrl }),
+      (err) => err.statusCode === 503 && err.code === 'AI_SERVICE_UNAVAILABLE',
+    );
+
+    primaryMode = 'client_422';
+    await assert.rejects(
+      () => postAiJson('/chat', { message: 'halo' }, { baseUrl: primaryUrl, fallbackBaseUrl: fallbackUrl }),
+      (err) => err.statusCode === 503 && err.code === 'AI_SERVICE_UNAVAILABLE',
+    );
+
+    assert.equal(fallbackCalls, 0);
+  } finally {
+    await Promise.all([
+      new Promise((resolve) => primary.close(resolve)),
+      new Promise((resolve) => fallback.close(resolve)),
+    ]);
   }
 });
 
