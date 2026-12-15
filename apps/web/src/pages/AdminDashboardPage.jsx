@@ -22,6 +22,7 @@ import {
   parseApiError,
   updateAdminOrderStatus,
 } from '../lib/api';
+import { buildCustomerStatusWhatsAppUrl } from '../lib/whatsapp';
 import { useCart } from '../lib/CartContext';
 import { Button, Card, Loader, StatusBadge, Textarea } from '../components/ui';
 
@@ -69,21 +70,6 @@ function formatItemSummary(items) {
   const first = `${items[0].qty}x ${items[0].product_name}`;
   if (items.length === 1) return first;
   return `${first} (+${items.length - 1} lainnya)`;
-}
-
-function buildWhatsAppUrl(order) {
-  const digits = String(order?.customer_phone || '').replace(/\D/g, '');
-  if (!digits) return null;
-
-  let normalized = digits;
-  if (digits.startsWith('0')) {
-    normalized = `62${digits.slice(1)}`;
-  } else if (digits.startsWith('8')) {
-    normalized = `62${digits}`;
-  }
-
-  const text = `Halo Kak ${order.customer_name}, kami dari Sagumi ingin mengonfirmasi pesanan ${order.reference_code}.`;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
 
 function buildPackingText(order) {
@@ -268,7 +254,7 @@ export default function AdminDashboardPage() {
   const totalPages = Math.max(1, Math.ceil(totalOrders / (meta.limit || PAGE_LIMIT)));
   const startItem = totalOrders === 0 ? 0 : (page - 1) * PAGE_LIMIT + 1;
   const endItem = totalOrders === 0 ? 0 : Math.min(totalOrders, startItem + orders.length - 1);
-  const whatsappUrl = detail ? buildWhatsAppUrl(detail) : null;
+  const whatsappUrl = detail ? buildCustomerStatusWhatsAppUrl(detail) : null;
 
   return (
     <div className="space-y-5">

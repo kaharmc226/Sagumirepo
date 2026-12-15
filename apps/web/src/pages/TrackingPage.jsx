@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Loader2, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
+import { AlertCircle, Loader2, MessageCircle, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
 import { formatDateTime, formatRupiah, parseApiError, trackOrder } from '../lib/api';
+import { buildOwnerOrderInquiryWhatsAppUrl } from '../lib/whatsapp';
 import { Button, Card, Input, Loader, StatusBadge } from '../components/ui';
 
 const ORDER_STEPS = ['MENUNGGU_KONFIRMASI', 'DIPROSES', 'SIAP_DIKIRIM', 'SELESAI'];
@@ -83,6 +84,7 @@ export default function TrackingPage() {
   const latestNote = result?.history?.length
     ? result.history[result.history.length - 1]?.note
     : '';
+  const ownerWhatsAppUrl = result ? buildOwnerOrderInquiryWhatsAppUrl(result) : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -255,6 +257,23 @@ export default function TrackingPage() {
               <p className="mt-2 text-xs text-stone-500">Belum ada riwayat status.</p>
             )}
           </div>
+
+          {ownerWhatsAppUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+              <p className="text-xs text-stone-500">
+                Ada kendala atau pertanyaan tentang pesanan ini?
+              </p>
+              <a
+                href={ownerWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Hubungi Owner via WhatsApp</span>
+              </a>
+            </div>
+          )}
         </Card>
       )}
     </div>
