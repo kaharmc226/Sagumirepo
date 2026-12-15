@@ -35,9 +35,9 @@
 | `[x]` | `BE-01` | Setup Express + struktur + error middleware + CORS + Joi | Kahar | `OPS-05` | [View](#be-01) |
 | `[x]` | `BE-02` | Skema DB + seed katalog | Kahar | `OPS-08` | [View](#be-02) |
 | `[x]` | `BE-03` | `GET /api/v1/products` & `/:slug` | Kahar | `BE-02` | [View](#be-03) |
-| `[ ]` | `DS-01` | Ekstraksi & wrangling data penjualan | Rezki | `OPS-07` | [View](#ds-01) |
-| `[ ]` | `DS-02` | Pertanyaan bisnis + data dictionary | Rezki | `DS-01` | [View](#ds-02) |
-| `[ ]` | `DS-03` | Agregasi harian (analytics & forecast basis) | Fatih | `DS-01` | [View](#ds-03) |
+| `[x]` | `DS-01` | Ekstraksi & wrangling data penjualan | Rezki | `OPS-07` | [View](#ds-01) |
+| `[x]` | `DS-02` | Pertanyaan bisnis + data dictionary | Rezki | `DS-01` | [View](#ds-02) |
+| `[x]` | `DS-03` | Agregasi harian (analytics & forecast basis) | Fatih | `DS-01` | [View](#ds-03) |
 | `[x]` | `DS-04` | Dataset intent (≥4 kelas) + augmentasi + split | Fatih | `OPS-07` | [View](#ds-04) |
 | `[x]` | `AI-01` | Eksperimen intent baseline v0: LinearSVC vs LogReg | Raffi | `DS-04` | [View](#ai-01) |
 | `[x]` | `AI-02` | FastAPI `/classify-intent` + docs | Al-Fath | `AI-01`, `OPS-09` | [View](#ai-02) |
@@ -62,7 +62,7 @@
 | `[x]` | `FE-10` | Chat widget UI (state, render jawaban, error/loading) | Annisa | `OPS-05`, `FE-02` | [View](#fe-10) |
 | `[x]` | `AI-06` | Endpoint `/api/v1/chat` (Express → FastAPI) + intent routing | Al-Fath | `AI-04`, `BE-01` | [View](#ai-06) |
 | `[x]` | `AI-07` | Guardrail refusal + few-shot prompt + uji ≥10 out-of-context | Al-Fath | `AI-06` | [View](#ai-07) |
-| `[ ]` | `DS-05` | Rekomendasi bisnis awal dari data | Rezki | `DS-02` | [View](#ds-05) |
+| `[x]` | `DS-05` | Rekomendasi bisnis awal dari data | Rezki | `DS-02` | [View](#ds-05) |
 | `[ ]` | `QA-00` | Uji integrasi katalog → checkout → tracking | Annisa / Kahar | `FE-06` | [View](#qa-00) |
 
 ---
@@ -81,9 +81,9 @@
 | `[x]` | `FE-09` | Chart Recharts + halaman analytics + filter tanggal/produk | Annisa | `BE-09` | [View](#fe-09) |
 | `[x]` | `AI-09` | RAG: embedding katalog/FAQ + FAISS + integrasi `/chat` | Raffi | `AI-06`, `AI-03` | [View](#ai-09) |
 | `[x]` | `AI-10` | Deploy & hardening service FastAPI (classify + chat) | Al-Fath | `AI-02`, `AI-06` | [View](#ai-10) |
-| `[ ]` | `DS-06` | Model forecast stok (MA vs regresi) + MAE/RMSE | Fatih | `DS-03` | [View](#ds-06) |
-| `[ ]` | `DS-07` | Integrasi forecast → endpoint + chart | Fatih / Kahar | `DS-06`, `BE-09` | [View](#ds-07) |
-| `[ ]` | `DS-08` | Analisis tren final + rekomendasi | Rezki | `DS-05` | [View](#ds-08) |
+| `[x]` | `DS-06` | Model forecast stok (MA vs regresi) + MAE/RMSE | Fatih | `DS-03` | [View](#ds-06) |
+| `[x]` | `DS-07` | Integrasi forecast → endpoint + chart | Fatih / Kahar | `DS-06`, `BE-09` | [View](#ds-07) |
+| `[x]` | `DS-08` | Analisis tren final + rekomendasi | Rezki | `DS-05` | [View](#ds-08) |
 | `[ ]` | `OPS-11` | Integrasi FE–BE–AI end-to-end (staging) | Semua | All | [View](#ops-11) |
 | `[x]` | `OPS-17` | Sesi mentoring wajib bersama Advisor (Putra Al Farizi) | Semua | `OPS-03` | [View](#ops-17) |
 | `[x]` | `OPS-18` | Laporan Kemajuan individu + logbook Checkpoint 2 (4–6 Des) | Semua | — | [View](#ops-18) |

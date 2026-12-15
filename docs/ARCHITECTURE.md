@@ -4,10 +4,10 @@
 
 | Layer | Tech | Folder | Deploy |
 |---|---|---|---|
-| Frontend | React 18 + Vite + Tailwind + shadcn/ui + React Router + Axios + Recharts | `apps/web` | Vercel |
+| Frontend | React 18 + Vite + Tailwind + custom UI components + lucide-react + React Router + Axios + Recharts | `apps/web` | Vercel |
 | Backend | Node.js + Express (`/api/v1`) + Joi + JWT | `apps/api` | Render |
 | Database & Storage | Supabase (PostgreSQL + private bucket `payment-proofs`) | `apps/api/db` (SQL) | Supabase |
-| AI Service | Python + FastAPI + scikit-learn + FAISS + Gemini API | `services/ai` | Render |
+| AI Service | Python + FastAPI + scikit-learn + FAISS + LightGBM (pure-Python JSON export) + Gemini API | `services/ai` | Google Cloud Run (atau Render) |
 
 ## System overview
 
