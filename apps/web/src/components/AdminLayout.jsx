@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, BarChart3, ClipboardList, LogOut, Package, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  BarChart3,
+  ClipboardList,
+  HelpCircle,
+  LogOut,
+  Package,
+  RefreshCw,
+} from 'lucide-react';
 import { fetchOwnerMe, parseApiError } from '../lib/api';
 import {
   OWNER_TOKEN_KEY,
@@ -12,6 +20,7 @@ import {
 } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
 import { unsubscribeDeviceFromPush } from '../lib/pushNotifications';
+import OwnerGuideModal from './OwnerGuideModal';
 import OwnerPushControl from './OwnerPushControl';
 import { Button, Card, Loader } from './ui';
 
@@ -24,6 +33,7 @@ export default function AdminLayout() {
   const [status, setStatus] = useState('checking'); // 'checking' | 'authenticated' | 'error'
   const [verifyError, setVerifyError] = useState('');
   const [owner, setOwner] = useState(() => getOwnerUser());
+  const [guideOpen, setGuideOpen] = useState(false);
   const verifySeqRef = useRef(0);
 
   const verifySession = useCallback(async () => {
@@ -141,6 +151,14 @@ export default function AdminLayout() {
           )}
           <button
             type="button"
+            onClick={() => setGuideOpen(true)}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+          >
+            <HelpCircle className="h-3.5 w-3.5 text-sagumi-600" />
+            <span>Panduan</span>
+          </button>
+          <button
+            type="button"
             onClick={handleLogout}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
           >
@@ -149,6 +167,8 @@ export default function AdminLayout() {
           </button>
         </div>
       </div>
+
+      <OwnerGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {status === 'checking' && (
         <Card className="p-6">
