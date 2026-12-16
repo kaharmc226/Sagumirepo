@@ -147,7 +147,7 @@ export default function CatalogPage() {
                       <span className="block text-base font-bold text-sagumi-700">
                         {formatRupiah(product.price)}
                       </span>
-                      {hasNumericStock && (
+                      {hasNumericStock ? (
                         <span
                           className={`text-xs ${
                             isOutOfStock ? 'font-medium text-red-600' : 'text-stone-400'
@@ -155,6 +155,10 @@ export default function CatalogPage() {
                         >
                           {isOutOfStock ? 'Stok habis' : `Stok: ${product.stock}`}
                         </span>
+                      ) : (
+                        isOutOfStock && (
+                          <span className="text-xs font-medium text-red-600">Tidak tersedia</span>
+                        )
                       )}
                     </div>
                     <Button

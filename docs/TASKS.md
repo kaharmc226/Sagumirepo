@@ -134,6 +134,8 @@
 | `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
 | `[x]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
 | `[x]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
+| `[ ]` | `BE-13` | Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok | Kahar | `BE-11` | [View](#be-13) |
+| `[ ]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
 | `[ ]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
 
 ---
@@ -723,6 +725,18 @@
 - **PIC:** Kahar / Annisa | **Depends:** `BE-12`, `FE-08` | **Branch:** `feat/BE-12-owner-push-notifications`
 - **File terkait:** `apps/web/public/sw.js`, `apps/web/public/manifest.webmanifest`, `apps/web/public/icon-192.png`, `apps/web/public/icon-512.png`, `apps/web/index.html`, `apps/web/vercel.json`, `apps/web/src/lib/api.js`, `apps/web/src/lib/pushNotifications.js`, `apps/web/src/components/OwnerPushControl.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`
 - **DoD & Cara cek:** Owner dapat mengaktifkan/menguji/mematikan notifikasi browser dari dashboard (`/admin`), klik notifikasi membuka `/admin?status=MENUNGGU_KONFIRMASI`, daftar antrian otomatis menyegarkan diri saat push masuk atau tab kembali aktif, dan `npm run build:web` sukses.
+
+#### BE-13
+- **Task:** Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok
+- **PIC:** Kahar | **Depends:** `BE-11` | **Branch:** `feat/BE-13-made-to-order-stock`
+- **File terkait:** `apps/api/db/migrations/003_allow_unlimited_product_stock.sql`, `apps/api/db/schema.sql`, `apps/api/src/validators/adminProducts.validator.js`, `apps/api/src/controllers/orders.controller.js`, `apps/api/src/utils/stock.js`, `apps/api/tests/stock.test.js`, `docs/API_CONTRACT.md`
+- **DoD & Cara cek:** Produk dengan `stock: null` lolos checkout jumlah besar (maks. 1000/item), tidak mengurangi atau mengembalikan angka `stock` saat batal, dan `npm run test:ci --workspace @sagumi/api` lulus 100%.
+
+#### FE-14
+- **Task:** Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli
+- **PIC:** Kahar / Annisa | **Depends:** `BE-13`, `FE-12` | **Branch:** `feat/BE-13-made-to-order-stock`
+- **File terkait:** `apps/web/src/lib/CartContext.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`, `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/components/OwnerGuideModal.jsx`, `docs/USER_GUIDE_OWNER.md`
+- **DoD & Cara cek:** Owner dapat mengatur produk sebagai `Dibuat sesuai pesanan (tanpa batas stok)` atau angka stok terbatas; katalog & checkout menyembunyikan angka stok untuk produk made-to-order (detail produk menampilkan `Tersedia`), dan `npm run build:web` sukses.
 
 #### OPS-23
 - **Task:** Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen

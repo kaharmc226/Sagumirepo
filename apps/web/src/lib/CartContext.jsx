@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 
 const CartContext = createContext(null);
+const MAX_UNLIMITED_ORDER_QTY = 1000;
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
@@ -13,18 +14,23 @@ export function CartProvider({ children }) {
   }
 
   function addItem(product, qty = 1) {
-    if (!product.is_available || (typeof product.stock === 'number' && product.stock <= 0)) {
+    const hasNumericStock = typeof product.stock === 'number';
+    if (!product.is_available || (hasNumericStock && product.stock <= 0)) {
       showToast(`Maaf, stok ${product.name} sedang habis`);
       return;
     }
 
-    const maxStock = typeof product.stock === 'number' ? product.stock : Infinity;
+    const maxStock = hasNumericStock ? product.stock : MAX_UNLIMITED_ORDER_QTY;
     const existing = items.find((i) => i.id === product.id);
     const currentQty = existing ? existing.qty : 0;
     const targetQty = Math.min(currentQty + qty, maxStock);
 
     if (targetQty <= currentQty) {
-      showToast(`Maksimal stok ${product.name} (${maxStock} pcs) sudah di keranjang`);
+      showToast(
+        hasNumericStock
+          ? `Maksimal stok ${product.name} (${maxStock} pcs) sudah di keranjang`
+          : `Maksimal pemesanan ${MAX_UNLIMITED_ORDER_QTY} pcs per produk`,
+      );
       return;
     }
 
@@ -40,7 +46,11 @@ export function CartProvider({ children }) {
     });
 
     if (currentQty + qty > maxStock) {
-      showToast(`Ditambahkan ${addedQty}x ${product.name} (maks. sisa stok ${maxStock})`);
+      showToast(
+        hasNumericStock
+          ? `Ditambahkan ${addedQty}x ${product.name} (maks. sisa stok ${maxStock})`
+          : `Ditambahkan ${addedQty}x ${product.name} (maks. ${MAX_UNLIMITED_ORDER_QTY} pcs per produk)`,
+      );
     } else {
       showToast(`${addedQty}x ${product.name} ditambahkan ke keranjang`);
     }
@@ -53,7 +63,8 @@ export function CartProvider({ children }) {
     }
 
     const target = items.find((i) => i.id === id);
-    const maxStock = typeof target?.stock === 'number' ? target.stock : Infinity;
+    const hasNumericStock = typeof target?.stock === 'number';
+    const maxStock = hasNumericStock ? target.stock : MAX_UNLIMITED_ORDER_QTY;
     if (maxStock <= 0) {
       setItems((prev) => prev.filter((i) => i.id !== id));
       return;
@@ -61,7 +72,11 @@ export function CartProvider({ children }) {
 
     const clampedQty = Math.min(qty, maxStock);
     if (qty > maxStock) {
-      showToast(`Stok ${target.name} hanya tersisa ${maxStock} pcs`);
+      showToast(
+        hasNumericStock
+          ? `Stok ${target.name} hanya tersisa ${maxStock} pcs`
+          : `Maksimal pemesanan ${MAX_UNLIMITED_ORDER_QTY} pcs per produk`,
+      );
     }
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, qty: clampedQty } : i)));
   }

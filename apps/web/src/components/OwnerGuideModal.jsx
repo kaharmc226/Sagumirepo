@@ -57,7 +57,8 @@ const GUIDE_SECTIONS = [
     title: '4. Mengatur Produk, Foto & Stok Dapur',
     items: [
       'Buka menu Produk & Stok untuk menambah produk baru, mengubah harga, mengganti foto, atau memperbarui stok harian.',
-      'Jika stok diubah ke 0 atau produk dinonaktifkan, katalog pembeli otomatis menampilkan tanda Habis agar tidak ada pesanan masuk untuk barang kosong.',
+      'Centang "Dibuat sesuai pesanan (tanpa batas stok)" bila ingin menerima pesanan jumlah besar tanpa harus memperbarui angka stok terus-menerus.',
+      'Jika memakai batas stok dan angka mencapai 0 (atau produk dinonaktifkan), katalog pembeli otomatis menampilkan tanda Habis.',
     ],
   },
   {

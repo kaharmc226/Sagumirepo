@@ -69,7 +69,7 @@ export default function ProductDetailPage() {
             const hasNumericStock = typeof product.stock === 'number';
             const isOutOfStock = !product.is_available || (hasNumericStock && product.stock <= 0);
             const isLowStock = !isOutOfStock && hasNumericStock && product.stock <= 5;
-            const maxStock = hasNumericStock ? Math.max(1, product.stock) : undefined;
+            const maxStock = hasNumericStock ? Math.max(1, product.stock) : 1000;
 
             return (
               <>
@@ -84,7 +84,9 @@ export default function ProductDetailPage() {
                     }`}
                   >
                     {isOutOfStock
-                      ? 'Habis'
+                      ? hasNumericStock
+                        ? 'Habis'
+                        : 'Tidak Tersedia'
                       : hasNumericStock
                         ? `Tersedia (${product.stock} pcs)`
                         : 'Tersedia'}

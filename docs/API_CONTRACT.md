@@ -88,6 +88,7 @@ Mengambil daftar produk yang tersedia untuk ditampilkan di katalog.
   ]
 }
 ```
+*(Catatan: `stock` bernilai integer `>= 0` untuk stok terbatas, atau `null` untuk mode **Dibuat sesuai pesanan** tanpa batas angka stok.)*
 
 #### `GET /api/v1/products/:slug`
 Mengambil detail satu produk berdasarkan `slug`.
@@ -325,8 +326,8 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 
 - `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false` dan kolom `stock`).
 - `POST /api/v1/admin/products/upload-image` — unggah foto produk (`multipart/form-data` field `file`; JPG/PNG/WebP maks. **5 MB**). Gambar otomatis di-auto-orient EXIF, di-crop 1:1 (`800×800`), dan dikonversi ke WebP ke bucket publik Supabase (`product-images`), mengembalikan `{ image_url, file_path, width, height, format, size_bytes }`.
-- `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock`, `image_url`, `is_available`).
-- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock`/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
+- `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock` integer `>= 0` atau `null` untuk made-to-order, `image_url`, `is_available`).
+- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock` (`>= 0` atau `null`)/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
 - `DELETE /api/v1/admin/products/:id` — hapus permanen produk (beserta foto managed-nya) bila belum pernah dipesan, atau *soft-deactivate* (`is_available: false`, `stock: 0`) jika sudah memiliki riwayat order.
 
 ---

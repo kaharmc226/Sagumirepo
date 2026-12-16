@@ -4,12 +4,12 @@ import { AppError } from './AppError.js';
 /**
  * Restore (add) stock for a list of { productId, qty } items using an optimistic CAS retry loop.
  */
-export async function restoreProductStocks(items) {
+export async function restoreProductStocks(items, supabaseClient = supabase) {
   for (const { productId, qty } of items) {
     if (!productId || !qty || qty <= 0) continue;
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const { data: product, error: fetchError } = await supabase
+      const { data: product, error: fetchError } = await supabaseClient
         .from('products')
         .select('id, stock')
         .eq('id', productId)
@@ -20,11 +20,11 @@ export async function restoreProductStocks(items) {
         break;
       }
 
-      if (!product) {
+      if (!product || typeof product.stock !== 'number') {
         break;
       }
 
-      const { data: updated, error: updateError } = await supabase
+      const { data: updated, error: updateError } = await supabaseClient
         .from('products')
         .update({
           stock: product.stock + qty,
@@ -50,15 +50,24 @@ export async function restoreProductStocks(items) {
 /**
  * Atomically deduct stock for validated order items; rolls back partial deductions on mismatch.
  */
-export async function deductProductStocks(productIds, qtyByProductId, productMap) {
+export async function deductProductStocks(
+  productIds,
+  qtyByProductId,
+  productMap,
+  supabaseClient = supabase,
+) {
   const deducted = [];
 
   for (const productId of productIds) {
     const product = productMap.get(productId);
+    if (!product || typeof product.stock !== 'number') {
+      continue;
+    }
+
     const qty = qtyByProductId.get(productId);
     const nextStock = product.stock - qty;
 
-    const { data: updated, error } = await supabase
+    const { data: updated, error } = await supabaseClient
       .from('products')
       .update({
         stock: nextStock,
@@ -72,13 +81,13 @@ export async function deductProductStocks(productIds, qtyByProductId, productMap
       .maybeSingle();
 
     if (error) {
-      await restoreProductStocks(deducted);
+      await restoreProductStocks(deducted, supabaseClient);
       console.error('[Supabase] deductProductStocks:', error);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memperbarui stok produk');
     }
 
     if (!updated) {
-      await restoreProductStocks(deducted);
+      await restoreProductStocks(deducted, supabaseClient);
       throw new AppError(
         400,
         'VALIDATION_ERROR',

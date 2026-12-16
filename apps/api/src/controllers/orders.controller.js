@@ -42,17 +42,23 @@ export async function createOrder(req, res, next) {
     for (const productId of productIds) {
       const product = productMap.get(productId);
       const qty = qtyByProductId.get(productId);
+      const hasLimitedStock = product && typeof product.stock === 'number';
       if (!product) {
         invalidDetails.push({
           field: 'items',
           message: `Produk ${productId} tidak ditemukan`,
         });
-      } else if (!product.is_available || product.stock <= 0) {
+      } else if (!product.is_available) {
+        invalidDetails.push({
+          field: 'items',
+          message: `Produk "${product.name}" sedang tidak tersedia`,
+        });
+      } else if (hasLimitedStock && product.stock <= 0) {
         invalidDetails.push({
           field: 'items',
           message: `Produk "${product.name}" sedang tidak tersedia atau stok habis`,
         });
-      } else if (product.stock < qty) {
+      } else if (hasLimitedStock && product.stock < qty) {
         invalidDetails.push({
           field: 'items',
           message: `Stok produk "${product.name}" tersisa ${product.stock}, tidak cukup untuk ${qty} item`,

@@ -9,7 +9,7 @@
     "seed:owner": "node db/seedOwner.js",
     "seed:demo-orders": "node db/seedDemoOrders.js",
     "test": "node --test tests/*.test.js",
-    "test:ci": "node --test tests/hardening.test.js tests/push.test.js",
+    "test:ci": "node --test tests/hardening.test.js tests/push.test.js tests/stock.test.js",
     "push:vapid": "node -e \"import('web-push').then((w)=>{const k=w.generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey);console.log('VAPID_SUBJECT=mailto:owner@sagumi.id');})\""
   },
   "dependencies": {
