@@ -40,7 +40,7 @@ Already done on the team Supabase project. For a fresh project:
 1. Supabase Dashboard → **SQL Editor**.
 2. Run [`apps/api/db/schema.sql`](../apps/api/db/schema.sql). It enables RLS on every table itself (no policies = the public anon key can't access anything; only Express via the secret key can). If updating an existing database, run pending files in [`apps/api/db/migrations/`](../apps/api/db/migrations/) (including `002_add_owner_push_subscriptions.sql`).
 3. Run [`apps/api/db/seed.sql`](../apps/api/db/seed.sql). Safe to re-run (no duplicates).
-4. Storage → create a **private** bucket named `payment-proofs`.
+4. Storage → create a **private** bucket named `payment-proofs` and a **public** bucket named `product-images` (`SUPABASE_PRODUCT_IMAGES_BUCKET`).
 
 ## 4. Run the services
 
@@ -75,4 +75,4 @@ uvicorn app.main:app --reload --port 8000
 Check: http://localhost:8000/health and Swagger UI at http://localhost:8000/docs
 
 - Works on Python 3.11+ (tested locally on Python 3.14; Render uses `services/ai/.python-version`).
-- `models/*.joblib` files are gitignored; on first startup FastAPI auto-trains the v0 baseline from `data/processed/intent_synthetic_v0.csv` (or run `python -m training.train_intent` manually). See [services/ai/README.md](../services/ai/README.md) for Colab/Kaggle training notes.
+- `models/*.joblib` files are gitignored; on first startup FastAPI auto-trains the `v2` intent classifier (`models/intent_v1.joblib`) from `data/processed/intent_synthetic_v1.csv` (or run `python -m training.train_intent --mode tune` manually). See [services/ai/README.md](../services/ai/README.md) for Colab/Kaggle training notes.

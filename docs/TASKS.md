@@ -103,7 +103,7 @@
 | `[ ]` | `QA-05` | Verifikasi angka analytics/forecast vs DB | Rezki / Fatih | `FE-09` | [View](#qa-05) |
 | `[x]` | `BE-10` | Hardening: rate limit chat, validasi tambahan, CORS produksi | Kahar | `QA-02` | [View](#be-10) |
 | `[ ]` | `OPS-12` | Deploy final + env produksi | Kahar | `QA-01` | [View](#ops-12) |
-| `[ ]` | `OPS-13` | README lengkap (arsitektur, API, model, data, sumber, design rationale) | Kahar (koord.) | All | [View](#ops-13) |
+| `[x]` | `OPS-13` | README lengkap (arsitektur, API, model, data, sumber, design rationale) | Kahar (koord.) | All | [View](#ops-13) |
 | `[ ]` | `OPS-14` | Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des) | Annisa | `FE-08` | [View](#ops-14) |
 | `[ ]` | `OPS-19` | Slide presentasi akhir (target H-5: 15 Des) | Semua | `OPS-12` | [View](#ops-19) |
 | `[ ]` | `OPS-20` | Video presentasi proyek 10 menit di YouTube (target H-4: 16 Des) | Semua | `OPS-19` | [View](#ops-20) |
@@ -132,8 +132,9 @@
 | `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
 | `[x]` | `BE-11` | CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal | Kahar | `BE-05`, `BE-07` | [View](#be-11) |
 | `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
-| `[ ]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
-| `[ ]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
+| `[x]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
+| `[x]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
+| `[ ]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
 
 ---
 
@@ -722,3 +723,13 @@
 - **PIC:** Kahar / Annisa | **Depends:** `BE-12`, `FE-08` | **Branch:** `feat/BE-12-owner-push-notifications`
 - **File terkait:** `apps/web/public/sw.js`, `apps/web/public/manifest.webmanifest`, `apps/web/public/icon-192.png`, `apps/web/public/icon-512.png`, `apps/web/index.html`, `apps/web/vercel.json`, `apps/web/src/lib/api.js`, `apps/web/src/lib/pushNotifications.js`, `apps/web/src/components/OwnerPushControl.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`
 - **DoD & Cara cek:** Owner dapat mengaktifkan/menguji/mematikan notifikasi browser dari dashboard (`/admin`), klik notifikasi membuka `/admin?status=MENUNGGU_KONFIRMASI`, daftar antrian otomatis menyegarkan diri saat push masuk atau tab kembali aktif, dan `npm run build:web` sukses.
+
+#### OPS-23
+- **Task:** Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen
+- **PIC:** Kahar | **Depends:** `OPS-12` | **Branch:** `feat/OPS-23-api-vercel-migration`
+- **File terkait:** `apps/api/`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOY.md`, `render.yaml`
+- **Langkah inti:**
+  - Evaluasi kompatibilitas Express API di Vercel Serverless: batas payload body Vercel `4,5 MB` vs batas unggah `5 MB` (`/uploads/payment-proof` & `/admin/products/upload-image`), perilaku rate limiter in-memory pada fungsi serverless, dan batas timeout eksekusi panggilan AI (`/chat` & `/stock-forecast`).
+  - Implementasikan adapter/konfigurasi deploy jika lolos evaluasi dan uji seluruh endpoint & CI (`npm run test:ci --workspace @sagumi/api`).
+  - Sinkronkan `README.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOY.md`, dan `render.yaml` dalam PR yang sama agar bebas *Doc Drift*.
+- **DoD & Cara cek:** Evaluasi terdokumentasi atau migrasi deploy Vercel API berjalan stabil di staging/produksi, seluruh tes lulus, serta `README.md`, `docs/ARCHITECTURE.md`, dan `docs/DEPLOY.md` sudah diperbarui mengikuti arsitektur hosting terbaru.

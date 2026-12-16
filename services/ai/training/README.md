@@ -49,7 +49,7 @@ python -m unittest -v tests/test_intent.py tests/test_chat.py
 - [x] Jalankan `--mode tune` dan catat parameter terbaik + Confusion Matrix
 - [x] Uji minimal 4 kalimat lewat `--predict` (termasuk boundary keluhan pembayaran) dan cek skor *confidence*
 - [x] Jalankan `python -m unittest -v tests/test_intent.py tests/test_chat.py`
-- [ ] Salin ringkasan akhir ke `README.md` utama (`OPS-13`)
+- [x] Salin ringkasan akhir ke `README.md` utama (`OPS-13`)
 
 **Dataset & Keseimbangan Kelas (`intent_synthetic_v1.csv`):**
 - Total unik: `240` sampel (`60` per kelas → seimbang, `0` duplikat setelah normalisasi).
