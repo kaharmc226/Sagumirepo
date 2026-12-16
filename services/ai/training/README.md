@@ -3,6 +3,7 @@
 Dokumentasi eksperimen, tuning, dan evaluasi [`train_intent.py`](train_intent.py) untuk klasifikasi intent chatbot Sagumi (task `AI-01` & `AI-05` pada [`docs/TASKS.md`](../../../docs/TASKS.md)).
 
 > Untuk histori pengembangan, audit kesalahan `v1`, dan perbandingan metrik **Model Prediksi Kebutuhan Stok (`DS-06` → `DS-09`)**, lihat [`FORECAST_MODEL_HISTORY.md`](FORECAST_MODEL_HISTORY.md).
+> Untuk eksperimen side quest **Model Sentimen / Urgensi Keluhan 2 Kelas (`AI-11`: `tinggi` vs `normal`)**, lihat [`SENTIMENT_MODEL.md`](SENTIMENT_MODEL.md).
 
 ---
 

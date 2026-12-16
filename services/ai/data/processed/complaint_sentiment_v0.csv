@@ -1,0 +1,241 @@
+text,sentiment,source
+Paket saya baru sampai tapi Biskuit Sagu Cokelatnya remuk semua,tinggi,intent_v1
+Pesanan saya salah kirim harusnya Biskuit Mete malah dapat Daun Kelor,tinggi,intent_v1
+Saya sudah transfer sejak kemarin tapi status pesanan masih belum dikonfirmasi,normal,intent_v1
+Teng-Teng Cokelat Mete yang saya terima bungkusnya robek dan bocor,tinggi,intent_v1
+Jumlah barang di paket kurang satu bungkus Crispy Brownies Sagu,tinggi,intent_v1
+Pesanan saya sudah seminggu belum sampai juga ke alamat,normal,intent_v1
+Rasa Chips Sagu Daun Kelor yang datang agak tengik dan melempem,tinggi,intent_v1
+Saya kecewa kemasan dusnya penyok parah saat diterima kurir,tinggi,intent_v1
+Kenapa pesanan saya tiba-tiba dibatalkan padahal saya sudah bayar?,tinggi,intent_v1
+Biskuit Sagu Mete yang dikirim sudah mendekati tanggal kedaluwarsa,normal,intent_v1
+Nominal transfer saya benar tapi orderan ditolak admin,tinggi,intent_v1
+Paket belum nyampe dari tanggal estimasi tolong tanggung jawabnya,tinggi,intent_v1
+Saya komplain barang hancur waktu paket dibuka,tinggi,intent_v1
+Crispy Brownies Sagu yang saya terima melempem seperti tidak renyah lagi,normal,intent_v1
+Pengiriman sangat lambat padahal jaraknya masih dalam kota Kendari,normal,intent_v1
+Saya sudah bayar dua kali karena error saat upload bukti transfer,tinggi,intent_v1
+Isi paket tertukar dengan pesanan pembeli lain,tinggi,intent_v1
+Saya minta pengembalian dana karena barang datang dalam kondisi rusak,tinggi,intent_v1
+Biskuit Sagu Cokelat baunya agak apek saat kemasan dibuka,tinggi,intent_v1
+Sudah 3 hari status masih menunggu konfirmasi terus kenapa ya?,normal,intent_v1
+Paket nyasar ke alamat lain padahal alamat saya sudah benar,tinggi,intent_v1
+Barang yang datang tidak sesuai dengan yang saya checkout di website,tinggi,intent_v1
+Saya pesan 5 bungkus Teng-Teng tapi yang dikirim cuma 3 bungkus,tinggi,intent_v1
+Kemasan tidak ada bubble wrap jadi isinya hancur berantakan,tinggi,intent_v1
+Admin lama sekali merespons konfirmasi pembayaran saya,normal,intent_v1
+Mau retur Biskuit Sagu Mete karena segel plastiknya terbuka,tinggi,intent_v1
+Kenapa harga di nota beda dengan yang saya lihat tadi?,normal,intent_v1
+Produk yang sampai teksturnya keras dan tidak bisa dimakan,tinggi,intent_v1
+Saya sangat kecewa dengan pelayanan pengiriman pesanan ini,tinggi,intent_v1
+Tolong ganti rugi pesanan SGM-20261210-44AB yang rusak di jalan,tinggi,intent_v1
+Bukti transfer sudah jelas tapi statusnya malah dibatalkan sepihak,tinggi,intent_v1
+Pesanan belum dikirim-kirim padahal saya butuh untuk acara besok pagi,tinggi,intent_v1
+Chips Sagu Daun Kelor yang saya beli isinya remah semua tidak utuh,tinggi,intent_v1
+Ada semut masuk ke dalam kemasan karena perekatnya kurang rapat,tinggi,intent_v1
+Saya mau mengajukan komplain resmi ke Owner Sagumi,tinggi,intent_v1
+Paket saya hilang di ekspedisi dan tidak ada kejelasan sampai sekarang,tinggi,intent_v1
+Cokelat pada Teng-Teng Cokelat Mete meleleh dan lengket ke plastik,normal,intent_v1
+Crispy Brownies Sagu rasanya agak gosong waktu saya coba,normal,intent_v1
+Kode referensi saya error terus padahal pesanan sudah dibayar lunas,normal,intent_v1
+Kurir melempar paket sampai kotaknya jebol dan isinya pecah,tinggi,intent_v1
+Mohon refund karena stok ternyata kosong setelah saya transfer,tinggi,intent_v1
+Barang telat datang jauh melewati jadwal acara keluarga kami,tinggi,intent_v1
+Biskuit Sagu Cokelat yang dikirim beda ukuran dari biasanya,normal,intent_v1
+Saya dirugikan karena pesanan kurang item dan tidak ada catatan,tinggi,intent_v1
+Tolong segera hubungkan saya dengan pemilik toko ada masalah serius,tinggi,intent_v1
+Kenapa uang saya sudah terpotong tapi status order tetap gagal?,tinggi,intent_v1
+Produk berjamur di bagian pinggirannya saat baru dibuka,tinggi,intent_v1
+Pengemasan kurang aman sehingga biskuitnya patah-patah semua,tinggi,intent_v1
+Pesanan sudah status selesai di web tapi barang belum pernah saya terima,tinggi,intent_v1
+Saya tidak puas dengan kualitas batch Teng-Teng kali ini,normal,intent_v1
+Alamat di resi salah ketik oleh admin sehingga paket tertahan,normal,intent_v1
+Kemasan Crispy Brownies Sagu pecah terkena benda berat di kurir,tinggi,intent_v1
+Sudah lewat H+2 kerja pembayaran saya belum juga diverifikasi,normal,intent_v1
+Ada barang cacat produksi di dalam paket yang saya beli,tinggi,intent_v1
+Saya minta tukar barang baru karena Biskuit Mete melempem,tinggi,intent_v1
+Kenapa chat keluhan saya belum ditanggapi sampai malam ini?,normal,intent_v1
+Jumlah kembalian atau selisih transfer belum dikembalikan admin,normal,intent_v1
+Paket datang dalam keadaan basah kehujanan dan merusak biskuit,tinggi,intent_v1
+Saya komplain berat isi Chips Daun Kelor terasa lebih sedikit dari standar,tinggi,intent_v1
+Mohon bantuannya pesanan saya bermasalah dan sangat mendesak,tinggi,intent_v1
+Biskuit Sagu Cokelat yang saya terima sudah kedaluwarsa dan bau tengik parah!,tinggi,augmented_120
+Tolong kembalikan uang saya sekarang juga karena paket tidak pernah sampai!,tinggi,augmented_120
+Crispy Brownies Sagu datang dalam kondisi berjamur dan basah tidak layak makan,tinggi,augmented_120
+Saya pesan 6 bungkus Biskuit Sagu Mete tapi hanya datang 2 bungkus parah banget!,tinggi,augmented_120
+Ada benda asing seperti potongan plastik di dalam bungkus Chips Sagu Daun Kelor,tinggi,augmented_120
+Teng-Teng Cokelat Mete saya salah kirim semua padahal sudah bayar lunas,tinggi,augmented_120
+Sangat mengecewakan pesanan untuk oleh-oleh tamu penting malah hancur lebur!,tinggi,augmented_120
+Kenapa saldo rekening saya sudah kepotong tapi orderan saya hilang dari sistem?,tinggi,augmented_120
+Saya mau refund penuh karena semua kemasan Biskuit Sagu Cokelat sobek dan tumpah,tinggi,augmented_120
+Paket ditandai sudah diterima tapi rumah saya kosong dan tidak ada barangnya!,tinggi,augmented_120
+Tolong segera proses ganti rugi 4 bungkus Crispy Brownies Sagu yang remuk parah,tinggi,augmented_120
+Ini penipuan ya? Sudah transfer sejak 4 hari lalu tapi pesanan dibatalkan sepihak!,tinggi,augmented_120
+Rasa Biskuit Sagu Mete basi dan bikin sakit perut mohon tanggung jawab Owner,tinggi,augmented_120
+Kardus paket hancur total seperti terinjak sampai isi Teng-Teng Cokelat Mete hancur semua,tinggi,augmented_120
+Saya komplain keras orderan mendesak untuk acara kantor besok malah belum diproses!,tinggi,augmented_120
+Segel plastik Chips Sagu Daun Kelor sudah sobek saat dibuka dan isinya berantakan,tinggi,augmented_120
+Saya minta retur seluruh pesanan karena varian yang dikirim sama sekali tidak sesuai,tinggi,augmented_120
+Tolong langsung sambungkan ke pemilik Sagumi pesanan saya bermasalah berat!,tinggi,augmented_240
+Orderan saya kurang 3 bungkus Biskuit Sagu Cokelat tolong kirim kekurangannya segera,tinggi,augmented_240
+Produk Crispy Brownies Sagu yang saya terima tengik dan berminyak tidak bisa dimakan,tinggi,augmented_240
+Bukti bayar saya valid tapi malah ditolak tanpa alasan jelas minta uang kembali!,tinggi,augmented_240
+Paket saya tertukar dengan pesanan orang lain di luar kota gimana tanggung jawabnya?,tinggi,augmented_240
+Biskuit Sagu Mete hancur jadi bubuk semua karena tidak dilapisi pengaman sama sekali,tinggi,augmented_240
+Ada serangga mati di dalam kemasan Teng-Teng Cokelat Mete saya mau komplain resmi!,tinggi,augmented_240
+Sudah bayar dobel karena error checkout mohon segera refund kelebihan transfernya,tinggi,augmented_240
+Pengiriman telat parah sampai acara hajatan selesai barang baru datang sangat merugikan!,tinggi,augmented_240
+Kemasan pouch Chips Sagu Daun Kelor bocor besar dan isinya sudah melempem bau apek,tinggi,augmented_240
+Saya tuntut penggantian produk baru karena 2 toples Biskuit Sagu Cokelat pecah semua,tinggi,augmented_240
+Status pesanan tiba-tiba dibatalkan padahal bukti transfer sudah saya unggah dengan benar!,tinggi,augmented_240
+Paket hilang di perjalanan hampir dua minggu tanpa solusi dari admin sangat kecewa!,tinggi,augmented_240
+Isi paket tidak lengkap sama sekali Crispy Brownies Sagu yang saya bayar tidak ada,tinggi,augmented_240
+Saya merasa sangat dirugikan karena pesanan yang datang rusak parah dan tidak sesuai,tinggi,augmented_240
+Mohon segera ditindaklanjuti pesanan mendesak SGM-20261215-88XY salah alamat kirim!,tinggi,augmented_240
+Semua bungkus Teng-Teng Cokelat Mete basah kuyup kena hujan dan tidak bisa dikonsumsi,tinggi,augmented_240
+Biskuit Sagu Cokelat datang dalam kondisi gosong parah dan pahit tidak layak jual,tinggi,augmented_240
+Tolong refund dana saya hari ini juga karena barang yang dikirim cacat produksi,tinggi,augmented_240
+Saya komplain serius kurir meninggalkan paket rusak berat dan isinya hilang sebagian!,tinggi,augmented_240
+Parah banget Crispy Brownies Sagu yang saya buka sudah berjamur putih di permukaan!,tinggi,augmented_240
+Saya pesan paket oleh-oleh buat berangkat besok subuh tapi sampai malam belum dikirim juga!,tinggi,augmented_240
+Ada helaian rambut di dalam bungkus Biskuit Sagu Mete ini sangat tidak higienis!,tinggi,augmented_240
+Uang transfer saya Rp120.000 sudah masuk rekening toko tapi pesanan malah dihapus sepihak!,tinggi,augmented_240
+Chips Sagu Daun Kelor yang datang baunya busuk dan rasanya asam sudah basi!,tinggi,augmented_240
+Tolong kirim ulang sekarang karena semua 5 bungkus Biskuit Sagu Cokelat hancur total!,tinggi,augmented_240
+Pesanan saya 4 Teng-Teng Cokelat Mete tapi yang diterima cuma 1 bungkus sisanya kemana?!,tinggi,augmented_240
+Saya kecewa berat bukti transfer asli malah dituduh tidak valid dan orderan dibatalkan!,tinggi,augmented_240
+Bungkus Crispy Brownies Sagu sobek besar dari atas sampai bawah isinya tumpah di kardus!,tinggi,augmented_240
+Paket saya dinyatakan hilang oleh kurir tolong Owner segera proses ganti rugi penuh!,tinggi,augmented_240
+Kacang mete di Biskuit Sagu Mete sudah berkutu dan berbau apek tidak bisa dimakan sama sekali,tinggi,augmented_240
+Saya minta pengembalian uang 100 persen karena salah kirim varian dan barangnya rusak!,tinggi,augmented_240
+Status di web sudah SELESAI sejak kemarin padahal tidak ada kurir yang datang ke rumah saya!,tinggi,augmented_240
+Orderan untuk rapat dinas jam 9 pagi belum sampai juga padahal sudah janji kirim kemarin!,tinggi,augmented_240
+Kemasan Teng-Teng Cokelat Mete bolong digigit tikus atau robek parah saat pengiriman!,tinggi,augmented_240
+Saya sudah transfer dua kali akibat sistem error tapi kelebihan dana belum direfund sampai sekarang!,tinggi,augmented_240
+Isi kotak yang saya terima benar-benar salah bukan produk Sagumi yang saya beli di website!,tinggi,augmented_240
+Chips Sagu Daun Kelor remuk jadi tepung semua tidak ada satu pun keping yang utuh!,tinggi,augmented_240
+Sangat tidak profesional pesanan sudah lunas tapi ditolak tanpa konfirmasi ke pembeli!,tinggi,augmented_240
+Tolong segera ganti produk baru karena 3 bungkus Biskuit Sagu Cokelat basi dan bau tengik!,tinggi,augmented_240
+Paket datang dalam kondisi kardus sobek besar dan 2 bungkus Crispy Brownies Sagu hilang!,tinggi,augmented_240
+Saya mau komplain langsung ke pemilik UMKM karena pelayanan kali ini sangat mengecewakan!,tinggi,augmented_240
+Barang yang dikirim sudah lewat tanggal expired dua minggu lalu bahaya kalau dimakan anak-anak!,tinggi,augmented_240
+Pembayaran saya via bank sudah sukses tapi orderan hilang dan admin tidak memberi kepastian!,tinggi,augmented_240
+Teng-Teng Cokelat Mete keras seperti batu dan tengik parah tolong tanggung jawab retur!,tinggi,augmented_240
+Saya dirugikan besar karena salah kirim ke kota lain padahal acara keluarga mulai malam ini!,tinggi,augmented_240
+Biskuit Sagu Mete basah dan berjamur karena kemasan dalamnya tidak tersegel rapat sama sekali!,tinggi,augmented_240
+Mohon segera kembalikan dana pesanan SGM-20261216-77KL yang gagal kirim dan rusak berat!,tinggi,augmented_240
+Isi paket kurang separuh dari total yang saya bayar di nota tolong jangan lepas tangan!,tinggi,augmented_240
+Crispy Brownies Sagu tercampur serpihan kardus basah karena kotaknya jebol parah di jalan!,tinggi,augmented_240
+Saya mengajukan komplain resmi karena 4 bungkus Chips Sagu Daun Kelor bocor dan bau apek!,tinggi,augmented_240
+Pesanan saya ditukar entah punya siapa padahal alamat dan nomor HP di checkout sudah benar!,tinggi,augmented_240
+Uang sudah terpotong di m-banking tapi tidak ada ID referensi dan pesanan dianggap batal!,tinggi,augmented_240
+Produk Biskuit Sagu Cokelat ini cacat produksi parah rasanya pahit hangus tidak layak konsumsi!,tinggi,augmented_240
+Tolong segera hubungkan ke Owner ada masalah mendesak paket oleh-oleh saya hilang di kurir!,tinggi,augmented_240
+Saya tuntut refund sekarang juga karena barang datang hancur semua dan tidak sesuai pesanan!,tinggi,augmented_240
+Teng-Teng Cokelat Mete yang saya beli berbau minyak tengik menyengat saat baru disobek!,tinggi,augmented_240
+Kenapa pesanan sudah dibayar lunas malah tidak masuk antrian dan tidak bisa dilacak sama sekali?!,tinggi,augmented_240
+Semua kemasan Biskuit Sagu Mete pecah berantakan akibat tidak pakai dus luar sama sekali!,tinggi,augmented_240
+Saya sangat marah barang untuk hantaran besok datang salah rasa dan kemasannya robek semua!,tinggi,augmented_240
+Halo min pesanan saya yang kemarin sore kok statusnya masih menunggu konfirmasi ya?,normal,augmented_120
+Kak tolong dicek pembayaran saya barusan sudah transfer tapi status belum berubah,normal,augmented_120
+Biskuit Sagu Cokelat kali ini rasanya terasa sedikit lebih manis dari biasanya ya kak,normal,augmented_120
+Pengiriman kali ini agak lebih lama dari estimasi kemarin kira-kira kapan sampainya?,normal,augmented_120
+Min nomor resi pesanan saya belum diupdate di halaman tracking ya?,normal,augmented_120
+Chips Sagu Daun Kelor yang saya beli tadi sebagian kecil agak patah di bagian bawah,normal,augmented_120
+Maaf kak mau tanya kok verifikasi bukti transfer saya dari pagi belum diproses juga?,normal,augmented_120
+Teng-Teng Cokelat Mete yang datang cokelatnya agak lunak sedikit mungkin kena panas kurir,normal,augmented_120
+Halaman lacak pesanan sempat loading lama waktu saya masukkan kode referensi kak,normal,augmented_120
+Dus luar paketnya sedikit lecet di pojok tapi untungnya isi biskuit di dalam masih aman,normal,augmented_120
+Admin responnya hari ini agak lambat ya saya nunggu kabar status pengiriman,normal,augmented_120
+Crispy Brownies Sagu yang saya terima potongannya terasa sedikit lebih tipis dari kemarin,normal,augmented_120
+Kak catatan bungkus kado yang saya tulis saat checkout sepertinya lupa dibaca ya,normal,augmented_120
+Pesanan saya sudah diproses sejak kemarin pagi kok belum berubah ke siap dikirim?,normal,augmented_120
+Biskuit Sagu Mete batch ini tingkat kerenyahannya sedikit berbeda dibanding beli sebelumnya,normal,augmented_120
+Min tadi saya upload bukti transfer sempat gagal sekali baru berhasil di percobaan kedua,normal,augmented_120
+Stiker label di kemasan Chips Sagu Daun Kelor agak miring dan terkelupas sedikit kak,normal,augmented_120
+Boleh dibantu cek paket saya sudah dua hari belum ada pergerakan di kurir?,normal,augmented_120
+Rasa bumbu di Chips Sagu Daun Kelor kali ini agak kurang gurih menurut saya kak,normal,augmented_120
+Kak nota fisik di dalam paket tidak ikut terselip boleh minta kirim ulang rinciannya?,normal,augmented_120
+Status pesanan saya di website belum sinkron padahal admin sudah konfirmasi lewat chat,normal,augmented_120
+Kemasan Biskuit Sagu Cokelat agak kusut sedikit waktu diterima tapi isinya masih utuh,normal,augmented_120
+Maaf min pengiriman dalam kota Kendari hari ini kok agak telat dari jadwal sore ya?,normal,augmented_120
+Teng-Teng Cokelat Mete ada beberapa keping yang menempel satu sama lain saat dibuka,normal,augmented_120
+Saya sudah kirim pesan dari siang untuk tanya status antrian tapi belum dibalas kak,normal,augmented_120
+Crispy Brownies Sagu kali ini aroma cokelatnya terasa agak kurang kuat dari biasanya,normal,augmented_120
+Kak nama penerima di label pengiriman agak typo sedikit mohon diperhatikan lain kali,normal,augmented_120
+Orderan saya masuk antrian sejak kemarin siang kira-kira kapan mulai diproses min?,normal,augmented_120
+Biskuit Sagu Mete yang saya terima beberapa keping pinggirannya agak retak ringan,normal,augmented_120
+Tolong bantu cek min total ongkir yang tertulis di ringkasan agak beda dengan estimasi awal,normal,augmented_120
+Plastik luar paketnya agak berdebu pas sampai untung kemasan dalamnya masih bersih,normal,augmented_120
+Kak tanggal kadaluarsa pada label Biskuit Sagu Cokelat cetakannya agak buram kurang jelas,normal,augmented_120
+Saya sempat kesulitan unggah foto bukti bayar karena muncul pesan ukuran terlalu besar,normal,augmented_120
+Pengemasan pesanan saya kali ini bubble wrap-nya agak tipis dibanding orderan sebelumnya,normal,augmented_120
+Min kurirnya tadi datang agak malam padahal biasanya pengiriman sampai siang hari,normal,augmented_120
+Rasa Teng-Teng Cokelat Mete ini kacangnya terasa sedikit lebih sedikit dari pembelian lalu,normal,augmented_120
+Kak pesanan saya statusnya masih diproses sudah lewat 24 jam apakah ada kendala?,normal,augmented_120
+Chips Sagu Daun Kelor bagian bawah bungkusnya agak berminyak sedikit dibanding biasanya,normal,augmented_120
+Halo admin saya mau follow up konfirmasi pembayaran kemarin yang belum ada update,normal,augmented_120
+Tampilan halaman tracking di HP saya tadi sempat terpotong sedikit waktu cek status,normal,augmented_120
+Biskuit Sagu Cokelatnya masih enak tapi teksturnya sedikit kurang garing di beberapa keping,normal,augmented_120
+Min boleh bantu koreksi nomor HP di data pengiriman saya tadi sepertinya salah ketik?,normal,augmented_120
+Pesanan saya belum masuk ke tahap siap dikirim padahal teman saya yang pesan bareng sudah,normal,augmented_120
+Crispy Brownies Sagu kemasannya agak kembung sedikit waktu sampai di rumah kak,normal,augmented_240
+Kak saran aja untuk pengiriman luar kota mungkin lakban dusnya bisa ditambah biar lebih rapi,normal,augmented_240
+Maaf min tadi pas checkout keranjang sempat keriset sendiri jadi harus input ulang,normal,augmented_240
+Status verifikasi bukti bayar saya belum berubah padahal sudah lewat jam operasional sore,normal,augmented_240
+Biskuit Sagu Mete rasanya masih oke cuma sedikit kurang terasa gurih metenya kali ini,normal,augmented_240
+Paket saya masih tertahan di cabang ekspedisi lokal apakah admin bisa bantu cek?,normal,augmented_240
+Kak di kemasan Teng-Teng Cokelat Mete informasi berat bersihnya tidak tertulis jelas,normal,augmented_240
+Saya sudah menunggu konfirmasi stok pesanan jumlah banyak dari kemarin belum ada info,normal,augmented_240
+Chips Sagu Daun Kelor yang saya terima sebagian kepingannya agak kecil-kecil ukurannya,normal,augmented_240
+Admin kalau boleh lebih cepat update status pengiriman di web supaya gampang dipantau,normal,augmented_240
+Kak pesanan saya agak telat satu hari dari perkiraan semoga besok sudah bisa sampai,normal,augmented_240
+Kertas ucapan oleh-oleh yang saya minta di catatan belum terselip di dalam kardus kak,normal,augmented_240
+Crispy Brownies Sagu ada sedikit bagian tepi yang agak terlalu kering waktu dimakan,normal,augmented_240
+Min kode referensi saya waktu dicari tadi sempat muncul tidak ditemukan padahal baru order,normal,augmented_240
+Biskuit Sagu Cokelat yang datang warnanya sedikit lebih gelap dibanding pembelian bulan lalu,normal,augmented_240
+Halo kak pembayaran saya sudah masuk kan ya soalnya di halaman tracking belum terupdate,normal,augmented_240
+Pengiriman paket ke alamat saya agak muter dulu di kurir jadi datangnya sore sekali,normal,augmented_240
+Teng-Teng Cokelat Mete bungkus luarnya agak terlipat sedikit tapi segelnya masih rapat,normal,augmented_240
+Maaf min mau konfirmasi ulang karena chat saya sebelumnya mungkin tertumpuk di atas,normal,augmented_240
+Biskuit Sagu Mete yang datang masih bagus cuma masa simpannya tinggal sekitar dua minggu lagi,normal,augmented_240
+Halo kak antrian pesanan hari ini sepertinya agak padat ya punya saya belum diproses sejak siang,normal,augmented_240
+Min tombol unggah bukti transfer di browser HP saya tadi agak lambat responnya,normal,augmented_240
+Rasa manis di Crispy Brownies Sagu kali ini terasa sedikit berkurang dibanding batch kemarin kak,normal,augmented_240
+Sudut kardus paketnya sedikit penyok ringan waktu sampai tapi semua bungkus biskuit tetap utuh,normal,augmented_240
+Kak boleh bantu cek resi pengiriman luar kota saya kok belum muncul keterangannya di kurir?,normal,augmented_240
+Chips Sagu Daun Kelor yang saya buka tadi ada beberapa lembar yang bentuknya kurang seragam,normal,augmented_240
+Maaf admin saya sudah kirim bukti transfer dari jam 10 pagi kira-kira kapan diverifikasi ya?,normal,augmented_240
+Teng-Teng Cokelat Mete rasanya enak cuma lapisan cokelatnya agak tipis di beberapa potongan kak,normal,augmented_240
+Tadi waktu klik lacak pesanan halaman web sempat memuat cukup lama sebelum status muncul,normal,augmented_240
+Kak alamat kelurahan di stiker paket tadi sedikit kurang lengkap untung kurir tetap ketemu,normal,augmented_240
+Biskuit Sagu Cokelat ada dua keping yang sedikit patah di ujung tapi secara keseluruhan masih aman,normal,augmented_240
+Min apakah pesanan yang masuk sore ini baru bisa diverifikasi besok pagi karena belum berubah?,normal,augmented_240
+Aroma daun kelor pada Chips Sagu Daun Kelor kali ini terasa sedikit lebih samar dari biasanya kak,normal,augmented_240
+Pengiriman ke alamat kantor saya datang sedikit lewat jam kerja jadi harus dititipkan ke satpam,normal,augmented_240
+Kak di rincian pesanan halaman sukses tadi tulisan catatan saya agak terpotong sedikit,normal,augmented_240
+Biskuit Sagu Mete taburan kacangnya terasa agak lebih sedikit di bungkus yang kedua ini min,normal,augmented_240
+Halo min saya mau follow up pesanan kemarin yang statusnya masih diproses belum berubah ke kirim,normal,augmented_240
+Plastik ziplock pada pouch Biskuit Sagu Cokelat agak susah ditutup rapat lagi setelah dibuka kak,normal,augmented_240
+Maaf kak mau tanya apakah ada kendala kurir hari ini soalnya paket belum dijemput dari siang?,normal,augmented_240
+Crispy Brownies Sagu teksturnya masih renyah cuma beberapa potong ukurannya agak lebih kecil,normal,augmented_240
+Min struk atau rincian pembelian digital belum saya terima boleh dibantu kirim ulang kak?,normal,augmented_240
+Kemasan luar Teng-Teng Cokelat Mete sedikit tergores lakban tapi bagian dalamnya masih rapi,normal,augmented_240
+Kak tadi saya salah pilih jumlah di keranjang dan agak bingung cari tombol kurangi itemnya,normal,augmented_240
+Pesanan saya sudah diverifikasi pagi tadi kira-kira estimasi siap dikirimnya jam berapa ya min?,normal,augmented_240
+Biskuit Sagu Cokelat batch ini terasa sedikit lebih kering dibanding yang saya beli dua minggu lalu,normal,augmented_240
+Maaf admin chat saya yang nanya ongkir luar kota tadi belum sempat terbaca sepertinya ya?,normal,augmented_240
+Chips Sagu Daun Kelor sedikit terasa lebih asin di beberapa kepingan bagian bawah bungkus kak,normal,augmented_240
+Kak posisi label stiker di bungkus Crispy Brownies Sagu agak sedikit miring ke samping,normal,augmented_240
+Paket saya dari kemarin sore masih status transit di gudang kota sebelah apakah wajar min?,normal,augmented_240
+Teng-Teng Cokelat Mete sedikit melunak karena cuaca Kendari panas tadi siang tapi rasanya tetap oke,normal,augmented_240
+Halo kak saya sudah transfer sesuai total di checkout mohon dibantu cek agar bisa segera masuk antrian,normal,augmented_240
+Min di halaman katalog tadi foto produk Biskuit Sagu Mete agak lambat muncul waktu dibuka di HP,normal,augmented_240
+Kardus paketnya agak sedikit kebesaran buat 2 bungkus jadi isinya agak bergeser sedikit di dalam,normal,augmented_240
+Kak boleh minta tolong tambahkan stiker fragile kecil lain kali supaya kurir lebih hati-hati?,normal,augmented_240
+Biskuit Sagu Mete beberapa potong pinggirannya agak sedikit kecokelatan lebih matang dari biasanya,normal,augmented_240
+Maaf min notifikasi status pesanan saya belum update ke siap dikirim padahal sudah pesan dari kemarin,normal,augmented_240
+Tampilan ringkasan harga di halaman checkout HP saya tadi harus digeser sedikit baru terlihat jelas,normal,augmented_240
+Chips Sagu Daun Kelor bungkus luarnya sedikit berkerut tapi kerenyahan isinya masih sangat bagus kak,normal,augmented_240
+Kak pengiriman pakai kurir lokal hari ini agak mundur satu jam dari perkiraan awal ya?,normal,augmented_240
+Halo admin sekadar masukan kalau bisa jam konfirmasi pembayaran di malam hari diinfokan di halaman checkout,normal,augmented_240
