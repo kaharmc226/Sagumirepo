@@ -104,7 +104,7 @@
 | `[x]` | `BE-10` | Hardening: rate limit chat, validasi tambahan, CORS produksi | Kahar | `QA-02` | [View](#be-10) |
 | `[ ]` | `OPS-12` | Deploy final + env produksi | Kahar | `QA-01` | [View](#ops-12) |
 | `[x]` | `OPS-13` | README lengkap (arsitektur, API, model, data, sumber, design rationale) | Kahar (koord.) | All | [View](#ops-13) |
-| `[ ]` | `OPS-14` | Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des) | Annisa | `FE-08` | [View](#ops-14) |
+| `[x]` | `OPS-14` | Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des) | Annisa | `FE-08` | [View](#ops-14) |
 | `[ ]` | `OPS-19` | Slide presentasi akhir (target H-5: 15 Des) | Semua | `OPS-12` | [View](#ops-19) |
 | `[ ]` | `OPS-20` | Video presentasi proyek 10 menit di YouTube (target H-4: 16 Des) | Semua | `OPS-19` | [View](#ops-20) |
 
@@ -618,7 +618,7 @@
 #### OPS-14
 - **Task:** Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des)
 - **PIC:** Annisa | **Depends:** `FE-08` | **Branch:** `docs/OPS-14-user-guide`
-- **File terkait:** `docs/USER_GUIDE_OWNER.md` (dan/atau tautan video tutorial singkat)
+- **File terkait:** `docs/USER_GUIDE_OWNER.md`, `apps/web/src/components/OwnerGuideModal.jsx`, `apps/web/src/components/AdminLayout.jsx` (dan/atau tautan video tutorial singkat)
 - **Langkah inti:**
   - Susun panduan singkat berbahasa Indonesia sederhana (dokumen `docs/USER_GUIDE_OWNER.md` dan/atau video tutorial penggunaan produk) untuk Owner Sagumi: cara login, memeriksa bukti transfer, mengubah status pesanan, mengelola produk/stok, dan membaca grafik analytics + estimasi stok.
   - Sertakan tangkapan layar tampilan terbaru atau rekaman alur yang jelas agar mudah diikuti pengguna non-teknis.

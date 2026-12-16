@@ -288,6 +288,7 @@ Sagumirepo/
 │  ├─ ARCHITECTURE.md      # Arsitektur sistem, skema DB & keamanan
 │  ├─ API_CONTRACT.md      # Kontrak lengkap endpoint publik, admin & internal AI
 │  ├─ CONTRIBUTING.md      # Kepemilikan modul, konvensi branch, commit & PR
+│  ├─ USER_GUIDE_OWNER.md  # Panduan penggunaan Dashboard Owner berbahasa awam
 │  └─ TASKS.md             # Master checklist Sprint 0–4 & Definition of Done
 ├─ .github/workflows/ci.yml
 ├─ render.yaml
