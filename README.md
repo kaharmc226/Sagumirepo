@@ -273,6 +273,24 @@ npm run build:web
 cd services/ai && python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
+### Postman/Newman — AI Serving API
+
+Suite kontrak, auth internal, intent, RAG/guardrail, forecast, integrasi Express → FastAPI, CORS/helmet, dan resilience. Detail ada di [`tests/postman/README.md`](tests/postman/README.md).
+
+```bash
+# Full suite lokal (FastAPI :8000 + Express :4000), menulis report ke tests/postman/reports/
+npm run test:postman
+
+# Smoke cepat tanpa biaya Gemini
+npm run test:postman:smoke
+
+# Staging (set URL + internal key lewat environment)
+AI_BASE_URL=https://sagumi-ai-staging.onrender.com \
+API_BASE_URL=https://sagumi-api-staging.onrender.com \
+AI_INTERNAL_API_KEY=... \
+npm run test:postman:staging
+```
+
 ### Struktur Repositori & Dokumentasi Terkait
 
 ```text
@@ -282,6 +300,7 @@ Sagumirepo/
 │  └─ web/                 # React 18 + Vite frontend, PWA manifest & Service Worker (sw.js)
 ├─ services/
 │  └─ ai/                  # FastAPI AI service, intent training, RAG FAISS, prompts & DS notebooks
+├─ tests/                  # Postman/Newman AI serving API suite + k6 load test
 ├─ docs/
 │  ├─ SETUP.md             # Setup lokal & database Supabase
 │  ├─ DEPLOY.md            # Deploy Vercel, Render, dan Google Cloud Run
