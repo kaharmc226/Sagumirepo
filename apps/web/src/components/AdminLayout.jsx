@@ -11,6 +11,8 @@ import {
   setOwnerSession,
 } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
+import { unsubscribeDeviceFromPush } from '../lib/pushNotifications';
+import OwnerPushControl from './OwnerPushControl';
 import { Button, Card, Loader } from './ui';
 
 export default function AdminLayout() {
@@ -92,7 +94,15 @@ export default function AdminLayout() {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await Promise.race([
+        unsubscribeDeviceFromPush().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    } catch {
+      // Logout must always proceed
+    }
     clearOwnerSession();
     showToast('Berhasil keluar dari akun Owner');
     navigate('/admin/login', { replace: true });
@@ -166,7 +176,12 @@ export default function AdminLayout() {
         </Card>
       )}
 
-      {status === 'authenticated' && <Outlet />}
+      {status === 'authenticated' && (
+        <>
+          <OwnerPushControl />
+          <Outlet />
+        </>
+      )}
     </div>
   );
 }

@@ -132,6 +132,8 @@
 | `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
 | `[x]` | `BE-11` | CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal | Kahar | `BE-05`, `BE-07` | [View](#be-11) |
 | `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
+| `[ ]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
+| `[ ]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
 
 ---
 
@@ -708,3 +710,15 @@
 - **PIC:** Kahar / Annisa | **Depends:** `BE-11`, `FE-08` | **Branch:** `feat/owner-products-stock`
 - **File terkait:** `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/App.jsx`, `apps/web/src/lib/api.js`, `apps/web/src/lib/CartContext.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`
 - **DoD & Cara cek:** Owner dapat mengelola stok, ketersediaan, serta upload foto produk 1:1 di `/admin/products` tanpa overflow di Desktop/Mobile; katalog, detail produk, keranjang, dan checkout menampilkan stok langsung serta badge `Habis`.
+
+#### BE-12
+- **Task:** Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru
+- **PIC:** Kahar | **Depends:** `BE-05`, `BE-07` | **Branch:** `feat/BE-12-owner-push-notifications`
+- **File terkait:** `apps/api/db/migrations/002_add_owner_push_subscriptions.sql`, `apps/api/db/schema.sql`, `apps/api/src/config/env.js`, `apps/api/src/services/pushService.js`, `apps/api/src/validators/adminPush.validator.js`, `apps/api/src/controllers/adminPush.controller.js`, `apps/api/src/routes/adminPush.routes.js`, `apps/api/src/app.js`, `apps/api/src/controllers/orders.controller.js`, `apps/api/tests/push.test.js`
+- **DoD & Cara cek:** Endpoint `/api/v1/admin/push/*` terproteksi JWT, pengiriman push saat `POST /orders` berjalan non-blocking dengan auto-cleanup endpoint `404`/`410`, dan `npm run test:ci --workspace @sagumi/api` lulus 100%.
+
+#### FE-13
+- **Task:** Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab
+- **PIC:** Kahar / Annisa | **Depends:** `BE-12`, `FE-08` | **Branch:** `feat/BE-12-owner-push-notifications`
+- **File terkait:** `apps/web/public/sw.js`, `apps/web/public/manifest.webmanifest`, `apps/web/public/icon-192.png`, `apps/web/public/icon-512.png`, `apps/web/index.html`, `apps/web/vercel.json`, `apps/web/src/lib/api.js`, `apps/web/src/lib/pushNotifications.js`, `apps/web/src/components/OwnerPushControl.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`
+- **DoD & Cara cek:** Owner dapat mengaktifkan/menguji/mematikan notifikasi browser dari dashboard (`/admin`), klik notifikasi membuka `/admin?status=MENUNGGU_KONFIRMASI`, daftar antrian otomatis menyegarkan diri saat push masuk atau tab kembali aktif, dan `npm run build:web` sukses.

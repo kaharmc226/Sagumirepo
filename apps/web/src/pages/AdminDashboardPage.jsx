@@ -122,11 +122,14 @@ export default function AdminDashboardPage() {
 
   const listSeqRef = useRef(0);
   const detailSeqRef = useRef(0);
+  const lastLoadedAtRef = useRef(0);
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async ({ silent = false } = {}) => {
     const seq = ++listSeqRef.current;
-    setLoadingList(true);
-    setListError('');
+    if (!silent) {
+      setLoadingList(true);
+      setListError('');
+    }
 
     try {
       const result = await fetchAdminOrders({
@@ -140,12 +143,15 @@ export default function AdminDashboardPage() {
       if (result.meta?.status_counts) {
         setStatusCounts(result.meta.status_counts);
       }
+      lastLoadedAtRef.current = Date.now();
     } catch (err) {
       if (seq !== listSeqRef.current) return;
       if (err?.response?.status === 401) return;
-      setListError(parseApiError(err).message);
+      if (!silent) {
+        setListError(parseApiError(err).message);
+      }
     } finally {
-      if (seq === listSeqRef.current) {
+      if (seq === listSeqRef.current && !silent) {
         setLoadingList(false);
       }
     }
@@ -154,6 +160,47 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastLoadedAtRef.current >= 5000
+      ) {
+        loadOrders({ silent: true });
+      }
+    };
+
+    const handleServiceWorkerMessage = (event) => {
+      const msgType = event.data?.type;
+      if (msgType === 'SAGUMI_NEW_ORDER') {
+        loadOrders({ silent: true });
+        const payload = event.data?.payload;
+        if (payload?.type === 'new_order') {
+          const label = payload.reference_code
+            ? `${payload.reference_code}`
+            : 'cek antrian Menunggu Konfirmasi';
+          showToast(`Pesanan baru masuk (${label})`);
+        }
+      } else if (msgType === 'SAGUMI_OPEN_ORDERS') {
+        if (statusFilter !== 'MENUNGGU_KONFIRMASI' || page !== 1) {
+          setPage(1);
+          setSearchParams({ status: 'MENUNGGU_KONFIRMASI' });
+        } else {
+          loadOrders({ silent: true });
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null;
+    sw?.addEventListener('message', handleServiceWorkerMessage);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      sw?.removeEventListener('message', handleServiceWorkerMessage);
+    };
+  }, [loadOrders, page, setSearchParams, showToast, statusFilter]);
 
   const loadOrderDetail = useCallback(async (orderId) => {
     const seq = ++detailSeqRef.current;
@@ -271,7 +318,7 @@ export default function AdminDashboardPage() {
           variant="outline"
           size="sm"
           disabled={loadingList}
-          onClick={loadOrders}
+          onClick={() => loadOrders()}
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
           <span>Perbarui</span>

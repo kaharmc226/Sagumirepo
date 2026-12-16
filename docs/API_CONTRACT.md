@@ -56,8 +56,10 @@
 | `404` | `NOT_FOUND` | Resource (produk, order, reference code) tidak ditemukan |
 | `413` | `FILE_TOO_LARGE` | Ukuran file melebihi batas 5 MB |
 | `429` | `RATE_LIMITED` | Terlalu banyak permintaan (`/chat`, `/auth/login`, `/uploads/payment-proof`, `/orders`, `/orders/track/:referenceCode`) |
+| `400` | `NO_PUSH_SUBSCRIPTION` | Belum ada perangkat Owner yang berlangganan notifikasi push |
 | `500` | `INTERNAL_ERROR` | Kesalahan tak terduga di server |
 | `503` | `AI_SERVICE_UNAVAILABLE` | FastAPI/Gemini timeout atau kuota habis (frontend tampilkan fallback) |
+| `503` | `PUSH_NOT_CONFIGURED` | Variabel VAPID Web Push belum dikonfigurasi di backend |
 
 ---
 
@@ -326,6 +328,16 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 - `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock`, `image_url`, `is_available`).
 - `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock`/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
 - `DELETE /api/v1/admin/products/:id` — hapus permanen produk (beserta foto managed-nya) bila belum pernah dipesan, atau *soft-deactivate* (`is_available: false`, `stock: 0`) jika sudah memiliki riwayat order.
+
+---
+
+### 3.5 Notifikasi Push Owner (Web Push VAPID)
+
+- `GET /api/v1/admin/push/config` — mengembalikan `{ configured, public_key }` untuk inisialisasi Push API di browser Owner (`public_key: null` bila VAPID belum disetel).
+- `POST /api/v1/admin/push/subscribe` — menyimpan atau memperbarui langganan push perangkat Owner (`{ endpoint, keys: { p256dh, auth }, user_agent? }`). Mengembalikan `201 { subscribed: true, endpoint }`, `400 VALIDATION_ERROR`, atau `503 PUSH_NOT_CONFIGURED`.
+- `DELETE /api/v1/admin/push/subscribe` — menghapus langganan push perangkat saat Owner mematikan notifikasi atau logout (`{ endpoint }`).
+- `POST /api/v1/admin/push/test` — mengirim notifikasi uji ke perangkat terhubung milik Owner. Mengembalikan `{ sent, failed, removed }`, `400 NO_PUSH_SUBSCRIPTION`, atau `503 PUSH_NOT_CONFIGURED`.
+- **Pemicu otomatis:** Saat `POST /api/v1/orders` sukses, Express mengirim notifikasi Web Push secara *fire-and-forget* (non-blocking) ke seluruh perangkat Owner yang terdaftar dan otomatis membersihkan endpoint kedaluwarsa (`404`/`410`).
 
 ---
 

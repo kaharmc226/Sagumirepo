@@ -10,7 +10,7 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 ## 1. Prerequisites
 
 1. Merge the branch containing `render.yaml` and `apps/web/vercel.json` into **`dev`** on GitHub (`kaharmc226/Sagumirepo`).
-2. Confirm your Supabase project already has [`apps/api/db/schema.sql`](../apps/api/db/schema.sql), [`apps/api/db/seed.sql`](../apps/api/db/seed.sql), and the private `payment-proofs` bucket set up (see [SETUP.md](SETUP.md)).
+2. Confirm your Supabase project already has [`apps/api/db/schema.sql`](../apps/api/db/schema.sql) (plus migrations in `apps/api/db/migrations/`, e.g. `002_add_owner_push_subscriptions.sql`), [`apps/api/db/seed.sql`](../apps/api/db/seed.sql), and the private `payment-proofs` bucket set up (see [SETUP.md](SETUP.md)).
 
 ---
 
@@ -34,6 +34,7 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
      - `CORS_ORIGIN` = `http://localhost:5173` *(temporary until Vercel URL is created)*
      - `AI_SERVICE_URL` = `http://localhost:8000` *(temporary; update as soon as `sagumi-ai-staging` deploys)*
      - `AI_INTERNAL_API_KEY` *(must match the `AI_INTERNAL_API_KEY` set on `sagumi-ai-staging`)*
+     - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` *(optional; generate with `npm run push:vapid --workspace @sagumi/api` to enable Owner browser push notifications)*
 4. Wait for **`sagumi-ai-staging`** to finish its initial deploy, copy its URL (e.g. `https://sagumi-ai-staging.onrender.com`), and paste it into **`sagumi-api-staging` → Environment → `AI_SERVICE_URL`** (save to trigger a quick redeploy).
 
 ---

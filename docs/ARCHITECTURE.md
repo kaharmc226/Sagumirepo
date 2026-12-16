@@ -29,7 +29,7 @@ FastAPI AI Service  ──►  Gemini API + FAISS
 
 ## Main flows
 
-1. **Order:** choose products → upload payment proof (`POST /uploads/payment-proof`) → `POST /orders` (server recalculates totals, generates `reference_code`) → customer receives Reference ID.
+1. **Order:** choose products → upload payment proof (`POST /uploads/payment-proof`) → `POST /orders` (server recalculates totals, generates `reference_code`, and dispatches non-blocking Web Push alerts to subscribed Owner devices) → customer receives Reference ID.
 2. **Tracking:** `GET /orders/track/:referenceCode` → returns safe fields only (no phone/address).
 3. **Chatbot:** `POST /chat` → Express loads the last 6 messages → FastAPI `/classify-intent` → `keluhan` (confidence ≥ 0.6) gets a template reply pointing to the Owner; everything else goes to FastAPI `/chat` (RAG + Gemini) → both messages saved to `chat_messages`.
 4. **Owner dashboard:** JWT login → FIFO order queue (`created_at ASC`) → verify payment → update status → analytics & stock forecast.
@@ -47,6 +47,7 @@ Defined in [`apps/api/db/schema.sql`](../apps/api/db/schema.sql), seeded by [`ap
 | `chat_messages` | Chatbot history per `session_id` |
 | `faqs` | Knowledge base for RAG |
 | `owner_users` | Owner login |
+| `owner_push_subscriptions` | Owner browser Web Push (VAPID) subscriptions |
 
 **Order status flow**
 

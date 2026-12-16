@@ -290,3 +290,37 @@ export async function sendChatMessage({ sessionId, message }) {
   );
   return data.data;
 }
+
+/**
+ * Fetch Web Push configuration status & public VAPID key (`GET /api/v1/admin/push/config`).
+ */
+export async function fetchAdminPushConfig() {
+  const { data } = await api.get('/admin/push/config');
+  return data.data;
+}
+
+/**
+ * Save or update an Owner device push subscription (`POST /api/v1/admin/push/subscribe`).
+ */
+export async function subscribeAdminPush(payload) {
+  const { data } = await api.post('/admin/push/subscribe', payload);
+  return data.data;
+}
+
+/**
+ * Remove an Owner device push subscription (`DELETE /api/v1/admin/push/subscribe`).
+ */
+export async function unsubscribeAdminPush(endpoint) {
+  const { data } = await api.delete('/admin/push/subscribe', {
+    data: { endpoint },
+  });
+  return data.data;
+}
+
+/**
+ * Send a test Web Push notification to the signed-in Owner (`POST /api/v1/admin/push/test`).
+ */
+export async function sendAdminTestPush() {
+  const { data } = await api.post('/admin/push/test');
+  return data.data;
+}

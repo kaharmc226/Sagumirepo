@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { deductProductStocks, restoreProductStocks } from '../utils/stock.js';
+import { notifyOwnersOfNewOrder } from '../services/pushService.js';
 
 /**
  * Generate a daily order reference code with 32-bit random hex entropy.
@@ -144,6 +145,8 @@ export async function createOrder(req, res, next) {
       await restoreProductStocks(deductedStocks);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
     }
+
+    void notifyOwnersOfNewOrder({ ...order, customer_name }, orderItemsPayload);
 
     return res.status(201).json({
       success: true,
