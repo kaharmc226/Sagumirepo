@@ -1,0 +1,133 @@
+name: AI Service Postman Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 02:00 WIB (19:00 UTC) — catches model/deploy drift before the next demo.
+    - cron: '0 19 * * *'
+  pull_request:
+    paths:
+      - 'services/ai/**'
+      - 'apps/api/**'
+      - 'tests/postman/**'
+      - 'tests/load/**'
+      - '.github/workflows/postman-ai.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postman-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postman:
+    name: Postman / Newman
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check live target configuration
+        id: target
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+        run: |
+          if [ -n "$AI_BASE_URL" ] && [ -n "$API_BASE_URL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke suite (pull request)
+        if: steps.target.outputs.ready == 'true' && github.event_name == 'pull_request'
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          AI_INTERNAL_API_KEY: ${{ secrets.AI_INTERNAL_API_KEY }}
+        run: npm run test:postman:smoke -- --env staging
+
+      - name: Full suite (nightly / manual)
+        if: steps.target.outputs.ready == 'true' && github.event_name != 'pull_request'
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          AI_INTERNAL_API_KEY: ${{ secrets.AI_INTERNAL_API_KEY }}
+        run: npm run test:postman:staging
+
+      - name: Target not configured
+        if: steps.target.outputs.ready != 'true'
+        run: |
+          echo "::warning::AI_BASE_URL and/or API_BASE_URL secrets are not configured. Skipping live Postman tests."
+
+      - name: Upload Postman reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-reports
+          path: tests/postman/reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  k6:
+    name: k6 load test (manual)
+    if: github.event_name == 'workflow_dispatch'
+    needs: postman
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Check live target configuration
+        id: target
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+        run: |
+          if [ -n "$AI_BASE_URL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run k6
+        if: steps.target.outputs.ready == 'true'
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_INTERNAL_API_KEY: ${{ secrets.AI_INTERNAL_API_KEY }}
+          K6_VUS: '10'
+          K6_DURATION: '30s'
+        run: |
+          mkdir -p tests/postman/reports
+          k6 run \
+            --summary-export tests/postman/reports/k6-summary.json \
+            tests/load/k6-ai.js
+
+      - name: Target not configured
+        if: steps.target.outputs.ready != 'true'
+        run: echo "::warning::AI_BASE_URL secret is not configured. Skipping k6."
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary
+          path: tests/postman/reports/k6-summary.json
+          if-no-files-found: ignore
+          retention-days: 14

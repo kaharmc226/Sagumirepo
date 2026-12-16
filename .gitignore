@@ -62,6 +62,9 @@ logs/
 *.temp
 ~$*
 
+# Postman/Newman generated reports
+tests/postman/reports/
+
 # Archive and package files
 *.zip
 *.tar
