@@ -3,7 +3,7 @@
 Internal FastAPI service called by Express (`apps/api`) for:
 1. **Intent Classification** (`POST /classify-intent`) — TF-IDF (word + char n-grams) + calibrated classifier across `tanya_produk`, `pemesanan`, `keluhan`, `lain_lain`.
 2. **RAG + Gemini Chatbot** (`POST /chat`) — FAISS (`IndexFlatIP`) vector retrieval over `gemini-embedding-001` embeddings (with TF-IDF offline fallback) + Gemini (`google-genai`), with grounded fallback when `GEMINI_API_KEY` is not set.
-3. **Stock Forecast** (`GET /forecast/stock`) — baseline stub matching `docs/API_CONTRACT.md` §4.4 (to be replaced by `DS-06` / `DS-07`).
+3. **Stock Forecast** (`GET /forecast/stock`) — Poisson GLM v2 (`poisson_glm_event_phase_v2`) served via pure-Python JSON coefficients (`models/stock_forecast_glm.json`), supporting 5 realistic event scenarios (`normal`, `pameran_bi`, `awal_ramadan`, `menjelang_lebaran`, `menjelang_idul_adha`); see [`training/FORECAST_MODEL_HISTORY.md`](training/FORECAST_MODEL_HISTORY.md).
 
 ## Local Setup (Python 3.11+)
 
