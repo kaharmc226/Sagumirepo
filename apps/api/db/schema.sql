@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS products (
   description TEXT,
   price INTEGER NOT NULL CHECK (price >= 0),
   image_url TEXT,
-  stock INTEGER NOT NULL DEFAULT 20 CHECK (stock >= 0),
+  stock INTEGER DEFAULT 20 CHECK (stock IS NULL OR stock >= 0),
   is_available BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

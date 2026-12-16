@@ -35,16 +35,27 @@ const EMPTY_FORM = {
   slug: '',
   price: '',
   stock: '20',
+  is_unlimited_stock: false,
   description: '',
   image_url: '',
   is_available: true,
 };
+
+function hasNumericStock(product) {
+  return typeof product?.stock === 'number';
+}
 
 function getProductStatusMeta(product) {
   if (!product.is_available) {
     return {
       label: 'Nonaktif',
       badgeClass: 'border-stone-200 bg-stone-100 text-stone-700',
+    };
+  }
+  if (!hasNumericStock(product)) {
+    return {
+      label: 'Dibuat Sesuai Pesanan',
+      badgeClass: 'border-sky-200 bg-sky-50 text-sky-800',
     };
   }
   if (product.stock <= 0) {
@@ -127,11 +138,12 @@ export default function AdminProductsPage() {
     let available = 0;
 
     for (const p of products) {
-      if (!p.is_available || p.stock <= 0) {
+      const numeric = hasNumericStock(p);
+      if (!p.is_available || (numeric && p.stock <= 0)) {
         outOrInactive += 1;
       } else {
         available += 1;
-        if (p.stock <= LOW_STOCK_THRESHOLD) {
+        if (numeric && p.stock <= LOW_STOCK_THRESHOLD) {
           lowStock += 1;
         }
       }
@@ -169,20 +181,22 @@ export default function AdminProductsPage() {
         if (!matchName && !matchSlug) return false;
       }
 
+      const numeric = hasNumericStock(p);
       if (activeFilter === 'LOW_STOCK') {
-        return p.is_available && p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
+        return p.is_available && numeric && p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
       }
       if (activeFilter === 'OUT_OR_INACTIVE') {
-        return !p.is_available || p.stock <= 0;
+        return !p.is_available || (numeric && p.stock <= 0);
       }
       if (activeFilter === 'AVAILABLE') {
-        return p.is_available && p.stock > 0;
+        return p.is_available && (!numeric || p.stock > 0);
       }
       return true;
     });
   }, [products, searchQuery, activeFilter]);
 
   async function handleQuickStockDelta(product, delta) {
+    if (!hasNumericStock(product)) return;
     const nextStock = Math.max(0, Number(product.stock || 0) + delta);
     if (nextStock === product.stock || busyProductId) return;
 
@@ -244,11 +258,13 @@ export default function AdminProductsPage() {
   function openEditModal(product) {
     resetImageUploadState();
     setEditingProduct(product);
+    const unlimited = product.stock === null || product.stock === undefined;
     setForm({
       name: product.name || '',
       slug: product.slug || '',
       price: String(product.price ?? ''),
-      stock: String(product.stock ?? 0),
+      stock: unlimited ? '20' : String(product.stock),
+      is_unlimited_stock: unlimited,
       description: product.description || '',
       image_url: product.image_url || '',
       is_available: Boolean(product.is_available),
@@ -346,7 +362,10 @@ export default function AdminProductsPage() {
     if (form.price === '' || !Number.isInteger(parsedPrice) || parsedPrice < 0) {
       errors.price = 'Harga harus berupa angka bulat minimal 0';
     }
-    if (form.stock === '' || !Number.isInteger(parsedStock) || parsedStock < 0) {
+    if (
+      !form.is_unlimited_stock &&
+      (form.stock === '' || !Number.isInteger(parsedStock) || parsedStock < 0)
+    ) {
       errors.stock = 'Stok harus berupa angka bulat minimal 0';
     }
     if (trimmedSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trimmedSlug)) {
@@ -361,7 +380,7 @@ export default function AdminProductsPage() {
     const payload = {
       name: trimmedName,
       price: parsedPrice,
-      stock: parsedStock,
+      stock: form.is_unlimited_stock ? null : parsedStock,
       description: form.description.trim(),
       image_url: form.image_url.trim(),
       is_available: Boolean(form.is_available),
@@ -578,34 +597,40 @@ export default function AdminProductsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="mr-1 text-xs font-medium text-stone-500">Stok:</span>
-                    <button
-                      type="button"
-                      disabled={isBusy || product.stock <= 0}
-                      onClick={() => handleQuickStockDelta(product, -1)}
-                      aria-label={`Kurangi stok ${product.name}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="min-w-[3.25rem] text-center text-sm font-bold text-stone-900">
-                      {isBusy ? (
-                        <Loader2 className="mx-auto h-4 w-4 animate-spin text-sagumi-600" />
-                      ) : (
-                        `${product.stock} pcs`
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleQuickStockDelta(product, 1)}
-                      aria-label={`Tambah stok ${product.name}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
+                  {hasNumericStock(product) ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="mr-1 text-xs font-medium text-stone-500">Stok:</span>
+                      <button
+                        type="button"
+                        disabled={isBusy || product.stock <= 0}
+                        onClick={() => handleQuickStockDelta(product, -1)}
+                        aria-label={`Kurangi stok ${product.name}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="min-w-[3.25rem] text-center text-sm font-bold text-stone-900">
+                        {isBusy ? (
+                          <Loader2 className="mx-auto h-4 w-4 animate-spin text-sagumi-600" />
+                        ) : (
+                          `${product.stock} pcs`
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleQuickStockDelta(product, 1)}
+                        aria-label={`Tambah stok ${product.name}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800">
+                      Mode: Dibuat sesuai pesanan
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-2">
                     <button
@@ -708,13 +733,43 @@ export default function AdminProductsPage() {
                     type="number"
                     min={0}
                     step={1}
-                    required
-                    placeholder="20"
-                    value={form.stock}
-                    error={fieldErrors.stock}
+                    required={!form.is_unlimited_stock}
+                    disabled={form.is_unlimited_stock}
+                    placeholder={form.is_unlimited_stock ? 'Tanpa batas stok' : '20'}
+                    value={form.is_unlimited_stock ? '' : form.stock}
+                    error={form.is_unlimited_stock ? undefined : fieldErrors.stock}
                     onChange={(e) => updateFormField('stock', e.target.value)}
+                    className="disabled:bg-stone-100 disabled:text-stone-400"
                   />
                 </div>
+
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/60 px-3.5 py-2.5">
+                  <div>
+                    <p className="text-sm font-medium text-stone-900">
+                      Dibuat sesuai pesanan (tanpa batas stok)
+                    </p>
+                    <p className="text-xs text-stone-600">
+                      Pembeli dapat memesan jumlah besar tanpa dibatasi angka stok; Anda tidak perlu
+                      menambah stok secara rutin.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={form.is_unlimited_stock}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      updateFormField('is_unlimited_stock', checked);
+                      if (checked && fieldErrors.stock) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.stock;
+                          return next;
+                        });
+                      }
+                    }}
+                    className="h-5 w-5 shrink-0 rounded border-stone-300 text-sagumi-600 focus:ring-sagumi-500"
+                  />
+                </label>
 
                 <Textarea
                   id="product-description"

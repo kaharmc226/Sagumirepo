@@ -26,7 +26,7 @@ export const createAdminProductSchema = Joi.object({
     'number.min': 'Harga tidak boleh negatif',
     'any.required': 'Harga wajib diisi',
   }),
-  stock: Joi.number().integer().min(0).optional().messages({
+  stock: Joi.number().integer().min(0).allow(null).optional().messages({
     'number.base': 'Stok harus berupa angka bulat',
     'number.integer': 'Stok harus berupa angka bulat',
     'number.min': 'Stok tidak boleh negatif',
@@ -40,7 +40,7 @@ export const updateAdminProductSchema = Joi.object({
   slug: slugField.optional(),
   description: Joi.string().trim().max(2000).allow('', null).optional(),
   price: Joi.number().integer().min(0).optional(),
-  stock: Joi.number().integer().min(0).optional(),
+  stock: Joi.number().integer().min(0).allow(null).optional(),
   image_url: Joi.string().trim().max(1000).allow('', null).optional(),
   is_available: Joi.boolean().optional(),
 })

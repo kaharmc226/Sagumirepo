@@ -415,7 +415,7 @@ export default function CheckoutPage() {
             <div className="space-y-3">
               <h2 className="font-semibold text-stone-900">Ringkasan Pesanan</h2>
               {items.map((item) => {
-                const maxStock = typeof item.stock === 'number' ? item.stock : Infinity;
+                const maxStock = typeof item.stock === 'number' ? item.stock : 1000;
                 const atStockLimit = item.qty >= maxStock;
 
                 return (
@@ -438,7 +438,7 @@ export default function CheckoutPage() {
                       >
                         -
                       </button>
-                      <span className="w-5 text-center text-xs">{item.qty}</span>
+                      <span className="min-w-[2rem] text-center text-xs tabular-nums">{item.qty}</span>
                       <button
                         type="button"
                         disabled={isSubmitting || atStockLimit}
