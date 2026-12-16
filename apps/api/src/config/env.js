@@ -43,4 +43,7 @@ export const env = {
   trackRateLimitMax: Number(process.env.TRACK_RATE_LIMIT_MAX) || 30,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  vapidPublicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+  vapidPrivateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+  vapidSubject: (process.env.VAPID_SUBJECT || 'mailto:owner@sagumi.id').trim(),
 };
