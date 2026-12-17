@@ -1,6 +1,6 @@
 # API Contract v1 — Sagumi (A26-CS277)
 
-> **Status:** Draft v1 (siap review & freeze bersama: Kahar [BE], Al-Fath [AE Serving], Raffi [AE Model/RAG], Annisa [FE], Fatih & Rezki [DS]).
+> **Status:** Active v1 (disepakati bersama: Kahar [BE], Al-Fath [AE Serving], Raffi [AE Model/RAG], Annisa [FE], Fatih & Rezki [DS]).
 > **Aturan perubahan:** Setelah freeze di Sprint 1, perubahan breaking pada endpoint, payload, atau error code wajib melalui review pemilik modul terkait.
 
 ---
@@ -55,9 +55,11 @@
 | `401` | `UNAUTHORIZED` | Token JWT tidak ada, tidak valid, atau kedaluwarsa |
 | `404` | `NOT_FOUND` | Resource (produk, order, reference code) tidak ditemukan |
 | `413` | `FILE_TOO_LARGE` | Ukuran file melebihi batas 5 MB |
-| `429` | `RATE_LIMITED` | Terlalu banyak permintaan (khususnya `/chat`) |
+| `429` | `RATE_LIMITED` | Terlalu banyak permintaan (`/chat`, `/auth/login`, `/uploads/payment-proof`, `/orders`, `/orders/track/:referenceCode`) |
+| `400` | `NO_PUSH_SUBSCRIPTION` | Belum ada perangkat Owner yang berlangganan notifikasi push |
 | `500` | `INTERNAL_ERROR` | Kesalahan tak terduga di server |
 | `503` | `AI_SERVICE_UNAVAILABLE` | FastAPI/Gemini timeout atau kuota habis (frontend tampilkan fallback) |
+| `503` | `PUSH_NOT_CONFIGURED` | Variabel VAPID Web Push belum dikonfigurasi di backend |
 
 ---
 
@@ -80,11 +82,13 @@ Mengambil daftar produk yang tersedia untuk ditampilkan di katalog.
       "description": "Cemilan sagu renyah khas Kendari.",
       "price": 15000,
       "image_url": "https://...",
+      "stock": 20,
       "is_available": true
     }
   ]
 }
 ```
+*(Catatan: `stock` bernilai integer `>= 0` untuk stok terbatas, atau `null` untuk mode **Dibuat sesuai pesanan** tanpa batas angka stok.)*
 
 #### `GET /api/v1/products/:slug`
 Mengambil detail satu produk berdasarkan `slug`.
@@ -110,7 +114,7 @@ Mengunggah foto bukti transfer ke bucket privat Supabase (`payment-proofs`).
   }
 }
 ```
-- **Error:** `400 INVALID_FILE_TYPE`, `413 FILE_TOO_LARGE`.
+- **Error:** `400 INVALID_FILE_TYPE`, `413 FILE_TOO_LARGE`, `429 RATE_LIMITED`.
 
 ---
 
@@ -137,7 +141,7 @@ Membuat pesanan baru. **Aturan wajib:** `subtotal`, `shipping_fee`, dan `total` 
 {
   "success": true,
   "data": {
-    "reference_code": "SGM-20261123-A1B2",
+    "reference_code": "SGM-20261123-A1B2C3D4",
     "status": "MENUNGGU_KONFIRMASI",
     "subtotal": 45000,
     "shipping_fee": 0,
@@ -146,7 +150,7 @@ Membuat pesanan baru. **Aturan wajib:** `subtotal`, `shipping_fee`, dan `total` 
   }
 }
 ```
-- **Error:** `400 VALIDATION_ERROR` (item kosong, qty <= 0, produk tidak tersedia).
+- **Error:** `400 VALIDATION_ERROR` (item kosong, qty <= 0, produk tidak tersedia), `429 RATE_LIMITED`.
 
 #### `GET /api/v1/orders/track/:referenceCode`
 Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field aman** (tanpa nomor HP atau alamat lengkap pelanggan).
@@ -155,7 +159,7 @@ Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field
 {
   "success": true,
   "data": {
-    "reference_code": "SGM-20261123-A1B2",
+    "reference_code": "SGM-20261123-A1B2C3D4",
     "status": "DIPROSES",
     "total": 45000,
     "items": [
@@ -170,7 +174,7 @@ Melacak status pesanan berdasarkan `reference_code`. **Hanya mengembalikan field
   }
 }
 ```
-- **Error:** `404 NOT_FOUND`.
+- **Error:** `404 NOT_FOUND`, `429 RATE_LIMITED`.
 
 ---
 
@@ -202,6 +206,19 @@ Orkestrasi chatbot pelanggan:
 }
 ```
 - **Error:** `429 RATE_LIMITED`, `503 AI_SERVICE_UNAVAILABLE` (jika FastAPI/Gemini gagal atau timeout).
+
+#### `GET /api/v1/chat/warmup`
+Endpoint *prefire* ringan untuk membangunkan service FastAPI (Render free-tier *cold start*) sebelum pelanggan mengirim pesan chat (0 token Gemini, memiliki *in-memory cooldown* `ready` 60 detik dan *request coalescing*).
+- **Response `200`:**
+```json
+{
+  "success": true,
+  "data": {
+    "ai_status": "ready"
+  }
+}
+```
+*(Nilai `ai_status`: `"ready"` atau `"warming"` — tetap mengembalikan HTTP `200` meski FastAPI masih booting agar tidak memicu error di UI).*
 
 ---
 
@@ -253,6 +270,7 @@ Memperbarui status pesanan dan mencatat log ke `order_status_history`.
 }
 ```
 - **Response `200`:** `{ "id": "uuid", "status": "DIPROSES", "updated_at": "..." }`.
+- **Catatan stok:** Transisi status ke `DIBATALKAN` otomatis mengembalikan `products.stock` sesuai `qty` tiap item pada pesanan tersebut.
 - **Error:** `400 INVALID_STATUS_TRANSITION`, `404 NOT_FOUND`.
 
 ---
@@ -296,17 +314,31 @@ Memperbarui status pesanan dan mencatat log ke `order_status_history`.
 
 #### `GET /api/v1/admin/analytics/stock-forecast`
 Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
-- **Query (opsional):** `?days=7`
-- **Response `200`:** meneruskan payload forecast dari FastAPI (lihat Bagian 4.4).
+- **Query (opsional):** `?days=7&event_mode=normal&start_date=YYYY-MM-DD`
+  - `days`: integer `1–30` (default `7`)
+  - `event_mode`: nilai kanonis `normal` | `pameran_bi` | `awal_ramadan` | `menjelang_lebaran` | `menjelang_idul_adha` (default `normal`). Alias v1 (`ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi`) tetap diterima dan otomatis dipetakan ke skenario kanonisnya.
+  - `start_date`: `YYYY-MM-DD` (opsional, default hari ini WITA)
+- **Response `200`:** meneruskan payload forecast dari FastAPI dalam envelope `{ "success": true, "data": { ... } }` (lihat Bagian 4.4).
 
 ---
 
-### 3.4 CRUD Produk (Admin)
+### 3.4 CRUD Produk & Upload Foto (Admin)
 
-- `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false`).
-- `POST /api/v1/admin/products` — tambah produk (`name`, `slug`, `description`, `price`, `image_url`, `is_available`).
-- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/ketersediaan produk.
-- `DELETE /api/v1/admin/products/:id` — hapus produk (atau nonaktifkan via `is_available: false` jika sudah memiliki riwayat order).
+- `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false` dan kolom `stock`).
+- `POST /api/v1/admin/products/upload-image` — unggah foto produk (`multipart/form-data` field `file`; JPG/PNG/WebP maks. **5 MB**). Gambar otomatis di-auto-orient EXIF, di-crop 1:1 (`800×800`), dan dikonversi ke WebP ke bucket publik Supabase (`product-images`), mengembalikan `{ image_url, file_path, width, height, format, size_bytes }`.
+- `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock` integer `>= 0` atau `null` untuk made-to-order, `image_url`, `is_available`).
+- `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock` (`>= 0` atau `null`)/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
+- `DELETE /api/v1/admin/products/:id` — hapus permanen produk (beserta foto managed-nya) bila belum pernah dipesan, atau *soft-deactivate* (`is_available: false`, `stock: 0`) jika sudah memiliki riwayat order.
+
+---
+
+### 3.5 Notifikasi Push Owner (Web Push VAPID)
+
+- `GET /api/v1/admin/push/config` — mengembalikan `{ configured, public_key }` untuk inisialisasi Push API di browser Owner (`public_key: null` bila VAPID belum disetel).
+- `POST /api/v1/admin/push/subscribe` — menyimpan atau memperbarui langganan push perangkat Owner (`{ endpoint, keys: { p256dh, auth }, user_agent? }`). Mengembalikan `201 { subscribed: true, endpoint }`, `400 VALIDATION_ERROR`, atau `503 PUSH_NOT_CONFIGURED`.
+- `DELETE /api/v1/admin/push/subscribe` — menghapus langganan push perangkat saat Owner mematikan notifikasi atau logout (`{ endpoint }`).
+- `POST /api/v1/admin/push/test` — mengirim notifikasi uji ke perangkat terhubung milik Owner. Mengembalikan `{ sent, failed, removed }`, `400 NO_PUSH_SUBSCRIPTION`, atau `503 PUSH_NOT_CONFIGURED`.
+- **Pemicu otomatis:** Saat `POST /api/v1/orders` sukses, Express mengirim notifikasi Web Push secara *fire-and-forget* (non-blocking) ke seluruh perangkat Owner yang terdaftar dan otomatis membersihkan endpoint kedaluwarsa (`404`/`410`).
 
 ---
 
@@ -372,19 +404,50 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 ### 4.4 Prediksi Kebutuhan Stok
 
 #### `GET /forecast/stock`
-- **Query (opsional):** `?days=7` (default `7`, rentang `1–30`).
+- **Query (opsional):** `?days=7&event_mode=normal&start_date=YYYY-MM-DD` (`days` default `7`, rentang `1–30`; `event_mode` kanonis: `normal`, `pameran_bi`, `awal_ramadan`, `menjelang_lebaran`, `menjelang_idul_adha` — alias v1 `ramadan`, `pra_idul_fitri`, `idul_fitri`, `idul_adha`, `acara_bi` tetap didukung).
 - **Response `200`:**
 ```json
 {
   "horizon_days": 7,
-  "model_used": "linear_regression",
+  "model_used": "poisson_glm_event_phase_v2",
+  "start_date": "2026-12-15",
+  "event_mode": "normal",
+  "scenario_label": "Hari Biasa",
+  "baseline_model": "normal_scenario_same_model",
+  "evaluation": {
+    "poisson_glm_event_phase_v2": {
+      "mae": 25.498,
+      "rmse": 32.458,
+      "wape_pct": 82.903,
+      "weekly_wape_pct": 59.592,
+      "bias_pct": -6.965,
+      "mase": 0.596
+    },
+    "seasonal_naive_m7": {
+      "mae": 35.451,
+      "rmse": 46.429,
+      "wape_pct": 115.264,
+      "weekly_wape_pct": 80.811,
+      "bias_pct": 16.73,
+      "mase": 0.829
+    },
+    "v1_lightgbm_calendar_l2": {
+      "mae": 25.864,
+      "rmse": 34.402,
+      "wape_pct": 84.093,
+      "weekly_wape_pct": 61.597,
+      "bias_pct": -14.539,
+      "mase": 0.605
+    }
+  },
   "items": [
     {
-      "product_id": "uuid-produk-1",
-      "product_name": "Keripik Sagu Original",
-      "avg_daily_sales": 6.5,
-      "predicted_demand": 46,
-      "recommended_stock": 50
+      "product_id": "19ffbcc1-bf2f-4407-b11f-a07126aa0ed4",
+      "product_name": "Biskuit Sagu Cokelat",
+      "avg_daily_sales": 34.47,
+      "predicted_demand": 242,
+      "recommended_stock": 279,
+      "baseline_predicted_demand": 242
     }
   ]
 }

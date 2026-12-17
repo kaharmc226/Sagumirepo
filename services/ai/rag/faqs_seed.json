@@ -1,0 +1,189 @@
+[
+  {
+    "id": "faq:jam-operasional",
+    "category": "operasional",
+    "title": "Jam operasional Sagumi",
+    "content": "Sagumi melayani pemesanan online setiap hari pukul 08.00–20.00 WITA."
+  },
+  {
+    "id": "faq:cara-pesan",
+    "category": "pemesanan",
+    "title": "Cara memesan produk Sagumi",
+    "content": "Pilih produk di katalog, isi formulir pemesanan, unggah bukti transfer (JPG/PNG/WebP maksimal 5 MB), lalu simpan ID Referensi (contoh: SGM-20261124-A1B2) untuk melacak status pesanan."
+  },
+  {
+    "id": "faq:lacak-pesanan",
+    "category": "pemesanan",
+    "title": "Cara melacak status pesanan",
+    "content": "Masukkan ID Referensi (contoh: SGM-20261124-A1B2) pada halaman Lacak Pesanan untuk melihat status terbaru dan riwayat proses."
+  },
+  {
+    "id": "faq:pengiriman-luar-kota",
+    "category": "pengiriman",
+    "title": "Pengiriman luar kota",
+    "content": "Ya, produk Sagumi dikemas rapat sehingga aman untuk pengiriman dalam maupun luar kota Kendari."
+  },
+  {
+    "id": "faq:waktu-proses-fifo",
+    "category": "pemesanan",
+    "title": "Estimasi proses antrian FIFO",
+    "content": "Pesanan diverifikasi dan diproses sesuai urutan antrian masuk (FIFO) pada hari yang sama atau maksimal H+1 kerja."
+  },
+  {
+    "id": "faq:status-pesanan",
+    "category": "pemesanan",
+    "title": "Arti status pesanan",
+    "content": "Pesanan melewati status MENUNGGU_KONFIRMASI, DIPROSES, SIAP_DIKIRIM, lalu SELESAI. Pesanan juga dapat berubah menjadi DIBATALKAN. Status terbaru dapat dilihat pada halaman Lacak Pesanan."
+  },
+  {
+    "id": "faq:format-id-referensi",
+    "category": "pemesanan",
+    "title": "Format ID Referensi",
+    "content": "ID Referensi berformat SGM-YYYYMMDD-XXXX (contoh: SGM-20261124-A1B2). Simpan ID ini karena diperlukan untuk melacak dan menanyakan pesanan."
+  },
+  {
+    "id": "faq:catatan-pesanan",
+    "category": "pemesanan",
+    "title": "Catatan khusus pada pesanan",
+    "content": "Formulir pemesanan menyediakan kolom catatan untuk permintaan khusus. Permintaan tersebut akan dikonfirmasi Owner Sagumi sebelum pesanan diproses."
+  },
+  {
+    "id": "faq:pembatalan-pesanan",
+    "category": "pemesanan",
+    "title": "Membatalkan pesanan",
+    "content": "Pembatalan pesanan diajukan kepada Owner Sagumi dengan menyertakan ID Referensi. Jika disetujui, status pesanan berubah menjadi DIBATALKAN. Batas waktu pembatalan belum tersedia dan perlu dikonfirmasi ke Owner."
+  },
+  {
+    "id": "faq:minimal-order",
+    "category": "pemesanan",
+    "title": "Minimal pembelian",
+    "content": "Ketentuan minimal pembelian belum tersedia. Silakan konfirmasi langsung kepada Owner Sagumi."
+  },
+  {
+    "id": "faq:pesanan-jumlah-besar",
+    "category": "pemesanan",
+    "title": "Pesanan dalam jumlah besar",
+    "content": "Untuk pesanan besar atau permintaan khusus, hubungi Owner Sagumi lebih awal agar ketersediaan produk dan jadwal produksi dapat dikonfirmasi."
+  },
+  {
+    "id": "faq:metode-pembayaran",
+    "category": "pembayaran",
+    "title": "Metode pembayaran",
+    "content": "Pembayaran dilakukan melalui transfer bank, lalu bukti transfer diunggah pada formulir pemesanan. Detail rekening tujuan belum tersedia dan perlu dikonfirmasi ke Owner Sagumi."
+  },
+  {
+    "id": "faq:upload-bukti-bayar",
+    "category": "pembayaran",
+    "title": "Format bukti pembayaran",
+    "content": "Bukti transfer diunggah dalam format JPG, PNG, atau WebP dengan ukuran maksimal 5 MB."
+  },
+  {
+    "id": "faq:bukti-bayar-gagal",
+    "category": "pembayaran",
+    "title": "Bukti pembayaran gagal diunggah",
+    "content": "Periksa kembali format berkas (JPG/PNG/WebP) dan ukuran maksimal 5 MB, lalu ulangi unggah. Jika masih gagal, hubungi Owner Sagumi."
+  },
+  {
+    "id": "faq:verifikasi-pembayaran",
+    "category": "pembayaran",
+    "title": "Verifikasi pembayaran",
+    "content": "Bukti pembayaran diverifikasi Owner Sagumi sesuai urutan antrian masuk (FIFO), pada hari yang sama atau maksimal H+1 kerja. Selama belum diverifikasi, status pesanan tetap MENUNGGU_KONFIRMASI."
+  },
+  {
+    "id": "faq:ongkir",
+    "category": "pengiriman",
+    "title": "Ongkos kirim",
+    "content": "Ongkos kirim dihitung terpisah dari harga produk dan bergantung pada tujuan pengiriman. Tarif ongkir belum tersedia dan perlu dikonfirmasi ke Owner Sagumi."
+  },
+  {
+    "id": "faq:alamat-pengiriman",
+    "category": "pengiriman",
+    "title": "Alamat pengiriman",
+    "content": "Alamat pengiriman wajib diisi lengkap pada formulir pemesanan, disertai nomor telepon yang aktif agar pesanan mudah dihubungi."
+  },
+  {
+    "id": "faq:estimasi-pengiriman",
+    "category": "pengiriman",
+    "title": "Estimasi waktu pengiriman",
+    "content": "Pengiriman dilakukan setelah status pesanan menjadi SIAP_DIKIRIM. Lama pengiriman bergantung pada jasa ekspedisi dan belum tersedia, silakan konfirmasi ke Owner Sagumi."
+  },
+  {
+    "id": "faq:kemasan-produk",
+    "category": "pengiriman",
+    "title": "Kemasan produk",
+    "content": "Produk Sagumi dikemas rapat dan kokoh sehingga aman untuk pengiriman dalam maupun luar kota Kendari."
+  },
+  {
+    "id": "faq:bahan-produk",
+    "category": "produk",
+    "title": "Bahan dasar produk",
+    "content": "Produk Sagumi berbahan dasar tepung sagu khas Kendari, Sulawesi Tenggara, dengan berbagai varian rasa."
+  },
+  {
+    "id": "faq:bebas-gluten",
+    "category": "produk",
+    "title": "Produk bebas gluten",
+    "content": "Produk Sagumi berbahan dasar tepung sagu. Untuk status bebas gluten serta informasi alergen dan komposisi lengkap tiap varian, silakan konfirmasi langsung ke Owner Sagumi."
+  },
+  {
+    "id": "faq:masa-simpan",
+    "category": "produk",
+    "title": "Masa simpan produk",
+    "content": "Berapa lama produk dapat disimpan belum tersedia secara resmi. Sarannya, simpan produk dalam wadah kedap udara di tempat kering dan sejuk agar tetap renyah dan awet. Untuk tanggal kedaluwarsa (expired), silakan konfirmasi ke Owner Sagumi."
+  },
+  {
+    "id": "faq:paket-oleh-oleh",
+    "category": "produk",
+    "title": "Paket oleh-oleh",
+    "content": "Saat ini paket bundling khusus belum tersedia di katalog. Pelanggan dapat memilih langsung varian produk Sagumi (Biskuit Sagu Cokelat, Crispy Brownies Sagu, Chips Sagu Daun Kelor, Biskuit Sagu Mete, dan Teng-Teng Cokelat Mete) atau konfirmasi permintaan paket oleh-oleh ke Owner Sagumi."
+  },
+  {
+    "id": "faq:daftar-produk",
+    "category": "produk",
+    "title": "Daftar produk dan harga Sagumi",
+    "content": "Daftar produk Sagumi saat ini: Biskuit Sagu Cokelat Rp17.000, Crispy Brownies Sagu Rp17.000, Chips Sagu Daun Kelor Rp17.000, Biskuit Sagu Mete Rp17.000, dan Teng-Teng Cokelat Mete Rp20.000. Ketersediaan stok terbaru dapat dilihat langsung di halaman Katalog."
+  },
+  {
+    "id": "faq:komplain-produk",
+    "category": "keluhan",
+    "title": "Cara menyampaikan komplain",
+    "content": "Sampaikan komplain kepada Owner Sagumi dengan menyertakan ID Referensi pesanan serta foto atau video produk sebagai bukti agar dapat ditindaklanjuti."
+  },
+  {
+    "id": "faq:kebijakan-retur",
+    "category": "keluhan",
+    "title": "Kebijakan retur",
+    "content": "Kebijakan retur dan penukaran resmi belum tersedia. Komplain akan ditangani Owner Sagumi secara kasus per kasus."
+  },
+  {
+    "id": "product:biskuit-sagu-cokelat",
+    "category": "produk",
+    "title": "Biskuit Sagu Cokelat",
+    "content": "Biskuit Sagu Cokelat: Varian cemilan sagu Sagumi. Harga Rp17.000."
+  },
+  {
+    "id": "product:crispy-brownies-sagu",
+    "category": "produk",
+    "title": "Crispy Brownies Sagu",
+    "content": "Crispy Brownies Sagu: Varian cemilan sagu Sagumi. Harga Rp17.000."
+  },
+  {
+    "id": "product:chips-sagu-daun-kelor",
+    "category": "produk",
+    "title": "Chips Sagu Daun Kelor",
+    "content": "Chips Sagu Daun Kelor: Varian cemilan sagu Sagumi. Harga Rp17.000."
+  },
+  {
+    "id": "product:biskuit-sagu-mete",
+    "category": "produk",
+    "title": "Biskuit Sagu Mete",
+    "content": "Biskuit Sagu Mete: Varian cemilan sagu Sagumi. Harga Rp17.000."
+  },
+  {
+    "id": "product:teng-teng-cokelat-mete",
+    "category": "produk",
+    "title": "Teng-Teng Cokelat Mete",
+    "content": "Teng-Teng Cokelat Mete: Varian cemilan sagu Sagumi. Harga Rp20.000."
+  }
+]
+
