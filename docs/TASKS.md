@@ -139,6 +139,7 @@
 | `[x]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
 | `[ ]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
 | `[x]` | `FE-16` | Audit & perbaikan UI/UX mobile menyeluruh (P0–P2: portal modal, navigasi, touch target `44 px`, anti-zoom iOS) | Kahar / Annisa | `QA-01` | [View](#fe-16) |
+| `[x]` | `FE-17` | Polish layout mobile: Detail Produk (Jumlah/Subtotal), menu ☰ Owner (Panduan/Kembali ke Toko/Keluar), header Antrian, kartu & modal Detail Pesanan | Kahar / Annisa | `FE-16` | [View](#fe-17) |
 
 ---
 
@@ -769,3 +770,14 @@
   - **P1:** Naikkan ukuran font kontrol input/select/textarea ke `text-base sm:text-sm` (cegah *auto-zoom* iOS Safari), perbesar touch target ke minimal `40–44 px`, naikkan teks kecil `11 px` ke `text-xs`, tambah stepper `-`/`+` di Detail Produk, rapikan grid/form di `/track` & `/checkout`, dan ratakan alignment Perkiraan Stok.
   - **P2:** Tambah `aria-label` tautan ikon navbar mobile, gradasi indikator horizontal scroll, `whitespace-nowrap` kode `A26-CS277`, rasio foto katalog `aspect-[4/3] sm:aspect-square`, tooltip grafik kompak, dan footer modal responsif.
 - **DoD & Cara cek:** Seluruh item P0–P2 di [`docs/UX_AUDIT_MOBILE.md`](UX_AUDIT_MOBILE.md) terimplementasi, `npm test --workspace @sagumi/web` dan `npm run build:web` lulus tanpa error, serta diverifikasi pada layar HP `360–390 px` setelah deploy.
+
+#### FE-17
+- **Task:** Polish layout mobile: Detail Produk (Jumlah/Subtotal), menu ☰ Owner (Panduan/Kembali ke Toko/Keluar), header Antrian, kartu & modal Detail Pesanan
+- **PIC:** Kahar / Annisa | **Depends:** FE-16 | **Branch:** `fix/FE-17-owner-product-layout-polish`
+- **File terkait:** `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/components/Layout.jsx`, `apps/web/src/components/OwnerMenu.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/lib/ownerLogout.js`, `apps/web/src/pages/AdminDashboardPage.jsx`, `apps/web/src/components/ui.jsx`
+- **Langkah inti:**
+  - Detail Produk: kelompok *Jumlah* (stepper) di kiri dan *Subtotal* di kanan dalam satu panel, label di atas masing-masing agar tidak menempel.
+  - Header Owner: tombol Panduan, Kembali ke Toko, dan Keluar digabung ke menu ☰ (`OwnerMenu`) di navbar; baris tab hanya berisi Antrian, Produk & Stok, Laporan.
+  - Antrian Pesanan: tombol Perbarui sejajar dengan judul (ikon saja di HP, deskripsi tetap di baris sendiri); badge status sejajar dengan ID pesanan di kartu.
+  - Modal Detail Pesanan: header dirapikan, tombol Tutup dihapus (cukup X), Salin No. HP + Salin Info Paket berdampingan, tombol WhatsApp kecil di sudut kanan bawah kotak kontak.
+- **DoD & Cara cek:** `npm test --workspace @sagumi/web` dan `npm run build:web` lulus; tampilan diverifikasi di layar HP 360-390 px.

@@ -306,24 +306,26 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-stone-900">Antrian Pesanan</h1>
-          <p className="text-sm text-stone-500">
-            Pesanan diproses berurutan dari yang paling awal masuk.
-          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loadingList}
+            aria-label="Perbarui antrian pesanan"
+            title="Perbarui antrian pesanan"
+            className="w-10 shrink-0 px-0 sm:w-auto sm:px-3"
+            onClick={() => loadOrders()}
+          >
+            <RefreshCw className={`h-4 w-4 ${loadingList ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Perbarui</span>
+          </Button>
         </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={loadingList}
-          onClick={() => loadOrders()}
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
-          <span>Perbarui</span>
-        </Button>
+        <p className="text-sm text-stone-600">
+          Pesanan diproses berurutan dari yang paling awal masuk.
+        </p>
       </div>
 
       <div className="relative">
@@ -394,16 +396,16 @@ export default function AdminDashboardPage() {
 
               return (
                 <Card key={order.id} className="space-y-3 p-4">
-                  <div className="flex flex-col items-start gap-1.5 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between">
+                  <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
                     <div className="min-w-0">
-                      <p className="break-all font-mono text-sm font-bold text-sagumi-700">
+                      <p className="whitespace-nowrap font-mono text-sm font-bold text-sagumi-700">
                         {order.reference_code}
                       </p>
                       <p className="text-xs text-stone-600">
                         {formatDateTime(order.created_at)}
                       </p>
                     </div>
-                    <StatusBadge status={order.status} />
+                    <StatusBadge status={order.status} label={STATUS_LABELS[order.status]} />
                   </div>
 
                   <div className="space-y-1 text-sm">
@@ -617,26 +619,28 @@ export default function AdminDashboardPage() {
               ) : detail ? (
                 <>
                   {/* Sticky Header */}
-                  <div className="flex shrink-0 items-start justify-between gap-3 border-b border-stone-100 bg-white px-5 py-4">
-                    <div>
-                      <p className="font-mono text-sm font-bold text-sagumi-700">
+                  <div className="shrink-0 border-b border-stone-100 bg-white px-5 pb-3.5 pt-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="whitespace-nowrap font-mono text-sm font-bold text-sagumi-700">
                         {detail.reference_code}
                       </p>
-                      <h2 className="text-lg font-bold text-stone-900">{detail.customer_name}</h2>
-                      <p className="text-xs text-stone-500">
-                        Masuk: {formatDateTime(detail.created_at)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <StatusBadge status={detail.status} />
                       <button
                         type="button"
                         onClick={closeModal}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
+                        className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
                         aria-label="Tutup"
                       >
                         <X className="h-5 w-5" />
                       </button>
+                    </div>
+                    <h2 className="break-words text-lg font-bold leading-snug text-stone-900">
+                      {detail.customer_name}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                      <StatusBadge status={detail.status} label={STATUS_LABELS[detail.status]} />
+                      <span className="text-xs text-stone-600">
+                        Masuk: {formatDateTime(detail.created_at)}
+                      </span>
                     </div>
                   </div>
 
@@ -657,40 +661,48 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap gap-2 border-t border-stone-200/70 pt-2.5">
-                        {whatsappUrl && (
-                          <a
-                            href={whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                      <div className="space-y-2.5 border-t border-stone-200/70 pt-3">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="w-full"
+                            onClick={() =>
+                              handleCopyText(detail.customer_phone, 'Nomor HP berhasil disalin')
+                            }
                           >
-                            <MessageCircle className="h-3.5 w-3.5" />
-                            <span>Hubungi via WhatsApp</span>
-                          </a>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>Salin No. HP</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="w-full"
+                            onClick={() =>
+                              handleCopyText(buildPackingText(detail), 'Info paket berhasil disalin')
+                            }
+                          >
+                            <ClipboardCopy className="h-3.5 w-3.5" />
+                            <span>Salin Info Paket</span>
+                          </Button>
+                        </div>
+                        {whatsappUrl && (
+                          <div className="flex justify-end">
+                            <a
+                              href={whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label="Hubungi pembeli via WhatsApp"
+                              title="Hubungi pembeli via WhatsApp"
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              <span>WhatsApp</span>
+                            </a>
+                          </div>
                         )}
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            handleCopyText(detail.customer_phone, 'Nomor HP berhasil disalin')
-                          }
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                          <span>Salin No. HP</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            handleCopyText(buildPackingText(detail), 'Info paket berhasil disalin')
-                          }
-                        >
-                          <ClipboardCopy className="h-3.5 w-3.5" />
-                          <span>Salin Info Paket</span>
-                        </Button>
                       </div>
                     </div>
 
@@ -803,7 +815,8 @@ export default function AdminDashboardPage() {
                     )}
                   </div>
 
-                  {/* Sticky Footer */}
+                  {/* Sticky Footer (hidden when there are no actions; X closes the dialog) */}
+                  {(NEXT_STATUS[detail.status] || CAN_CANCEL.has(detail.status) || updateError) && (
                   <div className="shrink-0 space-y-3 border-t border-stone-100 bg-white px-5 py-3.5">
                     {updateError && (
                       <div
@@ -845,48 +858,37 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          {CAN_CANCEL.has(detail.status) && (
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              disabled={updatingOrderId === detail.id}
-                              className="w-full sm:w-auto"
-                              onClick={() => setConfirmingCancel(true)}
-                            >
-                              Batalkan Pesanan
-                            </Button>
-                          )}
-                        </div>
-                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+                      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:items-center sm:justify-between">
+                        {NEXT_STATUS[detail.status] && (
                           <Button
                             size="sm"
-                            variant="outline"
+                            disabled={updatingOrderId === detail.id}
                             className="w-full sm:w-auto"
-                            onClick={closeModal}
+                            onClick={() =>
+                              handleStatusUpdate(detail.id, NEXT_STATUS[detail.status], statusNote)
+                            }
                           >
-                            Tutup
+                            {updatingOrderId === detail.id && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            )}
+                            <span>Ubah ke {STATUS_LABELS[NEXT_STATUS[detail.status]]}</span>
                           </Button>
-                          {NEXT_STATUS[detail.status] && (
-                            <Button
-                              size="sm"
-                              disabled={updatingOrderId === detail.id}
-                              className="w-full sm:w-auto"
-                              onClick={() =>
-                                handleStatusUpdate(detail.id, NEXT_STATUS[detail.status], statusNote)
-                              }
-                            >
-                              {updatingOrderId === detail.id && (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              )}
-                              <span>Ubah ke {STATUS_LABELS[NEXT_STATUS[detail.status]]}</span>
-                            </Button>
-                          )}
-                        </div>
+                        )}
+                        {CAN_CANCEL.has(detail.status) && (
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            disabled={updatingOrderId === detail.id}
+                            className="w-full sm:w-auto"
+                            onClick={() => setConfirmingCancel(true)}
+                          >
+                            Batalkan Pesanan
+                          </Button>
+                        )}
                       </div>
                     )}
                   </div>
+                  )}
                 </>
               ) : null}
               </Card>
