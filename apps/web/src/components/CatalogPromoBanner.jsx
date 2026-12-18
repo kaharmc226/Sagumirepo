@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
+export const PROMO_BANNER_LIMITS = {
+  badge: 28,
+  title: 40,
+  description: 90,
+};
+
 /**
  * Promo banner card for the catalog hero section (supports single slide now, extensible to carousel).
  */
@@ -32,16 +38,16 @@ export default function CatalogPromoBanner({ slides = [] }) {
       <div className="relative z-10 flex min-h-[168px] flex-col justify-center p-4 sm:min-h-[216px] sm:p-7 lg:p-8">
         <div className={showImage ? 'max-w-[62%] sm:max-w-[54%] lg:max-w-lg' : 'max-w-xl'}>
           {slide.badge && (
-            <div className="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-sagumi-50 backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span>{slide.badge}</span>
+            <div className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-sagumi-50 backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
+              <Sparkles className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+              <span className="truncate">{slide.badge}</span>
             </div>
           )}
-          <h1 className="mt-2 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-sm sm:mt-3 sm:text-3xl">
+          <h1 className="mt-2 line-clamp-2 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-sm sm:mt-3 sm:text-3xl">
             {slide.title}
           </h1>
           {slide.description && (
-            <p className="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-sagumi-100/95 drop-shadow-sm sm:mt-2 sm:line-clamp-none sm:text-sm">
+            <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-sagumi-100/95 drop-shadow-sm sm:mt-2 sm:line-clamp-3 sm:text-sm">
               {slide.description}
             </p>
           )}
