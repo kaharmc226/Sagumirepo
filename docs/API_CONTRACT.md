@@ -54,7 +54,7 @@
 | `400` | `INVALID_STATUS_TRANSITION` | Perubahan status pesanan tidak diizinkan |
 | `401` | `UNAUTHORIZED` | Token JWT tidak ada, tidak valid, atau kedaluwarsa |
 | `404` | `NOT_FOUND` | Resource (produk, order, reference code) tidak ditemukan |
-| `413` | `FILE_TOO_LARGE` | Ukuran file melebihi batas 5 MB |
+| `413` | `FILE_TOO_LARGE` | Ukuran file melebihi batas 4 MB (batas payload Vercel Serverless 4,5 MB) |
 | `429` | `RATE_LIMITED` | Terlalu banyak permintaan (`/chat`, `/auth/login`, `/uploads/payment-proof`, `/orders`, `/orders/track/:referenceCode`) |
 | `400` | `NO_PUSH_SUBSCRIPTION` | Belum ada perangkat Owner yang berlangganan notifikasi push |
 | `500` | `INTERNAL_ERROR` | Kesalahan tak terduga di server |
@@ -104,7 +104,7 @@ Mengunggah foto bukti transfer ke bucket privat Supabase (`payment-proofs`).
 - **Request:** `multipart/form-data` dengan field `file`.
 - **Aturan validasi:**
   - Format diizinkan: `image/jpeg`, `image/png`, `image/webp`.
-  - Ukuran maksimal: **5 MB**.
+  - Ukuran maksimal: **4 MB** *(di bawah batas request body Vercel Serverless 4,5 MB)*.
 - **Response `201`:**
 ```json
 {
@@ -325,7 +325,7 @@ Express meneruskan permintaan ke FastAPI `GET /forecast/stock`.
 ### 3.4 CRUD Produk & Upload Foto (Admin)
 
 - `GET /api/v1/admin/products` — daftar semua produk (termasuk `is_available: false` dan kolom `stock`).
-- `POST /api/v1/admin/products/upload-image` — unggah foto produk (`multipart/form-data` field `file`; JPG/PNG/WebP maks. **5 MB**). Gambar otomatis di-auto-orient EXIF, di-crop 1:1 (`800×800`), dan dikonversi ke WebP ke bucket publik Supabase (`product-images`), mengembalikan `{ image_url, file_path, width, height, format, size_bytes }`.
+- `POST /api/v1/admin/products/upload-image` — unggah foto produk (`multipart/form-data` field `file`; JPG/PNG/WebP maks. **4 MB** agar aman di bawah batas 4,5 MB Vercel Serverless). Gambar otomatis di-auto-orient EXIF, di-crop 1:1 (`800×800`), dan dikonversi ke WebP ke bucket publik Supabase (`product-images`), mengembalikan `{ image_url, file_path, width, height, format, size_bytes }`.
 - `POST /api/v1/admin/products` — tambah produk (`name`, `slug` opsional/otomatis, `description`, `price`, `stock` integer `>= 0` atau `null` untuk made-to-order, `image_url`, `is_available`).
 - `PATCH /api/v1/admin/products/:id` — ubah detail/harga/`stock` (`>= 0` atau `null`)/foto/ketersediaan produk (membersihkan foto lama di bucket `product-images` bila diganti atau dihapus).
 - `DELETE /api/v1/admin/products/:id` — hapus permanen produk (beserta foto managed-nya) bila belum pernah dipesan, atau *soft-deactivate* (`is_available: false`, `stock: 0`) jika sudah memiliki riwayat order.

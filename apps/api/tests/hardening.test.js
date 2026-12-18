@@ -5,6 +5,7 @@ import express from 'express';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
+import { MAX_FILE_SIZE_BYTES } from '../src/middleware/upload.js';
 import { generateReferenceCode } from '../src/controllers/orders.controller.js';
 import { getAiJson, postAiJson } from '../src/services/aiClient.js';
 
@@ -267,5 +268,18 @@ test('11. generateReferenceCode generates 8-hex-char daily codes with 32-bit ent
     codes.add(code);
   }
   assert.equal(codes.size, 20);
+});
+
+test('12. Upload cap stays below Vercel 4.5 MB limit and health reports runtime', async () => {
+  assert.equal(MAX_FILE_SIZE_BYTES, 4 * 1024 * 1024);
+  assert.ok(MAX_FILE_SIZE_BYTES < 4.5 * 1024 * 1024);
+
+  const res = await fetch(`${baseUrl}/api/v1/health`);
+  const json = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(json.success, true);
+  assert.equal(json.data.service, 'sagumi-api');
+  assert.equal(typeof json.data.runtime, 'string');
+  assert.ok(['vercel', 'render', 'node'].includes(json.data.runtime));
 });
 

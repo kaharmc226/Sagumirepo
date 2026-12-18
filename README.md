@@ -60,8 +60,9 @@
 ```text
 Browser Pembeli / Owner (React 18 + Vite + Service Worker — Vercel)
         │  Axios JSON / multipart-form-data + JWT Owner (/api/v1/admin/*)
+        │  (Auto-failover: Vercel Serverless primary ──► Render backup)
         ▼
-Express REST API  /api/v1  (Node.js 22 + Joi + Helmet + web-push — Render)
+Express REST API  /api/v1  (Node.js 22 + Joi + Helmet + web-push — Vercel Serverless sin1 + Render backup)
    ├──► Supabase PostgreSQL (8 tabel + RLS) & Storage (payment-proofs privat, product-images publik)
    ├──► Web Push Services (VAPID, non-blocking pada POST /orders, auto-prune 404/410)
    └──► FastAPI AI Service  (X-Internal-API-Key — Cloud Run primary + Render fallback)
@@ -72,7 +73,7 @@ Express REST API  /api/v1  (Node.js 22 + Joi + Helmet + web-push — Render)
 
 ### Design Rationale Arsitektur Sistem
 1. **Decoupled FE + Express + FastAPI (bukan Next.js monolith):** Memisahkan UI statis (`apps/web`), orkestrasi bisnis/validasi/keamanan (`apps/api`), dan serving model Python (`services/ai`) agar kontrak API antar track jelas ([`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)) dan tiap service bisa di-deploy di platform free-tier terbaiknya.
-2. **Primary Cloud Run + Automatic Fallback Render untuk `services/ai`:** Menekan latensi *cold start* FastAPI di Google Cloud Run (`asia-southeast3`, `min-instances=0`) sekaligus menyediakan failover otomatis ke Render hanya pada error jaringan/timeout/`5xx` hosting (tidak melakukan failover pada `503 AI_SERVICE_UNAVAILABLE` akibat kuota Gemini habis).
+2. **Primary Serverless/Cloud Run + Automatic Fallback Render (`apps/api` & `services/ai`):** Express (`apps/api`) berjalan di **Vercel Serverless (`sin1`)** untuk menghilangkan *cold start* 15-menit Render dengan failover otomatis di klien ke Render (`VITE_API_FALLBACK_BASE_URL`) pada error jaringan/timeout/`5xx` hosting (dan melewatkan retry timeout untuk `POST` non-idempoten `/orders` & `/admin/products`). Di sisi AI, `services/ai` memakai **Google Cloud Run (`asia-southeast3`)** sebagai primary dengan failover otomatis ke Render hanya pada error jaringan/timeout/`5xx` hosting (tidak melakukan failover pada `503 AI_SERVICE_UNAVAILABLE` akibat kuota Gemini habis).
 3. **Web Push (VAPID) sebagai pengganti WhatsApp Cloud API:** Mengirim peringatan pesanan baru langsung ke perangkat Android/desktop Owner secara gratis dan standar web (W3C Push API) tanpa biaya API WhatsApp Business maupun *approval* akun Meta.
 
 ### Aturan Keamanan Inti

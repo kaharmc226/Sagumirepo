@@ -28,7 +28,7 @@ import { Button, Card, Input, Loader, Textarea } from '../components/ui';
 
 const LOW_STOCK_THRESHOLD = 5;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
 
 const EMPTY_FORM = {
   name: '',
@@ -312,7 +312,7 @@ export default function AdminProductsPage() {
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
       setImageUploadStatus('error');
-      setImageUploadError('Ukuran foto maksimal 5 MB.');
+      setImageUploadError('Ukuran foto maksimal 4 MB.');
       return;
     }
 
@@ -845,7 +845,7 @@ export default function AdminProductsPage() {
                         Klik atau ketuk untuk pilih foto produk
                       </span>
                       <span className="text-xs text-stone-500">
-                        JPG, PNG, atau WebP (maks. 5 MB) — ukuran otomatis dirapikan 1:1
+                        JPG, PNG, atau WebP (maks. 4 MB) — ukuran otomatis dirapikan 1:1
                       </span>
                     </label>
                   )}
