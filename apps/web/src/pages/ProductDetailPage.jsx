@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { api, formatRupiah } from '../lib/api';
 import { MOCK_PRODUCTS } from '../lib/mockData';
 import { useCart } from '../lib/CartContext';
@@ -50,12 +50,15 @@ export default function ProductDetailPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-stone-900">
+      <Link
+        to="/"
+        className="inline-flex min-h-[44px] items-center gap-1.5 py-2 text-sm text-stone-600 hover:text-stone-900"
+      >
         <ArrowLeft className="h-4 w-4" />
         <span>Kembali ke Katalog</span>
       </Link>
 
-      <Card className="grid gap-6 overflow-hidden p-6 md:grid-cols-2">
+      <Card className="grid gap-6 overflow-hidden p-4 sm:p-6 md:grid-cols-2">
         <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800">
           {product.image_url ? (
             <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
@@ -97,31 +100,54 @@ export default function ProductDetailPage() {
                 </div>
 
                 <div className="space-y-3 border-t border-stone-100 pt-4">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="text-sm font-medium text-stone-700">Jumlah</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={maxStock}
-                      disabled={isOutOfStock}
-                      value={qty}
-                      onChange={(e) => {
-                        const raw = Math.max(1, Number(e.target.value) || 1);
-                        setQty(maxStock ? Math.min(raw, maxStock) : raw);
-                      }}
-                      className="w-20 rounded-lg border border-stone-300 px-3 py-1.5 text-center text-sm disabled:bg-stone-100 disabled:text-stone-400"
-                    />
-                    <span className="text-sm text-stone-500">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isOutOfStock || qty <= 1}
+                        aria-label="Kurangi jumlah"
+                        onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={maxStock}
+                        disabled={isOutOfStock}
+                        value={qty}
+                        onChange={(e) => {
+                          const raw = Math.max(1, Number(e.target.value) || 1);
+                          setQty(maxStock ? Math.min(raw, maxStock) : raw);
+                        }}
+                        className="h-10 w-16 rounded-lg border border-stone-300 px-2 text-center text-base font-medium tabular-nums disabled:bg-stone-100 disabled:text-stone-400 sm:text-sm"
+                      />
+                      <button
+                        type="button"
+                        disabled={isOutOfStock || (maxStock && qty >= maxStock)}
+                        aria-label="Tambah jumlah"
+                        onClick={() =>
+                          setQty((prev) => (maxStock ? Math.min(maxStock, prev + 1) : prev + 1))
+                        }
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <span className="text-sm text-stone-600">
                       Subtotal:{' '}
                       <strong className="text-stone-900">{formatRupiah(product.price * qty)}</strong>
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
                     <Button
                       disabled={isOutOfStock}
                       onClick={() => addItem(product, qty)}
-                      className="flex-1"
+                      className="w-full sm:flex-1"
                     >
                       <Plus className="h-4 w-4" />
                       <span>{isOutOfStock ? 'Stok Habis' : 'Tambah ke Keranjang'}</span>
@@ -130,6 +156,7 @@ export default function ProductDetailPage() {
                       variant="secondary"
                       disabled={isOutOfStock}
                       onClick={handleBuyNow}
+                      className="w-full sm:flex-1"
                     >
                       <ShoppingBag className="h-4 w-4" />
                       <span>Pesan Sekarang</span>

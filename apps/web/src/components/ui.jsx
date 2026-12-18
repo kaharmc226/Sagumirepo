@@ -13,9 +13,9 @@ export function Button({
     ghost: 'text-stone-600 hover:bg-stone-100',
   };
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs sm:text-sm',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base',
+    sm: 'min-h-[40px] px-3 py-2 text-xs sm:min-h-[36px] sm:py-1.5 sm:text-sm',
+    md: 'min-h-[44px] px-4 py-2 text-sm',
+    lg: 'min-h-[48px] px-5 py-2.5 text-base',
   };
 
   return (
@@ -41,7 +41,7 @@ export function Input({ label, error, className = '', ...props }) {
     <label className="block space-y-1">
       {label && <span className="text-sm font-medium text-stone-700">{label}</span>}
       <input
-        className={`w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200 ${className}`}
+        className={`min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200 sm:text-sm ${className}`}
         {...props}
       />
       {error && <span className="text-xs text-red-600">{error}</span>}
@@ -54,7 +54,7 @@ export function Textarea({ label, error, className = '', ...props }) {
     <label className="block space-y-1">
       {label && <span className="text-sm font-medium text-stone-700">{label}</span>}
       <textarea
-        className={`w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200 ${className}`}
+        className={`w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200 sm:text-sm ${className}`}
         {...props}
       />
       {error && <span className="text-xs text-red-600">{error}</span>}
@@ -73,7 +73,9 @@ const STATUS_STYLES = {
 export function StatusBadge({ status }) {
   const style = STATUS_STYLES[status] || 'bg-stone-100 text-stone-700 border-stone-200';
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${style}`}>
+    <span
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${style}`}
+    >
       {status.replaceAll('_', ' ')}
     </span>
   );
@@ -91,7 +93,7 @@ export function Loader({ text = 'Memuat...' }) {
 export function Toast({ message }) {
   if (!message) return null;
   return (
-    <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-stone-900 px-4 py-2 text-xs font-medium text-white shadow-lg sm:bottom-6">
+    <div className="fixed bottom-24 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-stone-900 px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg sm:bottom-6 sm:rounded-full">
       {message}
     </div>
   );

@@ -10,7 +10,7 @@ export default function Layout() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   const navClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors sm:px-3 ${
+    `inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 ${
       isActive ? 'bg-sagumi-100 text-sagumi-900' : 'text-stone-600 hover:bg-stone-100'
     }`;
 
@@ -29,7 +29,7 @@ export default function Layout() {
               <span className="text-lg tracking-tight">Sagumi</span>
             </Link>
             {isAdminRoute && (
-              <span className="rounded-full bg-sagumi-100 px-2 py-0.5 text-[11px] font-medium text-sagumi-800">
+              <span className="rounded-full bg-sagumi-100 px-2 py-0.5 text-xs font-medium text-sagumi-800">
                 Owner
               </span>
             )}
@@ -38,7 +38,7 @@ export default function Layout() {
           {isAdminRoute ? (
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 sm:min-h-[36px]"
             >
               <Store className="h-3.5 w-3.5 text-sagumi-600" />
               <span>Lihat Toko</span>
@@ -55,7 +55,7 @@ export default function Layout() {
                 <span className="hidden sm:inline">Lacak Pesanan</span>
                 <span className="sm:hidden">Lacak</span>
               </NavLink>
-              <NavLink to="/checkout" className={navClass}>
+              <NavLink to="/checkout" aria-label="Keranjang" className={navClass}>
                 <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Keranjang</span>
                 {totalItems > 0 && (
@@ -64,7 +64,7 @@ export default function Layout() {
                   </span>
                 )}
               </NavLink>
-              <NavLink to="/admin" className={navClass}>
+              <NavLink to="/admin" aria-label="Dashboard Owner" className={navClass}>
                 <LayoutDashboard className="h-4 w-4" />
                 <span className="hidden sm:inline">Owner</span>
               </NavLink>
@@ -73,12 +73,17 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:py-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-500">
-        Sagumi — Cemilan &amp; Oleh-Oleh Sagu Khas Kendari · Capstone A26-CS277
+      <footer
+        className={`border-t border-stone-200 bg-white px-4 pt-6 text-center text-xs text-stone-600 ${
+          !isAdminRoute ? 'pb-24 sm:pb-6' : 'pb-6'
+        }`}
+      >
+        Sagumi — Cemilan &amp; Oleh-Oleh Sagu Khas Kendari · Capstone{' '}
+        <span className="whitespace-nowrap">A26-CS277</span>
       </footer>
 
       <Toast message={toast} />

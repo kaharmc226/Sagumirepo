@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -325,38 +326,44 @@ export default function AdminDashboardPage() {
         </Button>
       </div>
 
-      <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-        {STATUS_TABS.map(({ key, label }) => {
-          const isActive = statusFilter === key;
-          const count = statusCounts?.[key];
-          const needsAttention = !isActive && key === 'MENUNGGU_KONFIRMASI' && count > 0;
+      <div className="relative">
+        <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:pr-0">
+          {STATUS_TABS.map(({ key, label }) => {
+            const isActive = statusFilter === key;
+            const count = statusCounts?.[key];
+            const needsAttention = !isActive && key === 'MENUNGGU_KONFIRMASI' && count > 0;
 
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => handleFilterChange(key)}
-              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors sm:py-1.5 ${
-                isActive
-                  ? 'bg-sagumi-600 text-white shadow-sm'
-                  : needsAttention
-                    ? 'border border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100/70'
-                    : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-              }`}
-            >
-              <span>{label}</span>
-              {typeof count === 'number' && (
-                <span
-                  className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none ${
-                    isActive ? 'bg-white/20 text-white' : getInactiveBadgeClass(key, count)
-                  }`}
-                >
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleFilterChange(key)}
+                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors sm:py-1.5 ${
+                  isActive
+                    ? 'bg-sagumi-600 text-white shadow-sm'
+                    : needsAttention
+                      ? 'border border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100/70'
+                      : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                }`}
+              >
+                <span>{label}</span>
+                {typeof count === 'number' && (
+                  <span
+                    className={`inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums leading-none ${
+                      isActive ? 'bg-white/20 text-white' : getInactiveBadgeClass(key, count)
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-stone-50 to-transparent sm:hidden"
+        />
       </div>
 
       {loadingList && orders.length === 0 ? (
@@ -387,12 +394,12 @@ export default function AdminDashboardPage() {
 
               return (
                 <Card key={order.id} className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-col items-start gap-1.5 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between">
                     <div className="min-w-0">
-                      <p className="font-mono text-sm font-bold text-sagumi-700">
+                      <p className="break-all font-mono text-sm font-bold text-sagumi-700">
                         {order.reference_code}
                       </p>
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-xs text-stone-600">
                         {formatDateTime(order.created_at)}
                       </p>
                     </div>
@@ -552,42 +559,43 @@ export default function AdminDashboardPage() {
         </>
       )}
 
-      {selectedOrderId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
-          onClick={closeModal}
-        >
-          <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            <Card className="flex max-h-[90vh] flex-col overflow-hidden">
-              {loadingDetail && !detail ? (
-                <div className="p-6">
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      className="rounded p-1 text-stone-500 hover:bg-stone-100"
-                      aria-label="Tutup"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
+      {selectedOrderId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
+            onClick={closeModal}
+          >
+            <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+              <Card className="flex max-h-[90vh] flex-col overflow-hidden">
+                {loadingDetail && !detail ? (
+                  <div className="p-6">
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={closeModal}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
+                        aria-label="Tutup"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+                    <Loader text="Memuat detail pesanan..." />
                   </div>
-                  <Loader text="Memuat detail pesanan..." />
-                </div>
-              ) : detailError && !detail ? (
-                <div className="space-y-4 p-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-red-900">
-                      Gagal memuat detail pesanan
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      className="rounded p-1 text-stone-500 hover:bg-stone-100"
-                      aria-label="Tutup"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
+                ) : detailError && !detail ? (
+                  <div className="space-y-4 p-6">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-base font-semibold text-red-900">
+                        Gagal memuat detail pesanan
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={closeModal}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
+                        aria-label="Tutup"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
                   <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
                     <span>{detailError}</span>
@@ -624,7 +632,7 @@ export default function AdminDashboardPage() {
                       <button
                         type="button"
                         onClick={closeModal}
-                        className="rounded p-1 text-stone-500 hover:bg-stone-100"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
                         aria-label="Tutup"
                       >
                         <X className="h-5 w-5" />
@@ -655,7 +663,7 @@ export default function AdminDashboardPage() {
                             href={whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                             <span>Hubungi via WhatsApp</span>
@@ -717,7 +725,7 @@ export default function AdminDashboardPage() {
                             href={detail.payment_proof_signed_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-sagumi-700 hover:underline"
+                            className="inline-flex min-h-[36px] items-center gap-1 py-1.5 text-xs font-medium text-sagumi-700 hover:underline"
                           >
                             <span>Buka ukuran penuh</span>
                             <ExternalLink className="h-3 w-3" />
@@ -767,7 +775,7 @@ export default function AdminDashboardPage() {
                               </div>
                               {h.note && <p className="text-xs text-stone-600">{h.note}</p>}
                               {h.changed_by && (
-                                <p className="text-[11px] text-stone-400">Oleh: {h.changed_by}</p>
+                                <p className="text-xs text-stone-500">Oleh: {h.changed_by}</p>
                               )}
                             </li>
                           ))}
@@ -827,7 +835,7 @@ export default function AdminDashboardPage() {
                             onClick={() =>
                               handleStatusUpdate(detail.id, 'DIBATALKAN', statusNote)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60 sm:text-sm"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60 sm:text-sm"
                           >
                             {updatingOrderId === detail.id && (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -837,27 +845,34 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           {CAN_CANCEL.has(detail.status) && (
                             <Button
                               size="sm"
                               variant="danger"
                               disabled={updatingOrderId === detail.id}
+                              className="w-full sm:w-auto"
                               onClick={() => setConfirmingCancel(true)}
                             >
                               Batalkan Pesanan
                             </Button>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Button size="sm" variant="outline" onClick={closeModal}>
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={closeModal}
+                          >
                             Tutup
                           </Button>
                           {NEXT_STATUS[detail.status] && (
                             <Button
                               size="sm"
                               disabled={updatingOrderId === detail.id}
+                              className="w-full sm:w-auto"
                               onClick={() =>
                                 handleStatusUpdate(detail.id, NEXT_STATUS[detail.status], statusNote)
                               }
@@ -874,10 +889,11 @@ export default function AdminDashboardPage() {
                   </div>
                 </>
               ) : null}
-            </Card>
-          </div>
-        </div>
-      )}
+              </Card>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
