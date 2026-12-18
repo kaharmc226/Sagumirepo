@@ -13,14 +13,15 @@ export function Button({
     ghost: 'text-stone-600 hover:bg-stone-100',
   };
   const sizes = {
-    sm: 'min-h-[40px] px-3 py-2 text-xs sm:min-h-[36px] sm:py-1.5 sm:text-sm',
-    md: 'min-h-[44px] px-4 py-2 text-sm',
-    lg: 'min-h-[48px] px-5 py-2.5 text-base',
+    xs: 'min-h-[32px] gap-1 px-2.5 py-1 text-xs sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs',
+    sm: 'min-h-[40px] gap-2 px-3 py-2 text-xs sm:min-h-[36px] sm:py-1.5 sm:text-sm',
+    md: 'min-h-[44px] gap-2 px-4 py-2 text-sm',
+    lg: 'min-h-[48px] gap-2 px-5 py-2.5 text-base',
   };
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {children}

@@ -147,7 +147,7 @@ export default function CatalogPage() {
                     {product.description}
                   </p>
 
-                  <div className="mt-auto flex flex-col gap-2 pt-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-0">
+                  <div className="mt-auto flex flex-col gap-1.5 pt-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pt-0">
                     <div>
                       <span className="block text-sm font-bold text-sagumi-700 sm:text-base">
                         {formatRupiah(product.price)}
@@ -169,14 +169,12 @@ export default function CatalogPage() {
                       )}
                     </div>
                     <Button
-                      size="sm"
+                      size="xs"
                       disabled={isOutOfStock || reachedCartLimit}
                       onClick={() => addItem(product, 1)}
-                      className="w-full gap-1.5 px-2.5 sm:w-auto sm:gap-2 sm:px-3"
+                      className="w-full sm:w-auto"
                     >
-                      {!isOutOfStock && !reachedCartLimit && (
-                        <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                      )}
+                      {!isOutOfStock && !reachedCartLimit && <Plus className="h-3.5 w-3.5" />}
                       <span>
                         {isOutOfStock ? 'Habis' : reachedCartLimit ? 'Maks. Stok' : 'Tambah'}
                       </span>
