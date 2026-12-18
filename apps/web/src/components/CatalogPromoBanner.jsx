@@ -13,45 +13,39 @@ export default function CatalogPromoBanner({ slides = [] }) {
   const showImage = Boolean(slide.imageUrl) && failedImageUrl !== slide.imageUrl;
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-sagumi-900 to-sagumi-800 text-white shadow-sm">
-      <div className="grid grid-cols-12 items-stretch">
-        <div
-          className={
-            showImage
-              ? 'col-span-7 flex flex-col justify-center p-4 sm:p-7 lg:col-span-8 lg:p-8'
-              : 'col-span-12 flex flex-col justify-center p-5 sm:p-8'
-          }
-        >
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sagumi-900 via-sagumi-800 to-sagumi-700 text-white shadow-sm">
+      {showImage && (
+        <>
+          <img
+            src={slide.imageUrl}
+            alt={slide.imageAlt || slide.title}
+            onError={() => setFailedImageUrl(slide.imageUrl)}
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-[62%] object-cover object-[center_28%] sm:w-[58%] lg:w-[52%]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-sagumi-900 from-[38%] via-sagumi-900/75 via-[54%] to-transparent to-[82%] sm:from-[42%] sm:via-[56%] sm:to-[84%] lg:from-[48%] lg:via-[60%] lg:to-[85%]"
+          />
+        </>
+      )}
+
+      <div className="relative z-10 flex min-h-[168px] flex-col justify-center p-4 sm:min-h-[216px] sm:p-7 lg:p-8">
+        <div className={showImage ? 'max-w-[62%] sm:max-w-[54%] lg:max-w-lg' : 'max-w-xl'}>
           {slide.badge && (
-            <div className="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium text-sagumi-50 sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
+            <div className="inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-sagumi-50 backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
               <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span>{slide.badge}</span>
             </div>
           )}
-          <h1 className="mt-2 text-base font-bold leading-snug tracking-tight text-white sm:mt-3 sm:text-3xl">
+          <h1 className="mt-2 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-sm sm:mt-3 sm:text-3xl">
             {slide.title}
           </h1>
           {slide.description && (
-            <p className="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-sagumi-100 sm:mt-2 sm:line-clamp-none sm:max-w-lg sm:text-sm">
+            <p className="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-sagumi-100/95 drop-shadow-sm sm:mt-2 sm:line-clamp-none sm:text-sm">
               {slide.description}
             </p>
           )}
         </div>
-
-        {showImage && (
-          <div className="relative col-span-5 min-h-[168px] overflow-hidden bg-sagumi-900 sm:min-h-[216px] lg:col-span-4">
-            <img
-              src={slide.imageUrl}
-              alt={slide.imageAlt || slide.title}
-              onError={() => setFailedImageUrl(slide.imageUrl)}
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-sagumi-800 to-transparent sm:w-10"
-            />
-          </div>
-        )}
       </div>
     </section>
   );
