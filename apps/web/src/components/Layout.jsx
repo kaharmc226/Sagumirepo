@@ -4,6 +4,7 @@ import { getOwnerToken } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
 import { Toast } from './ui';
 import ChatWidget from './ChatWidget';
+import CustomerMenu from './CustomerMenu';
 import OwnerMenu from './OwnerMenu';
 
 export default function Layout() {
@@ -13,7 +14,7 @@ export default function Layout() {
   const isOwnerSignedIn = isAdminRoute && Boolean(getOwnerToken());
 
   const navClass = ({ isActive }) =>
-    `inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 ${
+    `inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
       isActive ? 'bg-sagumi-100 text-sagumi-900' : 'text-stone-600 hover:bg-stone-100'
     }`;
 
@@ -50,30 +51,53 @@ export default function Layout() {
               <ExternalLink className="h-3 w-3 text-stone-400" />
             </Link>
           ) : (
-            <nav className="flex items-center gap-1 sm:gap-2">
-              <NavLink to="/" end className={navClass}>
-                <Store className="h-4 w-4" />
-                <span>Katalog</span>
-              </NavLink>
-              <NavLink to="/track" className={navClass}>
-                <Search className="h-4 w-4" />
-                <span className="hidden sm:inline">Lacak Pesanan</span>
-                <span className="sm:hidden">Lacak</span>
-              </NavLink>
-              <NavLink to="/checkout" aria-label="Keranjang" className={navClass}>
-                <ShoppingBag className="h-4 w-4" />
-                <span className="hidden sm:inline">Keranjang</span>
-                {totalItems > 0 && (
-                  <span className="rounded-full bg-sagumi-600 px-1.5 py-0.5 text-xs text-white">
-                    {totalItems}
-                  </span>
-                )}
-              </NavLink>
-              <NavLink to="/admin" aria-label="Dashboard Owner" className={navClass}>
-                <LayoutDashboard className="h-4 w-4" />
-                <span className="hidden sm:inline">Owner</span>
-              </NavLink>
-            </nav>
+            <>
+              <div className="flex items-center gap-2 sm:hidden">
+                <NavLink
+                  to="/checkout"
+                  aria-label={totalItems > 0 ? `Keranjang (${totalItems} item)` : 'Keranjang'}
+                  className={({ isActive }) =>
+                    `relative inline-flex h-11 w-11 items-center justify-center rounded-lg border transition-colors ${
+                      isActive
+                        ? 'border-sagumi-200 bg-sagumi-100 text-sagumi-900'
+                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                    }`
+                  }
+                >
+                  <ShoppingBag className="h-5 w-5" />
+                  {totalItems > 0 && (
+                    <span className="absolute -right-1 -top-1 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sagumi-600 px-1 text-[10px] font-bold leading-none text-white shadow-sm">
+                      {totalItems > 99 ? '99+' : totalItems}
+                    </span>
+                  )}
+                </NavLink>
+                <CustomerMenu />
+              </div>
+
+              <nav className="hidden items-center gap-2 sm:flex">
+                <NavLink to="/" end className={navClass}>
+                  <Store className="h-4 w-4" />
+                  <span>Katalog</span>
+                </NavLink>
+                <NavLink to="/track" className={navClass}>
+                  <Search className="h-4 w-4" />
+                  <span>Lacak Pesanan</span>
+                </NavLink>
+                <NavLink to="/checkout" aria-label="Keranjang" className={navClass}>
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>Keranjang</span>
+                  {totalItems > 0 && (
+                    <span className="rounded-full bg-sagumi-600 px-1.5 py-0.5 text-xs text-white">
+                      {totalItems}
+                    </span>
+                  )}
+                </NavLink>
+                <NavLink to="/admin" aria-label="Dashboard Owner" className={navClass}>
+                  <LayoutDashboard className="h-4 w-4" />
+                  <span>Owner</span>
+                </NavLink>
+              </nav>
+            </>
           )}
         </div>
       </header>

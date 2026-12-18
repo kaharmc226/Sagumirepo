@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Sparkles } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { api, formatRupiah } from '../lib/api';
 import { MOCK_PRODUCTS } from '../lib/mockData';
 import { useCart } from '../lib/CartContext';
+import CatalogPromoBanner from '../components/CatalogPromoBanner';
 import { Button, Card, Loader } from '../components/ui';
 
 export default function CatalogPage() {
@@ -44,19 +45,23 @@ export default function CatalogPage() {
     );
   }, [products, search]);
 
+  const promoSlides = useMemo(() => {
+    const promoImage = products.find((p) => p.image_url)?.image_url || null;
+    return [
+      {
+        id: 'default-promo',
+        badge: 'Oleh-Oleh Khas Kendari',
+        title: 'Cemilan Sagu Asli Sagumi',
+        description: 'Camilan praktis dan sehat, rasanya bikin kangen kampung halaman',
+        imageUrl: promoImage,
+        imageAlt: 'Produk cemilan sagu khas Sagumi',
+      },
+    ];
+  }, [products]);
+
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-r from-sagumi-800 via-sagumi-700 to-sagumi-500 p-6 text-white shadow-sm sm:p-8">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Oleh-Oleh Khas Kendari</span>
-        </div>
-        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">Cemilan Sagu Asli Sagumi</h1>
-        <p className="mt-1.5 max-w-xl text-sm text-sagumi-50">
-          Renyah, higienis, dan diproses sesuai urutan antrian (FIFO). Pesan online, unggah bukti
-          transfer, dan lacak status pesanan kapan saja.
-        </p>
-      </section>
+      <CatalogPromoBanner slides={promoSlides} />
 
       {usingMock && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
@@ -90,7 +95,7 @@ export default function CatalogPage() {
           Tidak ada produk yang cocok dengan pencarian &ldquo;{search}&rdquo;.
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {filteredProducts.map((product) => {
             const hasNumericStock = typeof product.stock === 'number';
             const isOutOfStock = !product.is_available || (hasNumericStock && product.stock <= 0);
@@ -104,7 +109,7 @@ export default function CatalogPage() {
               >
                 <Link
                   to={`/products/${product.slug}`}
-                  className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800 sm:aspect-square"
+                  className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800"
                 >
                   {product.image_url ? (
                     <img
@@ -113,43 +118,48 @@ export default function CatalogPage() {
                       className={`h-full w-full object-cover ${isOutOfStock ? 'opacity-60 grayscale-[30%]' : ''}`}
                     />
                   ) : (
-                    <span className={`px-4 text-sm font-semibold ${isOutOfStock ? 'opacity-60' : ''}`}>
+                    <span className={`px-3 text-xs font-semibold sm:px-4 sm:text-sm ${isOutOfStock ? 'opacity-60' : ''}`}>
                       {product.name}
                     </span>
                   )}
                   {isOutOfStock && (
-                    <span className="absolute right-3 top-3 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700 shadow-sm">
+                    <span className="absolute right-2 top-2 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 shadow-sm sm:right-3 sm:top-3 sm:px-2.5 sm:text-xs">
                       Habis
+                    </span>
+                  )}
+                  {!isOutOfStock && hasNumericStock && product.stock <= 5 && (
+                    <span className="absolute right-2 top-2 rounded-full border border-amber-200 bg-amber-50/95 px-2 py-0.5 text-[11px] font-semibold text-amber-800 shadow-sm sm:hidden">
+                      Sisa {product.stock}
                     </span>
                   )}
                 </Link>
 
-                <div className="flex flex-1 flex-col p-4">
+                <div className="flex flex-1 flex-col p-2.5 sm:p-4">
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       to={`/products/${product.slug}`}
-                      className="text-base font-semibold text-stone-900 hover:text-sagumi-700"
+                      className="line-clamp-2 text-sm font-semibold leading-snug text-stone-900 hover:text-sagumi-700 sm:text-base"
                     >
                       {product.name}
                     </Link>
                     {!isOutOfStock && hasNumericStock && product.stock <= 5 && (
-                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                      <span className="hidden shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 sm:inline-flex">
                         Sisa {product.stock}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 line-clamp-2 flex-1 text-sm text-stone-500">
+                  <p className="mt-1 hidden text-sm text-stone-500 sm:line-clamp-2">
                     {product.description}
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <div>
-                      <span className="block text-base font-bold text-sagumi-700">
+                  <div className="mt-1.5 flex flex-1 flex-col justify-between gap-2 sm:mt-auto sm:flex-none sm:flex-row sm:items-start sm:justify-between sm:pt-4">
+                    <div className="sm:min-h-[40px]">
+                      <span className="block text-sm font-bold text-sagumi-700 sm:text-base">
                         {formatRupiah(product.price)}
                       </span>
                       {hasNumericStock ? (
                         <span
-                          className={`text-xs ${
+                          className={`block text-[11px] sm:text-xs ${
                             isOutOfStock ? 'font-medium text-red-600' : 'text-stone-400'
                           }`}
                         >
@@ -157,16 +167,19 @@ export default function CatalogPage() {
                         </span>
                       ) : (
                         isOutOfStock && (
-                          <span className="text-xs font-medium text-red-600">Tidak tersedia</span>
+                          <span className="block text-[11px] font-medium text-red-600 sm:text-xs">
+                            Tidak tersedia
+                          </span>
                         )
                       )}
                     </div>
                     <Button
-                      size="sm"
+                      size="xs"
                       disabled={isOutOfStock || reachedCartLimit}
                       onClick={() => addItem(product, 1)}
+                      className="w-full sm:w-auto"
                     >
-                      {!isOutOfStock && !reachedCartLimit && <Plus className="h-4 w-4" />}
+                      {!isOutOfStock && !reachedCartLimit && <Plus className="h-3.5 w-3.5" />}
                       <span>
                         {isOutOfStock ? 'Habis' : reachedCartLimit ? 'Maks. Stok' : 'Tambah'}
                       </span>
