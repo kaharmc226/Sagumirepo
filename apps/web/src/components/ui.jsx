@@ -70,13 +70,13 @@ const STATUS_STYLES = {
   DIBATALKAN: 'bg-red-100 text-red-800 border-red-200',
 };
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, label }) {
   const style = STATUS_STYLES[status] || 'bg-stone-100 text-stone-700 border-stone-200';
   return (
     <span
       className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${style}`}
     >
-      {status.replaceAll('_', ' ')}
+      {label || status.replaceAll('_', ' ')}
     </span>
   );
 }

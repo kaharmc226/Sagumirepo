@@ -1,7 +1,7 @@
 # Panduan Penggunaan Dashboard Owner — Sagumi
 
 > Panduan praktis untuk **Owner UMKM Sagumi (Ibu Hajar)** mengelola pesanan masuk, notifikasi HP, katalog & stok produk, serta laporan penjualan.
-> Anda juga bisa membuka ringkasan panduan ini kapan saja langsung dari dalam dashboard melalui tombol **`Panduan`** di bagian atas halaman.
+> Anda juga bisa membuka ringkasan panduan ini kapan saja langsung dari dalam dashboard melalui tombol **`Panduan`** di menu **☰** (pojok kanan atas).
 
 ---
 
@@ -38,7 +38,7 @@ Agar HP langsung berbunyi & menampilkan pemberitahuan saat ada pembeli memesan (
 3. Tekan tombol **`Tes`** untuk memastikan pemberitahuan uji langsung muncul di layar HP Anda.
 4. Saat pesanan baru masuk nanti, ketuk pemberitahuan tersebut untuk langsung membuka daftar **`Menunggu Konfirmasi`**.
 
-> **Tips Keamanan Perangkat Bersama:** Jika Anda meminjam komputer atau HP orang lain untuk membuka dashboard, tekan **`Matikan`** pada notifikasi dan tekan **`Keluar`** setelah selesai agar notifikasi pesanan tidak terus masuk ke perangkat tersebut.
+> **Tips Keamanan Perangkat Bersama:** Jika Anda meminjam komputer atau HP orang lain untuk membuka dashboard, tekan **`Matikan`** pada notifikasi dan tekan **`Keluar`** (di menu **☰** pojok kanan atas) setelah selesai agar notifikasi pesanan tidak terus masuk ke perangkat tersebut.
 
 ---
 
