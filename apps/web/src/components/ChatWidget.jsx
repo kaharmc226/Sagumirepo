@@ -263,12 +263,12 @@ export default function ChatWidget() {
   return (
     <div className="fixed bottom-4 right-4 z-40">
       {open ? (
-        <div className="flex h-[min(30rem,calc(100vh-5.5rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl">
+        <div className="flex h-[min(30rem,calc(100dvh-5.5rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl">
           <div className="flex items-center justify-between bg-sagumi-600 px-4 py-3 text-white">
             <div>
               <p className="text-sm font-semibold">Asisten Sagumi</p>
               {aiStatus === 'warming' ? (
-                <p className="flex items-center gap-1.5 text-[11px] text-sagumi-100">
+                <p className="flex items-center gap-1.5 text-xs text-sagumi-100">
                   <span
                     className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300"
                     aria-hidden="true"
@@ -276,7 +276,7 @@ export default function ChatWidget() {
                   <span>Menyiapkan Asisten AI...</span>
                 </p>
               ) : aiStatus === 'ready' ? (
-                <p className="flex items-center gap-1.5 text-[11px] text-sagumi-100">
+                <p className="flex items-center gap-1.5 text-xs text-sagumi-100">
                   <span
                     className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-300"
                     aria-hidden="true"
@@ -284,7 +284,7 @@ export default function ChatWidget() {
                   <span>Siap membantu · Online</span>
                 </p>
               ) : (
-                <p className="text-[11px] text-sagumi-100">Tanya produk, harga &amp; cara pesan</p>
+                <p className="text-xs text-sagumi-100">Tanya produk, harga &amp; cara pesan</p>
               )}
             </div>
             <div className="flex items-center gap-1">
@@ -294,7 +294,7 @@ export default function ChatWidget() {
                 disabled={isLoading}
                 aria-label="Mulai percakapan baru"
                 title="Mulai percakapan baru"
-                className="rounded p-1 hover:bg-sagumi-700 disabled:opacity-50"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-sagumi-700 disabled:opacity-50"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
@@ -302,7 +302,7 @@ export default function ChatWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Tutup chat"
-                className="rounded p-1 hover:bg-sagumi-700"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-sagumi-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -325,7 +325,7 @@ export default function ChatWidget() {
                   {m.text}
                 </div>
                 {m.role === 'assistant' && m.intent === 'keluhan' && (
-                  <span className="mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                  <span className="mt-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
                     Bantuan langsung Owner
                   </span>
                 )}
@@ -357,7 +357,7 @@ export default function ChatWidget() {
                     <button
                       type="button"
                       onClick={() => sendText(failedRequest.text, { isRetry: true })}
-                      className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-amber-700"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700"
                     >
                       <RefreshCw className="h-3 w-3" />
                       <span>Kirim Ulang</span>
@@ -378,7 +378,7 @@ export default function ChatWidget() {
                   type="button"
                   disabled={isLoading}
                   onClick={() => sendText(q)}
-                  className="rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-stone-600 hover:border-sagumi-300 hover:text-sagumi-700 disabled:opacity-50"
+                  className="min-h-[36px] rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 hover:border-sagumi-300 hover:text-sagumi-700 disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -387,20 +387,20 @@ export default function ChatWidget() {
           )}
 
           <form onSubmit={handleSubmit} className="border-t border-stone-200 p-2.5">
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={MAX_MESSAGE_LENGTH}
                 disabled={isLoading}
                 placeholder="Tanya harga atau cara pesan..."
-                className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:border-sagumi-500 focus:outline-none disabled:bg-stone-50"
+                className="min-h-[44px] flex-1 rounded-lg border border-stone-300 px-3 py-2 text-base focus:border-sagumi-500 focus:outline-none disabled:bg-stone-50 sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
                 aria-label="Kirim"
-                className="rounded-lg bg-sagumi-600 p-2 text-white hover:bg-sagumi-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-sagumi-600 text-white hover:bg-sagumi-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
               </button>

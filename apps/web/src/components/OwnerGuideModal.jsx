@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BarChart3,
   BellRing,
@@ -99,7 +100,7 @@ export default function OwnerGuideModal({ open, onClose }) {
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4"
       onClick={onClose}
@@ -129,7 +130,7 @@ export default function OwnerGuideModal({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Tutup panduan"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -174,7 +175,7 @@ export default function OwnerGuideModal({ open, onClose }) {
                         {section.badges.map((badge) => (
                           <span
                             key={badge.label}
-                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${badge.cls}`}
                           >
                             {badge.label}
                           </span>
@@ -194,7 +195,8 @@ export default function OwnerGuideModal({ open, onClose }) {
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

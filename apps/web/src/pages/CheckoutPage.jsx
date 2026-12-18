@@ -201,14 +201,14 @@ export default function CheckoutPage() {
           Simpan ID Referensi berikut untuk melacak status pesanan Anda di antrian FIFO Sagumi:
         </p>
         <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-sagumi-50 px-4 py-3">
-          <span className="font-mono text-lg font-bold text-sagumi-800">
+          <span className="break-all font-mono text-base font-bold text-sagumi-800 sm:text-lg">
             {submittedOrder.reference_code}
           </span>
           <button
             type="button"
             onClick={copyReference}
             aria-label="Salin kode"
-            className="rounded-lg p-1.5 text-sagumi-700 hover:bg-sagumi-100"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sagumi-700 hover:bg-sagumi-100"
           >
             <Copy className="h-4 w-4" />
           </button>
@@ -221,9 +221,9 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={copyOrderSummary}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-sagumi-700 hover:underline"
+                className="inline-flex min-h-[36px] items-center gap-1 px-1.5 text-xs font-medium text-sagumi-700 hover:underline"
               >
-                <ClipboardCopy className="h-3 w-3" />
+                <ClipboardCopy className="h-3.5 w-3.5" />
                 <span>Salin Rincian</span>
               </button>
             </div>
@@ -251,12 +251,14 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
-            <Button>Lacak Pesanan</Button>
+            <Button className="w-full sm:w-auto">Lacak Pesanan</Button>
           </Link>
           <Link to="/">
-            <Button variant="outline">Kembali ke Katalog</Button>
+            <Button variant="outline" className="w-full sm:w-auto">
+              Kembali ke Katalog
+            </Button>
           </Link>
         </div>
       </Card>
@@ -295,6 +297,8 @@ export default function CheckoutPage() {
               <Input
                 id="customer-phone"
                 name="customer_phone"
+                type="tel"
+                inputMode="tel"
                 autoComplete="tel"
                 label="Nomor WhatsApp / HP"
                 required
@@ -327,16 +331,19 @@ export default function CheckoutPage() {
             />
 
             <div className="space-y-2 border-t border-stone-100 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-stone-700">
-                  Bukti Transfer (JPG/PNG/WebP, maks 4 MB)
-                </span>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="block text-sm font-medium text-stone-700">Bukti Transfer</span>
+                  <span className="text-xs text-stone-500">
+                    Format JPG, PNG, atau WebP · maks. 4 MB
+                  </span>
+                </div>
                 {file && (
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={handleRemoveFile}
-                    className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline disabled:opacity-50"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus</span>
@@ -363,7 +370,9 @@ export default function CheckoutPage() {
                     <span>Klik untuk memilih foto bukti transfer</span>
                   </>
                 )}
-                {file && <span className="text-xs text-stone-500">{file.name}</span>}
+                {file && (
+                  <span className="max-w-full truncate text-xs text-stone-600">{file.name}</span>
+                )}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -433,17 +442,21 @@ export default function CheckoutPage() {
                       <button
                         type="button"
                         disabled={isSubmitting}
+                        aria-label={`Kurangi jumlah ${item.name}`}
                         onClick={() => updateQty(item.id, item.qty - 1)}
-                        className="h-7 w-7 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-100 disabled:opacity-50"
                       >
                         -
                       </button>
-                      <span className="min-w-[2rem] text-center text-xs tabular-nums">{item.qty}</span>
+                      <span className="min-w-[2rem] text-center text-sm font-medium tabular-nums">
+                        {item.qty}
+                      </span>
                       <button
                         type="button"
                         disabled={isSubmitting || atStockLimit}
+                        aria-label={`Tambah jumlah ${item.name}`}
                         onClick={() => updateQty(item.id, item.qty + 1)}
-                        className="h-7 w-7 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         +
                       </button>
