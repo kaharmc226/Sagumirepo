@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    branch: dev
+    branch: main
     buildCommand: npm ci --workspace=@sagumi/api --omit=dev
     startCommand: npm run start:api
     healthCheckPath: /api/v1/health
@@ -60,7 +60,7 @@ services:
     runtime: python
     region: singapore
     plan: free
-    branch: dev
+    branch: main
     rootDir: services/ai
     buildCommand: pip install -r requirements.txt && python -m training.train_intent --mode tune
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT

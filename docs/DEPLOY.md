@@ -1,6 +1,6 @@
-# Staging Deployment Guide — Sagumi (`OPS-10`)
+# Production Deployment Guide — Sagumi (`OPS-10` / `OPS-12`)
 
-This guide sets up **staging auto-deploys from the `dev` branch** across:
+This guide sets up **production auto-deploys from the `main` branch** (with `dev` serving as Vercel Preview deployments) across:
 - **Render (Blueprint):** `sagumi-api-staging` (`apps/api`) and `sagumi-ai-staging` (`services/ai`) via [`render.yaml`](../render.yaml)
 - **Vercel:** `apps/web` via [`apps/web/vercel.json`](../apps/web/vercel.json)
 - **Supabase:** Already provisioned (PostgreSQL + private `payment-proofs` bucket)
@@ -9,17 +9,19 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 
 ## 1. Prerequisites
 
-1. Merge the branch containing `render.yaml` and `apps/web/vercel.json` into **`dev`** on GitHub (`kaharmc226/Sagumirepo`).
-2. Confirm your Supabase project already has [`apps/api/db/schema.sql`](../apps/api/db/schema.sql) (plus migrations in `apps/api/db/migrations/`, e.g. `002_add_owner_push_subscriptions.sql`), [`apps/api/db/seed.sql`](../apps/api/db/seed.sql), and the private `payment-proofs` bucket set up (see [SETUP.md](SETUP.md)).
+1. Merge the release branch (`dev`, containing `render.yaml` and `apps/web/vercel.json`) into **`main`** on GitHub (`kaharmc226/Sagumirepo`).
+2. Confirm your Supabase project already has [`apps/api/db/schema.sql`](../apps/api/db/schema.sql) (plus all migrations in `apps/api/db/migrations/` `001`–`003`, e.g. `002_add_owner_push_subscriptions.sql` and `003_allow_unlimited_product_stock.sql`), [`apps/api/db/seed.sql`](../apps/api/db/seed.sql), and the private `payment-proofs` bucket set up (see [SETUP.md](SETUP.md)).
 
 ---
 
 ## 2. Deploy API + AI on Render (Blueprint)
 
-1. In Render, create a **Project** (e.g. `Sagumi`) with a `staging` environment (or move the two services into the project right after Blueprint creation).
-2. Click **New + → Blueprint**, connect `kaharmc226/Sagumirepo`, select branch **`dev`**, and apply [`render.yaml`](../render.yaml). This creates:
+1. In Render, create a **Project** (e.g. `Sagumi`) with a `production` (or existing `staging`) environment (or move the two services into the project right after Blueprint creation).
+2. Click **New + → Blueprint**, connect `kaharmc226/Sagumirepo`, select branch **`main`**, and apply [`render.yaml`](../render.yaml). This creates:
    - `sagumi-api-staging`
    - `sagumi-ai-staging`
+
+   > **Note:** If migrating existing staging services from `dev` to `main`, change the Blueprint/service branch to `main` in Render Settings after merging `dev` → `main` (keep the existing service `name` values unless intentionally creating new Render services with new `*.onrender.com` URLs).
 3. Fill in the prompted `sync: false` environment variables:
    - **`sagumi-ai-staging`:**
      - `GEMINI_API_KEY` *(optional for first boot—chat falls back to local FAQ retrieval if left blank)*
@@ -45,18 +47,20 @@ This guide sets up **staging auto-deploys from the `dev` branch** across:
 2. Set **Root Directory** to `apps/web` (Vercel automatically detects Vite, npm workspaces, and `apps/web/vercel.json`).
 3. Add environment variable:
    - `VITE_API_BASE_URL` = `https://<sagumi-api-staging-url>/api/v1` *(no trailing slash)*
+   - `VITE_OWNER_WHATSAPP` *(optional; Owner WhatsApp number in international format without `+`, e.g. `628...`)*
 4. Deploy, and copy the resulting `https://<project>.vercel.app` URL.
-5. Go to **Project Settings → Git → Production Branch** and set it to **`dev`** during the development phase (switch back to `main` in Sprint 4 / `OPS-12`).
+5. Go to **Project Settings → Git → Production Branch** and set it to **`main`** (`OPS-12`); `dev` automatically deploys as Preview deployments. To change the public web URL, edit or add a domain under **Project Settings → Domains** (no new Vercel project needed).
 
 ---
 
 ## 4. Final CORS Wiring
 
 1. Go back to **Render → `sagumi-api-staging` → Environment**.
-2. Update `CORS_ORIGIN` to:
+2. Update `CORS_ORIGIN` to lock it to the exact production Vercel domain (no trailing slash):
    ```text
-   https://<project>.vercel.app,http://localhost:5173
+   https://<project>.vercel.app
    ```
+   *(Add `,http://localhost:5173` only temporarily during local testing against the hosted API, and remove it for production hardening `BE-10`.)*
 3. Save changes (Render will automatically redeploy `sagumi-api-staging`).
 
 ---
@@ -86,7 +90,7 @@ To eliminate Render's 30–50s cold-start on the FastAPI AI service while keepin
 1. **Create a dedicated GCP Project** (e.g., `sagumi-ai-prod`) and link your Billing Account.
 2. **Set a Budget Alert (\$1)** under **Billing → Budgets & alerts** filtered to the Sagumi project (50%, 90%, 100% email alerts).
 3. **Choose a Tier-1 nearby region** (`asia-southeast3` Bangkok or `asia-southeast4` Kuala Lumpur) for optimal Always Free allowance and low latency to Indonesia.
-4. **Deploy from `services/ai/`** using [`services/ai/Dockerfile`](../services/ai/Dockerfile) with hard cost-control limits (`min-instances=0` scale-to-zero, `max-instances=2`, `512Mi` RAM, request-based CPU throttling):
+4. **Deploy from `services/ai/` on the `main` branch** (`git checkout main` before running `gcloud run deploy`, or point the Cloud Build trigger branch to `main`) using [`services/ai/Dockerfile`](../services/ai/Dockerfile) with hard cost-control limits (`min-instances=0` scale-to-zero, `max-instances=2`, `512Mi` RAM, request-based CPU throttling):
    ```bash
    gcloud run deploy sagumi-ai \
      --source ./services/ai \
