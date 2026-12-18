@@ -102,7 +102,7 @@
 | `[ ]` | `QA-04` | Uji relevansi chatbot + refusal | Al-Fath | `AI-09` | [View](#qa-04) |
 | `[ ]` | `QA-05` | Verifikasi angka analytics/forecast vs DB | Rezki / Fatih | `FE-09` | [View](#qa-05) |
 | `[x]` | `BE-10` | Hardening: rate limit chat, validasi tambahan, CORS produksi | Kahar | `QA-02` | [View](#be-10) |
-| `[ ]` | `OPS-12` | Deploy final + env produksi | Kahar | `QA-01` | [View](#ops-12) |
+| `[x]` | `OPS-12` | Deploy final + env produksi | Kahar | `QA-01` | [View](#ops-12) |
 | `[x]` | `OPS-13` | README lengkap (arsitektur, API, model, data, sumber, design rationale) | Kahar (koord.) | All | [View](#ops-13) |
 | `[x]` | `OPS-14` | Panduan / video tutorial penggunaan produk (User Guide Owner, target 16 Des) | Annisa | `FE-08` | [View](#ops-14) |
 | `[ ]` | `OPS-19` | Slide presentasi akhir (target H-5: 15 Des) | Semua | `OPS-12` | [View](#ops-19) |
@@ -136,7 +136,7 @@
 | `[x]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
 | `[ ]` | `BE-13` | Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok | Kahar | `BE-11` | [View](#be-13) |
 | `[ ]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
-| `[ ]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
+| `[x]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
 | `[ ]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
 
 ---
@@ -559,7 +559,7 @@
 - **Task:** Uji input invalid, upload salah, AI & DS down
 - **PIC:** Kahar / Annisa | **Depends:** `QA-01`
 - **Langkah inti:**
-  - Uji negative case: form checkout kosong/qty 0, upload file > 5 MB atau non-gambar, kode tracking salah, akses `/admin` tanpa login, dan transisi status ilegal.
+  - Uji negative case: form checkout kosong/qty 0, upload file > 4 MB atau non-gambar, kode tracking salah, akses `/admin` tanpa login, dan transisi status ilegal.
   - Simulasikan service FastAPI/Gemini mati untuk memastikan Express mengembalikan `503 AI_SERVICE_UNAVAILABLE` dan web tetap stabil menampilkan pesan fallback.
   - Uji kegagalan endpoint **DS/forecast** (`GET /api/v1/admin/analytics/stock-forecast` error/`503`) untuk memastikan halaman analytics menampilkan pesan yang jelas tanpa merusak kartu KPI atau grafik lainnya.
 - **DoD & Cara cek:** Tidak ada crash/layar putih pada semua skenario kegagalan aplikasi, Gen AI, maupun DS, dan pesan error mudah dipahami pengguna.
