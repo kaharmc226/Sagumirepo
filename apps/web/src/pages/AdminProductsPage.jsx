@@ -472,30 +472,26 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">Produk & Stok</h1>
-          <p className="text-sm text-stone-600">
-            Atur sisa stok, harga jual, dan status tampil varian keripik di katalog.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-stone-900">Produk &amp; Stok</h1>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            disabled={loading}
+            aria-label="Segarkan daftar produk"
+            title="Segarkan daftar produk"
+            className="h-9 min-h-[36px] w-9 shrink-0 px-0 sm:w-auto sm:px-3"
             onClick={loadProducts}
-            className="min-h-[40px]"
           >
-            <RefreshCw className="h-4 w-4" />
-            <span>Segarkan</span>
-          </Button>
-          <Button type="button" size="sm" onClick={openAddModal} className="min-h-[40px]">
-            <Plus className="h-4 w-4" />
-            <span>Tambah Produk</span>
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Segarkan</span>
           </Button>
         </div>
+        <p className="text-sm text-stone-600">
+          Atur sisa stok, harga jual, dan status tampil varian keripik di katalog.
+        </p>
       </div>
 
       <Card className="space-y-3 p-4">
@@ -603,20 +599,22 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                <div className="flex flex-nowrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
                   {hasNumericStock(product) ? (
-                    <div className="flex items-center gap-1.5">
-                      <span className="mr-1 text-xs font-medium text-stone-500">Stok:</span>
+                    <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+                      <span className="mr-0.5 hidden text-xs font-medium text-stone-500 min-[390px]:inline">
+                        Stok:
+                      </span>
                       <button
                         type="button"
                         disabled={isBusy || product.stock <= 0}
                         onClick={() => handleQuickStockDelta(product, -1)}
                         aria-label={`Kurangi stok ${product.name}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
                       >
-                        <Minus className="h-4 w-4" />
+                        <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
-                      <span className="min-w-[3.25rem] text-center text-sm font-bold text-stone-900">
+                      <span className="min-w-[2.75rem] text-center text-xs font-bold tabular-nums text-stone-900 sm:min-w-[3.25rem] sm:text-sm">
                         {isBusy ? (
                           <Loader2 className="mx-auto h-4 w-4 animate-spin text-sagumi-600" />
                         ) : (
@@ -628,23 +626,24 @@ export default function AdminProductsPage() {
                         disabled={isBusy}
                         onClick={() => handleQuickStockDelta(product, 1)}
                         aria-label={`Tambah stok ${product.name}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
                     </div>
                   ) : (
-                    <div className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-800">
-                      Mode: Dibuat sesuai pesanan
+                    <div className="inline-flex h-8 min-w-0 items-center truncate rounded-lg bg-sky-50 px-2.5 text-xs font-medium text-sky-800 sm:h-9 sm:px-3">
+                      <span className="truncate sm:hidden">Sesuai pesanan</span>
+                      <span className="hidden truncate sm:inline">Mode: Dibuat sesuai pesanan</span>
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleToggleAvailability(product)}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors disabled:opacity-50 sm:h-9 sm:px-2.5 ${
                         product.is_available
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                           : 'border-stone-300 bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -660,7 +659,7 @@ export default function AdminProductsPage() {
                       size="sm"
                       disabled={isBusy}
                       onClick={() => openEditModal(product)}
-                      className="min-h-[40px]"
+                      className="h-8 min-h-[32px] shrink-0 px-2.5 py-0 text-xs sm:h-9 sm:min-h-[36px] sm:px-3"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>Edit</span>
@@ -672,6 +671,13 @@ export default function AdminProductsPage() {
           })}
         </div>
       )}
+
+      <div className="flex justify-center pt-1">
+        <Button type="button" size="md" onClick={openAddModal} className="px-6">
+          <Plus className="h-4 w-4" />
+          <span>Tambah Produk</span>
+        </Button>
+      </div>
 
       {modalOpen &&
         createPortal(

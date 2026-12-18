@@ -362,37 +362,42 @@ export default function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
           <h1 className="text-2xl font-bold text-stone-900">Laporan Penjualan</h1>
-          <p className="text-sm text-stone-500">
-            Pantau perkembangan usaha Sagumi. Pesanan yang dibatalkan tidak dihitung dalam laporan ini.
-          </p>
+          {activeTab === 'sales' ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading || Boolean(customDateError)}
+              aria-label="Perbarui laporan penjualan"
+              title="Perbarui laporan penjualan"
+              className="h-9 min-h-[36px] w-9 shrink-0 px-0 sm:w-auto sm:px-3"
+              onClick={loadAnalytics}
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Perbarui</span>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={forecastLoading}
+              aria-label="Perbarui perkiraan stok"
+              title="Perbarui perkiraan stok"
+              className="h-9 min-h-[36px] w-9 shrink-0 px-0 sm:w-auto sm:px-3"
+              onClick={loadForecast}
+            >
+              <RefreshCw className={`h-4 w-4 ${forecastLoading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Perbarui</span>
+            </Button>
+          )}
         </div>
-
-        {activeTab === 'sales' ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={loading || Boolean(customDateError)}
-            onClick={loadAnalytics}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Perbarui</span>
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={forecastLoading}
-            onClick={loadForecast}
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${forecastLoading ? 'animate-spin' : ''}`} />
-            <span>Perbarui</span>
-          </Button>
-        )}
+        <p className="text-sm text-stone-600">
+          Pantau perkembangan usaha Sagumi. Pesanan yang dibatalkan tidak dihitung dalam laporan ini.
+        </p>
       </div>
 
       <div className="flex w-full rounded-xl border border-stone-200 bg-stone-100/80 p-1 sm:inline-flex sm:w-auto">
@@ -690,47 +695,61 @@ export default function AdminAnalyticsPage() {
       ) : (
         <>
           <Card className="space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {PERIOD_OPTIONS.map((opt) => (
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                {PERIOD_OPTIONS.filter((opt) => opt.id !== 'custom').map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setPeriodMode(opt.id)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                       periodMode === opt.id
                         ? 'bg-sagumi-600 text-white shadow-sm'
                         : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
                     }`}
                   >
-                    {opt.id === 'custom' && <Calendar className="h-3.5 w-3.5" />}
                     <span>{opt.label}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="w-full sm:w-auto">
-                <label htmlFor="analytics-product-filter" className="sr-only">
-                  Filter Produk
-                </label>
-                <select
-                  id="analytics-product-filter"
-                  value={selectedProduct}
-                  onChange={(e) => setSelectedProduct(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:min-w-[210px] sm:py-1.5 sm:text-sm"
+              <div className="flex items-center gap-2 sm:flex-1 sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => setPeriodMode('custom')}
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    periodMode === 'custom'
+                      ? 'bg-sagumi-600 text-white shadow-sm'
+                      : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                  }`}
                 >
-                  <option value="all">Semua Produk</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Pilih Tanggal</span>
+                </button>
+
+                <div className="min-w-0 flex-1 sm:flex-initial">
+                  <label htmlFor="analytics-product-filter" className="sr-only">
+                    Filter Produk
+                  </label>
+                  <select
+                    id="analytics-product-filter"
+                    value={selectedProduct}
+                    onChange={(e) => setSelectedProduct(e.target.value)}
+                    className="min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:min-w-[210px] sm:py-1.5 sm:text-sm"
+                  >
+                    <option value="all">Semua Produk</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
             {periodMode === 'custom' && (
-              <div className="flex flex-wrap items-end gap-3 border-t border-stone-100 pt-3">
+              <div className="grid grid-cols-2 gap-2.5 border-t border-stone-100 pt-3 sm:flex sm:flex-wrap sm:items-end sm:gap-3">
                 <label className="block space-y-1">
                   <span className="text-xs font-medium text-stone-600">Dari Tanggal</span>
                   <input
@@ -738,7 +757,7 @@ export default function AdminAnalyticsPage() {
                     value={customStartDate}
                     max={shiftUtcDays(0)}
                     onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="block min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:py-1.5 sm:text-sm"
+                    className="block min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:w-auto sm:py-1.5 sm:text-sm"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -748,10 +767,12 @@ export default function AdminAnalyticsPage() {
                     value={customEndDate}
                     max={shiftUtcDays(0)}
                     onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="block min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:py-1.5 sm:text-sm"
+                    className="block min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:w-auto sm:py-1.5 sm:text-sm"
                   />
                 </label>
-                {customDateError && <p className="text-xs text-red-600">{customDateError}</p>}
+                {customDateError && (
+                  <p className="col-span-2 text-xs text-red-600 sm:col-span-1">{customDateError}</p>
+                )}
               </div>
             )}
           </Card>
