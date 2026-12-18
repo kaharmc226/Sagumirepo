@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Search, Sparkles } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { api, formatRupiah } from '../lib/api';
 import { MOCK_PRODUCTS } from '../lib/mockData';
 import { useCart } from '../lib/CartContext';
+import CatalogPromoBanner from '../components/CatalogPromoBanner';
 import { Button, Card, Loader } from '../components/ui';
 
 export default function CatalogPage() {
@@ -44,19 +45,24 @@ export default function CatalogPage() {
     );
   }, [products, search]);
 
+  const promoSlides = useMemo(() => {
+    const promoImage = products.find((p) => p.image_url)?.image_url || null;
+    return [
+      {
+        id: 'default-promo',
+        badge: 'Oleh-Oleh Khas Kendari',
+        title: 'Cemilan Sagu Asli Sagumi',
+        description:
+          'Renyah, higienis, dan diproses segar sesuai urutan pesanan. Pesan online dan lacak status pesanan kapan saja.',
+        imageUrl: promoImage,
+        imageAlt: 'Produk cemilan sagu khas Sagumi',
+      },
+    ];
+  }, [products]);
+
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-r from-sagumi-800 via-sagumi-700 to-sagumi-500 p-6 text-white shadow-sm sm:p-8">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Oleh-Oleh Khas Kendari</span>
-        </div>
-        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">Cemilan Sagu Asli Sagumi</h1>
-        <p className="mt-1.5 max-w-xl text-sm text-sagumi-50">
-          Renyah, higienis, dan diproses sesuai urutan antrian (FIFO). Pesan online, unggah bukti
-          transfer, dan lacak status pesanan kapan saja.
-        </p>
-      </section>
+      <CatalogPromoBanner slides={promoSlides} />
 
       {usingMock && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
