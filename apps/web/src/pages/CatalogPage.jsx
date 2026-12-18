@@ -143,18 +143,18 @@ export default function CatalogPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 hidden flex-1 text-sm text-stone-500 sm:line-clamp-2 sm:block">
+                  <p className="mt-1 hidden text-sm text-stone-500 sm:line-clamp-2">
                     {product.description}
                   </p>
 
-                  <div className="mt-auto flex flex-col gap-1.5 pt-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pt-0">
-                    <div>
+                  <div className="mt-1.5 flex flex-1 flex-col justify-between gap-2 sm:mt-auto sm:flex-none sm:flex-row sm:items-start sm:justify-between sm:pt-4">
+                    <div className="sm:min-h-[40px]">
                       <span className="block text-sm font-bold text-sagumi-700 sm:text-base">
                         {formatRupiah(product.price)}
                       </span>
                       {hasNumericStock ? (
                         <span
-                          className={`text-[11px] sm:text-xs ${
+                          className={`block text-[11px] sm:text-xs ${
                             isOutOfStock ? 'font-medium text-red-600' : 'text-stone-400'
                           }`}
                         >
@@ -162,7 +162,7 @@ export default function CatalogPage() {
                         </span>
                       ) : (
                         isOutOfStock && (
-                          <span className="text-[11px] font-medium text-red-600 sm:text-xs">
+                          <span className="block text-[11px] font-medium text-red-600 sm:text-xs">
                             Tidak tersedia
                           </span>
                         )
