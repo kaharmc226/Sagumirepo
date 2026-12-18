@@ -119,7 +119,7 @@ export default function AdminLayout() {
   }
 
   const tabClass = ({ isActive }) =>
-    `inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-[40px] ${
       isActive
         ? 'bg-sagumi-600 text-white shadow-sm'
         : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
@@ -127,25 +127,31 @@ export default function AdminLayout() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <NavLink to="/admin" end className={tabClass}>
-            <ClipboardList className="h-4 w-4" />
-            <span>Antrian Pesanan</span>
-          </NavLink>
-          <NavLink to="/admin/products" className={tabClass}>
-            <Package className="h-4 w-4" />
-            <span>Produk & Stok</span>
-          </NavLink>
-          <NavLink to="/admin/analytics" className={tabClass}>
-            <BarChart3 className="h-4 w-4" />
-            <span>Laporan Penjualan</span>
-          </NavLink>
+      <div className="flex flex-col gap-2.5 border-b border-stone-200 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="relative min-w-0">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:pr-0">
+            <NavLink to="/admin" end className={tabClass}>
+              <ClipboardList className="h-4 w-4" />
+              <span>Antrian Pesanan</span>
+            </NavLink>
+            <NavLink to="/admin/products" className={tabClass}>
+              <Package className="h-4 w-4" />
+              <span>Produk & Stok</span>
+            </NavLink>
+            <NavLink to="/admin/analytics" className={tabClass}>
+              <BarChart3 className="h-4 w-4" />
+              <span>Laporan Penjualan</span>
+            </NavLink>
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-stone-50 to-transparent sm:hidden"
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {owner?.email && (
-            <span className="rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800">
+            <span className="hidden rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800 no-underline sm:inline-flex">
               {owner.email}
             </span>
           )}

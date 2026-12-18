@@ -99,7 +99,7 @@ function SalesTooltip({ active, payload }) {
   if (!point) return null;
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs shadow-lg">
+    <div className="max-w-[210px] rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs shadow-lg sm:max-w-none sm:px-3.5 sm:py-2.5">
       <p className="font-semibold text-stone-900">{formatFullDateId(point.date)}</p>
       <div className="mt-1.5 space-y-1 text-stone-600">
         <p className="flex items-center justify-between gap-4">
@@ -126,9 +126,9 @@ const PERIOD_OPTIONS = [
 ];
 
 const FORECAST_HORIZON_OPTIONS = [
-  { days: 7, label: '7 Hari ke Depan' },
-  { days: 14, label: '14 Hari ke Depan' },
-  { days: 30, label: '30 Hari ke Depan' },
+  { days: 7, label: '7 Hari' },
+  { days: 14, label: '14 Hari' },
+  { days: 30, label: '30 Hari' },
 ];
 
 const FORECAST_EVENT_OPTIONS = [
@@ -395,11 +395,11 @@ export default function AdminAnalyticsPage() {
         )}
       </div>
 
-      <div className="inline-flex rounded-xl border border-stone-200 bg-stone-100/80 p-1">
+      <div className="flex w-full rounded-xl border border-stone-200 bg-stone-100/80 p-1 sm:inline-flex sm:w-auto">
         <button
           type="button"
           onClick={() => setActiveTab('sales')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-[38px] sm:flex-initial sm:py-1.5 ${
             activeTab === 'sales'
               ? 'bg-white text-stone-900 shadow-sm'
               : 'text-stone-600 hover:text-stone-900'
@@ -411,7 +411,7 @@ export default function AdminAnalyticsPage() {
         <button
           type="button"
           onClick={() => setActiveTab('forecast')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-[38px] sm:flex-initial sm:py-1.5 ${
             activeTab === 'forecast'
               ? 'bg-white text-stone-900 shadow-sm'
               : 'text-stone-600 hover:text-stone-900'
@@ -425,16 +425,16 @@ export default function AdminAnalyticsPage() {
       {activeTab === 'forecast' ? (
         <div className="space-y-4">
           <Card className="space-y-4 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-stone-500">Rentang Perkiraan</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="w-full sm:w-auto">
+                <p className="text-xs font-medium text-stone-600">Rentang Perkiraan</p>
+                <div className="mt-1.5 grid grid-cols-3 gap-2 sm:inline-flex">
                   {FORECAST_HORIZON_OPTIONS.map((opt) => (
                     <button
                       key={opt.days}
                       type="button"
                       onClick={() => setForecastDays(opt.days)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      className={`inline-flex min-h-[40px] items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                         forecastDays === opt.days
                           ? 'bg-sagumi-600 text-white shadow-sm'
                           : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
@@ -449,7 +449,7 @@ export default function AdminAnalyticsPage() {
               <div className="w-full sm:w-auto">
                 <label
                   htmlFor="forecast-event-mode"
-                  className="block text-xs font-medium text-stone-500"
+                  className="block text-xs font-medium text-stone-600"
                 >
                   Simulasi Momen / Acara
                 </label>
@@ -457,7 +457,7 @@ export default function AdminAnalyticsPage() {
                   id="forecast-event-mode"
                   value={forecastEventMode}
                   onChange={(e) => setForecastEventMode(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-w-[230px]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:min-w-[230px] sm:py-1.5 sm:text-sm"
                 >
                   {FORECAST_EVENT_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -498,13 +498,13 @@ export default function AdminAnalyticsPage() {
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 <Card className="p-4">
-                  <p className="text-xs font-medium text-stone-500">
+                  <p className="text-xs font-medium text-stone-600">
                     Total Siapkan Stok ({forecastData.horizon_days} hari)
                   </p>
                   <p className="mt-1.5 text-2xl font-bold text-sagumi-700">
                     {forecastSummary.totalRecommended} bks
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">
+                  <p className="mt-0.5 text-xs text-stone-600">
                     {forecastSummary.totalEventExtra > 0
                       ? `Rutin ${forecastSummary.totalRoutine} + Event +${forecastSummary.totalEventExtra} + Cadangan ${forecastSummary.totalSafetyBuffer} bks`
                       : `Rutin ${forecastSummary.totalRoutine} bks + Cadangan aman ${forecastSummary.totalSafetyBuffer} bks (15%)`}
@@ -512,21 +512,21 @@ export default function AdminAnalyticsPage() {
                 </Card>
 
                 <Card className="p-4">
-                  <p className="text-xs font-medium text-stone-500">Perkiraan Terjual</p>
+                  <p className="text-xs font-medium text-stone-600">Perkiraan Terjual</p>
                   <p className="mt-1.5 text-2xl font-bold text-stone-900">
                     {forecastSummary.totalPredicted} bks
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">
+                  <p className="mt-0.5 text-xs text-stone-600">
                     Mulai {formatShortDateId(forecastData.start_date)} · {activeEventMeta.label}
                   </p>
                 </Card>
 
                 <Card className="p-4">
-                  <p className="text-xs font-medium text-stone-500">Prioritas Produksi Utama</p>
+                  <p className="text-xs font-medium text-stone-600">Prioritas Produksi Utama</p>
                   <p className="mt-1.5 truncate text-lg font-bold text-stone-900">
                     {forecastSummary.topItem?.product_name || '-'}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">
+                  <p className="mt-0.5 text-xs text-stone-600">
                     Disarankan {forecastSummary.topItem?.recommended_stock || 0} bks (
                     {forecastSummary.topItem?.avg_daily_sales || 0}/hari)
                   </p>
@@ -545,7 +545,7 @@ export default function AdminAnalyticsPage() {
                   </div>
                   <Link
                     to="/admin/products"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-sagumi-700 hover:underline"
+                    className="inline-flex min-h-[36px] items-center gap-1 py-1.5 text-xs font-medium text-sagumi-700 hover:underline"
                   >
                     <span>Atur Stok Produk</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -589,21 +589,21 @@ export default function AdminAnalyticsPage() {
                         key={item.product_id}
                         className="space-y-2 rounded-xl border border-stone-200 bg-stone-50/50 p-3.5"
                       >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
                             <p className="font-semibold text-stone-900">{item.product_name}</p>
-                            <p className="text-xs text-stone-500">
+                            <p className="text-xs text-stone-600">
                               Rata-rata {item.avg_daily_sales} bks/hari · Perkiraan laku{' '}
                               <strong className="text-stone-700">{item.predicted_demand} bks</strong>
                             </p>
                           </div>
 
-                          <div className="text-right">
+                          <div className="text-left sm:text-right">
                             <span className="inline-flex items-center rounded-lg bg-sagumi-100 px-2.5 py-1 text-xs font-bold text-sagumi-800">
                               Siapkan {item.recommended_stock} bks
                             </span>
                             {baseline !== null && (
-                              <p className="mt-1 text-[11px] text-stone-500">
+                              <p className="mt-1 text-xs text-stone-600">
                                 Pola biasa: {baseline} bks
                                 {forecastEventMode !== 'normal' && diffVsBaseline !== null && diffVsBaseline !== 0 ? (
                                   <span
@@ -648,7 +648,7 @@ export default function AdminAnalyticsPage() {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px]">
+                        <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-xs">
                           <span className="inline-flex items-center gap-1 font-medium text-sagumi-800">
                             <span className="h-2 w-2 rounded-full bg-sagumi-600" />
                             <span>Rutin (Mitra &amp; Satuan): {item.routineQty} bks</span>
@@ -697,7 +697,7 @@ export default function AdminAnalyticsPage() {
                     key={opt.id}
                     type="button"
                     onClick={() => setPeriodMode(opt.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                       periodMode === opt.id
                         ? 'bg-sagumi-600 text-white shadow-sm'
                         : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
@@ -717,7 +717,7 @@ export default function AdminAnalyticsPage() {
                   id="analytics-product-filter"
                   value={selectedProduct}
                   onChange={(e) => setSelectedProduct(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-w-[210px]"
+                  className="min-h-[44px] w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:min-w-[210px] sm:py-1.5 sm:text-sm"
                 >
                   <option value="all">Semua Produk</option>
                   {products.map((p) => (
@@ -738,7 +738,7 @@ export default function AdminAnalyticsPage() {
                     value={customStartDate}
                     max={shiftUtcDays(0)}
                     onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="block rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none"
+                    className="block min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:py-1.5 sm:text-sm"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -748,7 +748,7 @@ export default function AdminAnalyticsPage() {
                     value={customEndDate}
                     max={shiftUtcDays(0)}
                     onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="block rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-800 focus:border-sagumi-500 focus:outline-none"
+                    className="block min-h-[44px] rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-800 focus:border-sagumi-500 focus:outline-none sm:min-h-[38px] sm:py-1.5 sm:text-sm"
                   />
                 </label>
                 {customDateError && <p className="text-xs text-red-600">{customDateError}</p>}
@@ -778,36 +778,36 @@ export default function AdminAnalyticsPage() {
             <>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 <Card className="p-4">
-                  <div className="flex items-center justify-between text-stone-500">
+                  <div className="flex items-center justify-between text-stone-600">
                     <span className="text-xs font-medium">Total Penjualan</span>
                     <Wallet className="h-4 w-4 text-sagumi-600" />
                   </div>
                   <p className="mt-1.5 text-xl font-bold text-sagumi-700 sm:text-2xl">
                     {formatRupiah(summary.total_revenue)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">Omzet bersih periode ini</p>
+                  <p className="mt-0.5 text-xs text-stone-600">Omzet bersih periode ini</p>
                 </Card>
 
                 <Card className="p-4">
-                  <div className="flex items-center justify-between text-stone-500">
+                  <div className="flex items-center justify-between text-stone-600">
                     <span className="text-xs font-medium">Jumlah Pesanan</span>
                     <ShoppingBag className="h-4 w-4 text-stone-500" />
                   </div>
                   <p className="mt-1.5 text-xl font-bold text-stone-900 sm:text-2xl">
                     {summary.total_orders}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">Pesanan aktif &amp; selesai</p>
+                  <p className="mt-0.5 text-xs text-stone-600">Pesanan aktif &amp; selesai</p>
                 </Card>
 
                 <Card className="p-4">
-                  <div className="flex items-center justify-between text-stone-500">
+                  <div className="flex items-center justify-between text-stone-600">
                     <span className="text-xs font-medium">Rata-rata Belanja</span>
                     <TrendingUp className="h-4 w-4 text-stone-500" />
                   </div>
                   <p className="mt-1.5 text-xl font-bold text-stone-900 sm:text-2xl">
                     {formatRupiah(summary.average_order_value)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-stone-500">Rata-rata per pesanan</p>
+                  <p className="mt-0.5 text-xs text-stone-600">Rata-rata per pesanan</p>
                 </Card>
 
                 <Card
@@ -815,7 +815,7 @@ export default function AdminAnalyticsPage() {
                     pendingCount > 0 ? 'border-amber-200 bg-amber-50/70' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between text-stone-500">
+                  <div className="flex items-center justify-between text-stone-600">
                     <span className="text-xs font-medium">Perlu Dicek</span>
                     <Package
                       className={`h-4 w-4 ${
@@ -832,7 +832,7 @@ export default function AdminAnalyticsPage() {
                   </p>
                   <Link
                     to="/admin?status=MENUNGGU_KONFIRMASI"
-                    className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-sagumi-700 hover:underline"
+                    className="mt-0.5 inline-flex min-h-[36px] items-center gap-1 py-1.5 text-xs font-medium text-sagumi-700 hover:underline"
                   >
                     <span>Lihat Antrian</span>
                     <ArrowRight className="h-3 w-3" />
@@ -886,7 +886,7 @@ export default function AdminAnalyticsPage() {
                       <button
                         type="button"
                         onClick={() => setChartMetric('total_revenue')}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                        className={`min-h-[40px] rounded-md px-3 py-1.5 font-medium transition-colors sm:min-h-[32px] sm:py-1 ${
                           chartMetric === 'total_revenue'
                             ? 'bg-white text-sagumi-700 shadow-sm'
                             : 'text-stone-600 hover:text-stone-900'
@@ -897,7 +897,7 @@ export default function AdminAnalyticsPage() {
                       <button
                         type="button"
                         onClick={() => setChartMetric('total_orders')}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                        className={`min-h-[40px] rounded-md px-3 py-1.5 font-medium transition-colors sm:min-h-[32px] sm:py-1 ${
                           chartMetric === 'total_orders'
                             ? 'bg-white text-sagumi-700 shadow-sm'
                             : 'text-stone-600 hover:text-stone-900'
@@ -915,13 +915,13 @@ export default function AdminAnalyticsPage() {
                           <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
                           <XAxis
                             dataKey="date"
-                            tick={{ fontSize: 11, fill: '#78716c' }}
+                            tick={{ fontSize: 12, fill: '#57534e' }}
                             tickFormatter={formatShortDateId}
                             minTickGap={18}
                           />
                           <YAxis
                             width={74}
-                            tick={{ fontSize: 11, fill: '#78716c' }}
+                            tick={{ fontSize: 12, fill: '#57534e' }}
                             allowDecimals={chartMetric !== 'total_orders'}
                             tickFormatter={(val) => formatYAxisTick(val, chartMetric)}
                           />

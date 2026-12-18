@@ -68,17 +68,17 @@ export default function CatalogPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-stone-900">Katalog Produk</h2>
-          <p className="text-xs text-stone-500">
-            {usingMock ? 'Mode mockup' : 'Terhubung ke Express API'} · {filteredProducts.length} produk
+          <p className="text-xs text-stone-600">
+            {usingMock ? 'Mode demo' : 'Stok & harga terbaru'} · {filteredProducts.length} produk
           </p>
         </div>
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari keripik, bagea, brownies..."
-            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200"
+            className="min-h-[44px] w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-base focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-200 sm:text-sm"
           />
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function CatalogPage() {
               >
                 <Link
                   to={`/products/${product.slug}`}
-                  className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800"
+                  className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-sagumi-100 to-sagumi-200/70 text-center text-sagumi-800 sm:aspect-square"
                 >
                   {product.image_url ? (
                     <img
@@ -133,7 +133,7 @@ export default function CatalogPage() {
                       {product.name}
                     </Link>
                     {!isOutOfStock && hasNumericStock && product.stock <= 5 && (
-                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
                         Sisa {product.stock}
                       </span>
                     )}

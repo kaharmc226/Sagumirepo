@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -163,7 +164,7 @@ export default function AdminProductsPage() {
       { key: 'LOW_STOCK', label: 'Stok Menipis', count: counts.LOW_STOCK, warn: counts.LOW_STOCK > 0 },
       {
         key: 'OUT_OR_INACTIVE',
-        label: 'Habis / Nonaktif',
+        label: 'Habis / Off',
         count: counts.OUT_OR_INACTIVE,
         danger: counts.OUT_OR_INACTIVE > 0,
       },
@@ -505,41 +506,47 @@ export default function AdminProductsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama produk..."
-            className="min-h-[40px] w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-500/20"
+            className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-base text-stone-900 placeholder:text-stone-400 focus:border-sagumi-500 focus:outline-none focus:ring-2 focus:ring-sagumi-500/20 sm:text-sm"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {filterChips.map((chip) => {
-            const isSelected = activeFilter === chip.key;
-            let pillStyle = 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50';
-            let countStyle = 'bg-stone-100 text-stone-700';
+        <div className="relative">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 pr-6 sm:pr-0">
+            {filterChips.map((chip) => {
+              const isSelected = activeFilter === chip.key;
+              let pillStyle = 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50';
+              let countStyle = 'bg-stone-100 text-stone-700';
 
-            if (isSelected) {
-              pillStyle = 'border-sagumi-600 bg-sagumi-600 text-white shadow-sm';
-              countStyle = 'bg-white/20 text-white';
-            } else if (chip.danger) {
-              pillStyle = 'border-red-200 bg-red-50/70 text-red-800 hover:bg-red-100/70';
-              countStyle = 'bg-red-100 text-red-800';
-            } else if (chip.warn) {
-              pillStyle = 'border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/70';
-              countStyle = 'bg-amber-200/80 text-amber-950';
-            }
+              if (isSelected) {
+                pillStyle = 'border-sagumi-600 bg-sagumi-600 text-white shadow-sm';
+                countStyle = 'bg-white/20 text-white';
+              } else if (chip.danger) {
+                pillStyle = 'border-red-200 bg-red-50/70 text-red-800 hover:bg-red-100/70';
+                countStyle = 'bg-red-100 text-red-800';
+              } else if (chip.warn) {
+                pillStyle = 'border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/70';
+                countStyle = 'bg-amber-200/80 text-amber-950';
+              }
 
-            return (
-              <button
-                key={chip.key}
-                type="button"
-                onClick={() => setActiveFilter(chip.key)}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${pillStyle}`}
-              >
-                <span>{chip.label}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${countStyle}`}>
-                  {chip.count}
-                </span>
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => setActiveFilter(chip.key)}
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${pillStyle}`}
+                >
+                  <span>{chip.label}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${countStyle}`}>
+                    {chip.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent sm:hidden"
+          />
         </div>
       </Card>
 
@@ -666,11 +673,12 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/50 p-0 sm:items-center sm:p-4"
-          onClick={closeModal}
-        >
+      {modalOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/50 p-0 sm:items-center sm:p-4"
+            onClick={closeModal}
+          >
           <div
             className="max-h-[92vh] w-full overflow-y-auto sm:max-w-lg"
             onClick={(e) => e.stopPropagation()}
@@ -789,7 +797,7 @@ export default function AdminProductsPage() {
                         type="button"
                         disabled={imageUploadStatus === 'uploading' || savingForm}
                         onClick={handleRemoveProductImage}
-                        className="inline-flex min-h-[32px] items-center gap-1 text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
+                        className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-red-600 hover:underline disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Hapus Foto</span>
@@ -888,7 +896,7 @@ export default function AdminProductsPage() {
                     <button
                       type="button"
                       onClick={() => setShowManualUrl((prev) => !prev)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-stone-700"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 py-2 text-xs font-medium text-stone-600 hover:text-stone-800"
                     >
                       <Link2 className="h-3 w-3" />
                       <span>
@@ -1026,8 +1034,9 @@ export default function AdminProductsPage() {
               )}
             </Card>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   );
 }

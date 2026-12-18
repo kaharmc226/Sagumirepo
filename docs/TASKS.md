@@ -138,6 +138,7 @@
 | `[ ]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
 | `[x]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
 | `[ ]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
+| `[x]` | `FE-16` | Audit & perbaikan UI/UX mobile menyeluruh (P0–P2: portal modal, navigasi, touch target `44 px`, anti-zoom iOS) | Kahar / Annisa | `QA-01` | [View](#fe-16) |
 
 ---
 
@@ -758,3 +759,13 @@
   - Tampilkan tombol **Hubungi Owner via WhatsApp** berdampingan dengan **Kirim Ulang** saat `ChatWidget` menerima error `AI_SERVICE_UNAVAILABLE` / `TIMEOUT` / koneksi gagal (dan opsional pada balasan eskalasi keluhan).
   - Pastikan tombol disembunyikan rapi jika `VITE_OWNER_WHATSAPP` tidak diset; tetap memakai tautan `wa.me` statis (bukan WhatsApp Cloud API) agar sesuai batasan *out-of-scope*.
 - **DoD & Cara cek:** Saat layanan AI tidak tersedia (`503`) dan `VITE_OWNER_WHATSAPP` terisi, `ChatWidget` menampilkan tombol **Kirim Ulang** dan **Hubungi Owner via WhatsApp** yang membuka `wa.me/62...` dengan teks pertanyaan pelanggan; saat `VITE_OWNER_WHATSAPP` kosong, tombol WA tidak muncul dan `npm run build:web` sukses.
+
+#### FE-16
+- **Task:** Audit & perbaikan UI/UX mobile menyeluruh (P0–P2: portal modal, navigasi, touch target `44 px`, anti-zoom iOS)
+- **PIC:** Kahar / Annisa | **Depends:** `QA-01` | **Branch:** `fix/FE-16-mobile-ui-ux-polish`
+- **File terkait:** `docs/UX_AUDIT_MOBILE.md`, `apps/web/src/components/ui.jsx`, `apps/web/src/components/Layout.jsx`, `apps/web/src/components/ChatWidget.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/components/OwnerGuideModal.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/TrackingPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`, `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/pages/AdminAnalyticsPage.jsx`
+- **Langkah inti:**
+  - **P0:** Tambah ruang aman footer publik di atas `Tanya Sagumi`, pindahkan overlay modal admin (`AdminDashboardPage`, `AdminProductsPage`, `OwnerGuideModal`) ke `createPortal(..., document.body)` agar header sticky tidak menimpa backdrop, ringkas navigasi atas Admin menjadi 1 baris scroll di mobile, dan cegah badge status pecah 2 baris.
+  - **P1:** Naikkan ukuran font kontrol input/select/textarea ke `text-base sm:text-sm` (cegah *auto-zoom* iOS Safari), perbesar touch target ke minimal `40–44 px`, naikkan teks kecil `11 px` ke `text-xs`, tambah stepper `-`/`+` di Detail Produk, rapikan grid/form di `/track` & `/checkout`, dan ratakan alignment Perkiraan Stok.
+  - **P2:** Tambah `aria-label` tautan ikon navbar mobile, gradasi indikator horizontal scroll, `whitespace-nowrap` kode `A26-CS277`, rasio foto katalog `aspect-[4/3] sm:aspect-square`, tooltip grafik kompak, dan footer modal responsif.
+- **DoD & Cara cek:** Seluruh item P0–P2 di [`docs/UX_AUDIT_MOBILE.md`](UX_AUDIT_MOBILE.md) terimplementasi, `npm test --workspace @sagumi/web` dan `npm run build:web` lulus tanpa error, serta diverifikasi pada layar HP `360–390 px` setelah deploy.
