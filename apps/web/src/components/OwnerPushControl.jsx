@@ -118,18 +118,19 @@ export default function OwnerPushControl() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 shadow-sm">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-sm sm:gap-3 sm:px-3.5 sm:py-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
         {subscribed ? (
           <>
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
               <BellRing className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-stone-900 sm:text-sm">
-                Notifikasi Pesanan Aktif
+              <p className="truncate text-xs font-semibold text-stone-900 sm:text-sm">
+                <span className="sm:hidden">Notifikasi Aktif</span>
+                <span className="hidden sm:inline">Notifikasi Pesanan Aktif</span>
               </p>
-              <p className="text-xs text-stone-500">
+              <p className="hidden text-xs text-stone-500 sm:block">
                 Perangkat ini akan berbunyi saat ada pesanan baru masuk.
               </p>
             </div>
@@ -140,10 +141,13 @@ export default function OwnerPushControl() {
               <Bell className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-stone-900 sm:text-sm">
-                Notifikasi Pesanan Langsung
+              <p className="truncate text-xs font-semibold text-stone-900 sm:text-sm">
+                Notifikasi Pesanan
               </p>
-              <p className="text-xs text-stone-500">
+              <p className="truncate text-[11px] text-stone-500 sm:hidden">
+                Info pesanan baru di HP
+              </p>
+              <p className="hidden text-xs text-stone-500 sm:block">
                 Aktifkan agar pesanan baru langsung tampil di notifikasi HP/laptop.
               </p>
             </div>
@@ -151,14 +155,14 @@ export default function OwnerPushControl() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         {subscribed ? (
           <>
             <button
               type="button"
               disabled={testing || busy}
               onClick={handleTest}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-50 sm:min-h-[36px] sm:gap-1.5 sm:px-3"
             >
               {testing ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -171,7 +175,7 @@ export default function OwnerPushControl() {
               type="button"
               disabled={busy || testing}
               onClick={handleDisable}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-50 disabled:opacity-50"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-50 disabled:opacity-50 sm:min-h-[36px] sm:gap-1.5 sm:px-3"
             >
               {busy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -186,14 +190,14 @@ export default function OwnerPushControl() {
             type="button"
             disabled={busy}
             onClick={handleEnable}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-sagumi-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sagumi-700 disabled:bg-sagumi-300"
+            className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg bg-sagumi-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-sagumi-700 disabled:bg-sagumi-300 sm:min-h-[36px] sm:px-3.5"
           >
             {busy ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Bell className="h-3.5 w-3.5" />
             )}
-            <span>Aktifkan Notifikasi Pesanan</span>
+            <span>Aktifkan</span>
           </button>
         )}
       </div>

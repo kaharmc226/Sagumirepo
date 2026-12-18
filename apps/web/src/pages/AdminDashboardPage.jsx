@@ -307,7 +307,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
           <h1 className="text-2xl font-bold text-stone-900">Antrian Pesanan</h1>
           <Button
             type="button"
@@ -316,7 +316,7 @@ export default function AdminDashboardPage() {
             disabled={loadingList}
             aria-label="Perbarui antrian pesanan"
             title="Perbarui antrian pesanan"
-            className="w-10 shrink-0 px-0 sm:w-auto sm:px-3"
+            className="h-9 min-h-[36px] w-9 shrink-0 px-0 sm:w-auto sm:px-3"
             onClick={() => loadOrders()}
           >
             <RefreshCw className={`h-4 w-4 ${loadingList ? 'animate-spin' : ''}`} />
@@ -529,13 +529,13 @@ export default function AdminDashboardPage() {
             </table>
           </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600">
+          <div className="flex flex-col items-center gap-2.5 text-center text-xs text-stone-600">
             <p>
               {totalOrders > 0
                 ? `Menampilkan ${startItem}–${endItem} dari ${totalOrders} pesanan · Halaman ${page} dari ${totalPages}`
                 : 'Menampilkan 0 dari 0 pesanan · Halaman 1 dari 1'}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               <Button
                 type="button"
                 size="sm"
@@ -647,10 +647,26 @@ export default function AdminDashboardPage() {
                   {/* Scrollable Body */}
                   <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
                     <div className="space-y-3 rounded-lg border border-stone-100 bg-stone-50/70 p-3.5 text-sm text-stone-700">
-                      <div className="space-y-1">
-                        <p>
-                          <strong className="text-stone-900">HP/WA:</strong> {detail.customer_phone}
-                        </p>
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="min-w-0">
+                            <strong className="text-stone-900">HP/WA:</strong>{' '}
+                            <span className="tabular-nums">{detail.customer_phone}</span>
+                          </p>
+                          {whatsappUrl && (
+                            <a
+                              href={whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label="Hubungi pembeli via WhatsApp"
+                              title="Hubungi pembeli via WhatsApp"
+                              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
+                        </div>
                         <p>
                           <strong className="text-stone-900">Alamat:</strong> {detail.address}
                         </p>
@@ -661,48 +677,31 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
 
-                      <div className="space-y-2.5 border-t border-stone-200/70 pt-3">
-                        <div className="grid grid-cols-2 gap-2">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="w-full"
-                            onClick={() =>
-                              handleCopyText(detail.customer_phone, 'Nomor HP berhasil disalin')
-                            }
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                            <span>Salin No. HP</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="w-full"
-                            onClick={() =>
-                              handleCopyText(buildPackingText(detail), 'Info paket berhasil disalin')
-                            }
-                          >
-                            <ClipboardCopy className="h-3.5 w-3.5" />
-                            <span>Salin Info Paket</span>
-                          </Button>
-                        </div>
-                        {whatsappUrl && (
-                          <div className="flex justify-end">
-                            <a
-                              href={whatsappUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label="Hubungi pembeli via WhatsApp"
-                              title="Hubungi pembeli via WhatsApp"
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              <span>WhatsApp</span>
-                            </a>
-                          </div>
-                        )}
+                      <div className="grid grid-cols-2 gap-2 border-t border-stone-200/70 pt-3">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="w-full"
+                          onClick={() =>
+                            handleCopyText(detail.customer_phone, 'Nomor HP berhasil disalin')
+                          }
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Salin No. HP</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="w-full"
+                          onClick={() =>
+                            handleCopyText(buildPackingText(detail), 'Info paket berhasil disalin')
+                          }
+                        >
+                          <ClipboardCopy className="h-3.5 w-3.5" />
+                          <span>Salin Info Paket</span>
+                        </Button>
                       </div>
                     </div>
 
