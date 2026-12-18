@@ -52,7 +52,7 @@ export default function CatalogPage() {
         id: 'default-promo',
         badge: 'Oleh-Oleh Khas Kendari',
         title: 'Cemilan Sagu Asli Sagumi',
-        description: 'Renyah, higienis, dan dibuat segar sesuai urutan pesanan.',
+        description: 'Camilan praktis dan sehat, rasanya bikin kangen kampung halaman',
         imageUrl: promoImage,
         imageAlt: 'Produk cemilan sagu khas Sagumi',
       },
