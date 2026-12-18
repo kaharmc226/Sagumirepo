@@ -77,6 +77,9 @@ jobs:
       - name: Install workspace dependencies
         run: npm ci
 
+      - name: Run frontend failover unit tests
+        run: npm test --workspace @sagumi/web
+
       - name: Build web bundle
         run: npm run build:web
         env:

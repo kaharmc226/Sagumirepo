@@ -1,7 +1,8 @@
 import multer from 'multer';
 import { AppError } from '../utils/AppError.js';
 
-export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+// 4 MB cap stays safely under Vercel Serverless's 4.5 MB request body ceiling (with multipart overhead)
+export const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
 
 export const ALLOWED_MIME_TO_EXT = {
   'image/jpeg': 'jpg',
@@ -71,7 +72,7 @@ function createSingleImageUploadMiddleware(label) {
 
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-          return next(new AppError(413, 'FILE_TOO_LARGE', 'Ukuran file maksimal 5 MB'));
+          return next(new AppError(413, 'FILE_TOO_LARGE', 'Ukuran file maksimal 4 MB'));
         }
         if (err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT') {
           return next(

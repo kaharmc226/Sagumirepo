@@ -16,7 +16,7 @@ import { requireOwnerAuth } from './middleware/auth.js';
 
 const app = express();
 
-// Behind Render's reverse proxy, trust first hop so per-IP rate limiting uses client IP
+// Behind Vercel/Render reverse proxies, trust first hop so per-IP rate limiting uses client IP
 app.set('trust proxy', 1);
 
 const allowedOrigins = new Set(
@@ -51,6 +51,7 @@ app.get('/api/v1/health', (_req, res) => {
       status: 'ok',
       service: 'sagumi-api',
       env: env.nodeEnv,
+      runtime: process.env.VERCEL ? 'vercel' : process.env.RENDER ? 'render' : 'node',
     },
   });
 });

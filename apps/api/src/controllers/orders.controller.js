@@ -4,6 +4,34 @@ import { AppError } from '../utils/AppError.js';
 import { deductProductStocks, restoreProductStocks } from '../utils/stock.js';
 import { notifyOwnersOfNewOrder } from '../services/pushService.js';
 
+const VERCEL_PUSH_FLUSH_TIMEOUT_MS = 3000;
+
+/**
+ * Dispatch Owner Web Push notifications: bounded-await on Vercel Serverless so the
+ * runtime does not freeze the background promise before delivery, fire-and-forget on Node.
+ */
+async function dispatchOrderPushNotification(order, items) {
+  if (process.env.VERCEL !== '1') {
+    void notifyOwnersOfNewOrder(order, items);
+    return;
+  }
+
+  let timer;
+  try {
+    const timeoutPromise = new Promise((resolve) => {
+      timer = setTimeout(resolve, VERCEL_PUSH_FLUSH_TIMEOUT_MS);
+      timer.unref?.();
+    });
+    await Promise.race([notifyOwnersOfNewOrder(order, items), timeoutPromise]);
+  } catch (err) {
+    console.error('[Push] dispatchOrderPushNotification:', err);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 /**
  * Generate a daily order reference code with 32-bit random hex entropy.
  */
@@ -152,7 +180,7 @@ export async function createOrder(req, res, next) {
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
     }
 
-    void notifyOwnersOfNewOrder({ ...order, customer_name }, orderItemsPayload);
+    await dispatchOrderPushNotification({ ...order, customer_name }, orderItemsPayload);
 
     return res.status(201).json({
       success: true,
