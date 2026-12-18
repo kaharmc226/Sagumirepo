@@ -39,7 +39,7 @@ const GUIDE_SECTIONS = [
       'Tekan Aktifkan Notifikasi Pesanan di bagian atas halaman, lalu pilih Izinkan pada popup browser agar HP berbunyi saat ada pesanan baru.',
       'Tekan Tes untuk mencoba apakah banner notifikasi sudah muncul di HP/laptop Anda.',
       'Agar praktis seperti aplikasi di HP Android: buka menu titik tiga (⋮) Chrome → pilih Tambahkan ke layar utama.',
-      'Jika meminjam perangkat orang lain, tekan Matikan pada notifikasi lalu tekan Keluar setelah selesai.',
+      'Jika meminjam perangkat orang lain, tekan Matikan pada notifikasi lalu tekan Keluar (menu ☰ di pojok kanan atas) setelah selesai.',
     ],
   },
   {

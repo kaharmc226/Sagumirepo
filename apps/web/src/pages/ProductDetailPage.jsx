@@ -100,9 +100,10 @@ export default function ProductDetailPage() {
                 </div>
 
                 <div className="space-y-3 border-t border-stone-100 pt-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-medium text-stone-700">Jumlah</span>
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-xl bg-stone-50 px-3.5 py-3">
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-stone-600">Jumlah</span>
+                      <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={isOutOfStock || qty <= 1}
@@ -136,11 +137,14 @@ export default function ProductDetailPage() {
                       >
                         <Plus className="h-4 w-4" />
                       </button>
+                      </div>
                     </div>
-                    <span className="text-sm text-stone-600">
-                      Subtotal:{' '}
-                      <strong className="text-stone-900">{formatRupiah(product.price * qty)}</strong>
-                    </span>
+                    <div className="text-right">
+                      <span className="block text-xs font-medium text-stone-600">Subtotal</span>
+                      <strong className="mt-1.5 block text-xl font-bold leading-10 tabular-nums text-sagumi-700">
+                        {formatRupiah(product.price * qty)}
+                      </strong>
+                    </div>
                   </div>
 
                   <div className="flex flex-col gap-2.5 sm:flex-row">

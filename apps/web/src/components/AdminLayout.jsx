@@ -4,7 +4,6 @@ import {
   AlertCircle,
   BarChart3,
   ClipboardList,
-  HelpCircle,
   LogOut,
   Package,
   RefreshCw,
@@ -13,14 +12,12 @@ import { fetchOwnerMe, parseApiError } from '../lib/api';
 import {
   OWNER_TOKEN_KEY,
   OWNER_UNAUTHORIZED_EVENT,
-  clearOwnerSession,
   getOwnerToken,
   getOwnerUser,
   setOwnerSession,
 } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
-import { unsubscribeDeviceFromPush } from '../lib/pushNotifications';
-import OwnerGuideModal from './OwnerGuideModal';
+import { logoutOwnerSession } from '../lib/ownerLogout';
 import OwnerPushControl from './OwnerPushControl';
 import { Button, Card, Loader } from './ui';
 
@@ -32,8 +29,6 @@ export default function AdminLayout() {
   const token = getOwnerToken();
   const [status, setStatus] = useState('checking'); // 'checking' | 'authenticated' | 'error'
   const [verifyError, setVerifyError] = useState('');
-  const [owner, setOwner] = useState(() => getOwnerUser());
-  const [guideOpen, setGuideOpen] = useState(false);
   const verifySeqRef = useRef(0);
 
   const verifySession = useCallback(async () => {
@@ -53,7 +48,6 @@ export default function AdminLayout() {
         ...(existing || {}),
         ...verifiedUser,
       };
-      setOwner(mergedUser);
       setOwnerSession(activeToken, mergedUser);
       setStatus('authenticated');
     } catch (err) {
@@ -105,15 +99,7 @@ export default function AdminLayout() {
   }
 
   async function handleLogout() {
-    try {
-      await Promise.race([
-        unsubscribeDeviceFromPush().catch(() => {}),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
-      ]);
-    } catch {
-      // Logout must always proceed
-    }
-    clearOwnerSession();
+    await logoutOwnerSession();
     showToast('Berhasil keluar dari akun Owner');
     navigate('/admin/login', { replace: true });
   }
@@ -127,7 +113,7 @@ export default function AdminLayout() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2.5 border-b border-stone-200 pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="border-b border-stone-200 pb-3.5">
         <div className="relative min-w-0">
           <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:pr-0">
             <NavLink to="/admin" end className={tabClass}>
@@ -149,32 +135,7 @@ export default function AdminLayout() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {owner?.email && (
-            <span className="hidden rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800 no-underline sm:inline-flex">
-              {owner.email}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => setGuideOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
-          >
-            <HelpCircle className="h-3.5 w-3.5 text-sagumi-600" />
-            <span>Panduan</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Keluar</span>
-          </button>
-        </div>
       </div>
-
-      <OwnerGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {status === 'checking' && (
         <Card className="p-6">

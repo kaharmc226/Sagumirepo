@@ -1,13 +1,16 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ExternalLink, LayoutDashboard, Search, ShoppingBag, Store } from 'lucide-react';
+import { getOwnerToken } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
 import { Toast } from './ui';
 import ChatWidget from './ChatWidget';
+import OwnerMenu from './OwnerMenu';
 
 export default function Layout() {
   const { totalItems, toast } = useCart();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isOwnerSignedIn = isAdminRoute && Boolean(getOwnerToken());
 
   const navClass = ({ isActive }) =>
     `inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 ${
@@ -35,7 +38,9 @@ export default function Layout() {
             )}
           </div>
 
-          {isAdminRoute ? (
+          {isOwnerSignedIn ? (
+            <OwnerMenu />
+          ) : isAdminRoute ? (
             <Link
               to="/"
               className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 sm:min-h-[36px]"
