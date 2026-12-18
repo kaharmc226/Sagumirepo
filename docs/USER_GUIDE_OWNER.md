@@ -84,7 +84,7 @@ Setiap perubahan di menu ini langsung terlihat oleh pembeli di halaman katalog t
 3. Atur **Harga**, **Jumlah Stok**, dan status **Tersedia / Habis**.
    - **Mode Fleksibel (*Dibuat sesuai pesanan*):** Jika produk bisa dibuat mendadak saat ada pesanan besar dan Anda tidak ingin repot memperbarui angka stok terus-menerus, centang **`Dibuat sesuai pesanan (tanpa batas stok)`** di formulir produk. Pembeli tetap dapat memesan dalam jumlah besar tanpa terhalang sisa stok, dan Anda cukup menonaktifkan produk sementara jika dapur sedang libur/penuh.
    - **Mode Stok Terbatas:** Jika memakai angka stok, saat stok mencapai `0` atau produk dinonaktifkan, katalog pembeli otomatis menampilkan tanda **`Habis`** sehingga pembeli tidak bisa memesan barang kosong.
-4. Untuk mengganti gambar, unggah foto produk (format JPG/PNG/WebP, maks. 5 MB) — sistem otomatis merapikannya menjadi foto kotak yang rapi.
+4. Untuk mengganti gambar, unggah foto produk (format JPG/PNG/WebP, maks. 4 MB) — sistem otomatis merapikannya menjadi foto kotak yang rapi.
 5. Tekan **`Simpan Perubahan`** (atau **`Tambah Produk`**).
 
 ---

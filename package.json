@@ -18,6 +18,7 @@
     "test:postman": "node tests/postman/run.mjs",
     "test:postman:local": "node tests/postman/run.mjs --env local",
     "test:postman:staging": "node tests/postman/run.mjs --env staging",
+    "test:postman:prod": "node tests/postman/run.mjs --env prod",
     "test:postman:smoke": "node tests/postman/run.mjs --profile smoke",
     "test:postman:gateway": "node tests/postman/run.mjs --profile gateway",
     "test:postman:resilience": "node tests/postman/run.mjs --profile resilience",

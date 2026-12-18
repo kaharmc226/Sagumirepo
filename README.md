@@ -3,6 +3,7 @@
 > **Capstone Project Asah 2026 (Dicoding × GoTo)**
 > **Use Case:** *Optimalisasi Layanan Informasi Produk dan Pengelolaan Antrian Pesanan Pelanggan pada UMKM Sagumi*
 > **Mitra UMKM:** Sagumi — Cemilan & oleh-oleh khas Kendari berbahan dasar sagu (berdiri sejak 2016, Owner/PIC: Ibu Hajar)
+> **Live Production:** https://sagumi.vercel.app
 
 **Stack Utama:** React 18 (Vite + Tailwind CSS + Recharts) · Express (`/api/v1`) · FastAPI (`scikit-learn`, FAISS, Poisson GLM v2, Gemini API) · Supabase (PostgreSQL + Storage) · Web Push (VAPID)
 
@@ -43,7 +44,7 @@
 
 ### A. Alur Pelanggan (Publik — Tanpa Login)
 - **Katalog & Detail Produk (`/`, `/products/:slug`):** Menampilkan harga, deskripsi, foto `800×800` WebP, dan ketersediaan stok langsung dari database (`Habis` otomatis bila `stock = 0` atau `is_available = false`).
-- **Checkout & Unggah Bukti Bayar (`/checkout`):** Unggah bukti transfer (`JPG`/`PNG`/`WebP`, maks. 5 MB) ke bucket privat `payment-proofs`, hitung ulang `subtotal`, `shipping_fee`, dan `total` sepenuhnya di server Express (`POST /api/v1/orders`), pengurangan stok atomik, lalu menghasilkan kode pelacakan unik `SGM-YYYYMMDD-XXXXXXXX` (entropi hex 32-bit).
+- **Checkout & Unggah Bukti Bayar (`/checkout`):** Unggah bukti transfer (`JPG`/`PNG`/`WebP`, maks. 4 MB) ke bucket privat `payment-proofs`, hitung ulang `subtotal`, `shipping_fee`, dan `total` sepenuhnya di server Express (`POST /api/v1/orders`), pengurangan stok atomik, lalu menghasilkan kode pelacakan unik `SGM-YYYYMMDD-XXXXXXXX` (entropi hex 32-bit).
 - **Pelacakan Status (`/track`, `/track/:referenceCode`):** Menampilkan status terkini (`MENUNGGU_KONFIRMASI → DIPROSES → SIAP_DIKIRIM → SELESAI`, atau `DIBATALKAN`), rincian item, dan riwayat waktu proses **tanpa membocorkan data pribadi pelanggan** (nama, nomor HP, alamat, atau URL bukti bayar).
 - **Asisten AI Pelanggan (*Tanya Sagumi*):** Widget chat persisten per `session_id` dengan *warmup prefire* (`GET /api/v1/chat/warmup`) untuk meredam *cold start*, penanganan ramah untuk `429 RATE_LIMITED` / `503 AI_SERVICE_UNAVAILABLE`, dan tombol kirim ulang.
 
@@ -285,7 +286,13 @@ npm run test:postman
 # Smoke cepat tanpa biaya Gemini
 npm run test:postman:smoke
 
-# Staging (set URL + internal key lewat environment)
+# Production (Cloud Run AI primary + Vercel Serverless API primary)
+AI_BASE_URL=https://sagumi-ai-745269415767.asia-southeast3.run.app \
+API_BASE_URL=https://sagumi-api.vercel.app \
+AI_INTERNAL_API_KEY=... \
+npm run test:postman:prod
+
+# Staging / Render backup (set URL + internal key lewat environment)
 AI_BASE_URL=https://sagumi-ai-staging.onrender.com \
 API_BASE_URL=https://sagumi-api-staging.onrender.com \
 AI_INTERNAL_API_KEY=... \
