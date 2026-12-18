@@ -137,6 +137,7 @@
 | `[ ]` | `BE-13` | Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok | Kahar | `BE-11` | [View](#be-13) |
 | `[ ]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
 | `[ ]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
+| `[ ]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
 
 ---
 
@@ -747,3 +748,13 @@
   - Implementasikan adapter/konfigurasi deploy jika lolos evaluasi dan uji seluruh endpoint & CI (`npm run test:ci --workspace @sagumi/api`).
   - Sinkronkan `README.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOY.md`, dan `render.yaml` dalam PR yang sama agar bebas *Doc Drift*.
 - **DoD & Cara cek:** Evaluasi terdokumentasi atau migrasi deploy Vercel API berjalan stabil di staging/produksi, seluruh tes lulus, serta `README.md`, `docs/ARCHITECTURE.md`, dan `docs/DEPLOY.md` sudah diperbarui mengikuti arsitektur hosting terbaru.
+
+#### FE-15
+- **Task:** Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget`
+- **PIC:** Annisa / Kahar | **Depends:** `FE-10` | **Branch:** `feat/FE-15-chat-whatsapp-fallback`
+- **File terkait:** `apps/web/src/lib/whatsapp.js`, `apps/web/src/components/ChatWidget.jsx`
+- **Langkah inti:**
+  - Tambahkan helper `buildOwnerChatFallbackWhatsAppUrl(lastQuestion)` di `apps/web/src/lib/whatsapp.js` menggunakan `getOwnerWhatsAppNumber()` (`VITE_OWNER_WHATSAPP`) dengan prefill teks ramah + pertanyaan terakhir pelanggan (kembalikan `null` jika env kosong).
+  - Tampilkan tombol **Hubungi Owner via WhatsApp** berdampingan dengan **Kirim Ulang** saat `ChatWidget` menerima error `AI_SERVICE_UNAVAILABLE` / `TIMEOUT` / koneksi gagal (dan opsional pada balasan eskalasi keluhan).
+  - Pastikan tombol disembunyikan rapi jika `VITE_OWNER_WHATSAPP` tidak diset; tetap memakai tautan `wa.me` statis (bukan WhatsApp Cloud API) agar sesuai batasan *out-of-scope*.
+- **DoD & Cara cek:** Saat layanan AI tidak tersedia (`503`) dan `VITE_OWNER_WHATSAPP` terisi, `ChatWidget` menampilkan tombol **Kirim Ulang** dan **Hubungi Owner via WhatsApp** yang membuka `wa.me/62...` dengan teks pertanyaan pelanggan; saat `VITE_OWNER_WHATSAPP` kosong, tombol WA tidak muncul dan `npm run build:web` sukses.
