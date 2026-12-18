@@ -67,6 +67,9 @@ Environment variables (used when CLI flags are absent):
 Examples:
   npm run test:postman
   npm run test:postman:smoke
+  AI_BASE_URL=https://sagumi-ai-745269415767.asia-southeast3.run.app \\
+  API_BASE_URL=https://sagumi-api.vercel.app \\
+  AI_INTERNAL_API_KEY=... npm run test:postman:prod
   AI_BASE_URL=https://sagumi-ai-staging.onrender.com \\
   API_BASE_URL=https://sagumi-api-staging.onrender.com \\
   AI_INTERNAL_API_KEY=... npm run test:postman:staging

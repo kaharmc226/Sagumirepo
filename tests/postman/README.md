@@ -22,7 +22,13 @@ npm run test:postman
 # fast gate: health + contract + intent + forecast (no Gemini cost)
 npm run test:postman:smoke
 
-# staging
+# production (Cloud Run AI primary + Vercel Serverless API primary)
+AI_BASE_URL=https://sagumi-ai-745269415767.asia-southeast3.run.app \
+API_BASE_URL=https://sagumi-api.vercel.app \
+AI_INTERNAL_API_KEY=your-shared-secret \
+npm run test:postman:prod
+
+# staging / Render backup
 AI_BASE_URL=https://sagumi-ai-staging.onrender.com \
 API_BASE_URL=https://sagumi-api-staging.onrender.com \
 AI_INTERNAL_API_KEY=your-shared-secret \
@@ -133,8 +139,8 @@ The runner also loads the repository root `.env` as a fallback. Secrets are neve
 
 | Key | Local | Staging | Prod |
 |---|---|---|---|
-| `aiBaseUrl` | `http://localhost:8000` | Render AI URL | Render AI URL |
-| `apiBaseUrl` | `http://localhost:4000` | Render Express URL | Render Express URL |
+| `aiBaseUrl` | `http://localhost:8000` | Render AI backup URL | Cloud Run AI primary URL |
+| `apiBaseUrl` | `http://localhost:4000` | Render Express backup URL | Vercel Serverless API URL |
 | `expectInternalAuth` | `false` | `true` | `true` |
 | `expectGenerative` | `false` (fallback allowed) | `true` | `true` |
 | `allowWrites` | `true` | `true` | `false` |

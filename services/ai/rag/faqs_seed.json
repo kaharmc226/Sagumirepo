@@ -9,7 +9,7 @@
     "id": "faq:cara-pesan",
     "category": "pemesanan",
     "title": "Cara memesan produk Sagumi",
-    "content": "Pilih produk di katalog, isi formulir pemesanan, unggah bukti transfer (JPG/PNG/WebP maksimal 5 MB), lalu simpan ID Referensi (contoh: SGM-20261124-A1B2) untuk melacak status pesanan."
+    "content": "Pilih produk di katalog, isi formulir pemesanan, unggah bukti transfer (JPG/PNG/WebP maksimal 4 MB), lalu simpan ID Referensi (contoh: SGM-20261124-A1B2) untuk melacak status pesanan."
   },
   {
     "id": "faq:lacak-pesanan",
@@ -75,13 +75,13 @@
     "id": "faq:upload-bukti-bayar",
     "category": "pembayaran",
     "title": "Format bukti pembayaran",
-    "content": "Bukti transfer diunggah dalam format JPG, PNG, atau WebP dengan ukuran maksimal 5 MB."
+    "content": "Bukti transfer diunggah dalam format JPG, PNG, atau WebP dengan ukuran maksimal 4 MB."
   },
   {
     "id": "faq:bukti-bayar-gagal",
     "category": "pembayaran",
     "title": "Bukti pembayaran gagal diunggah",
-    "content": "Periksa kembali format berkas (JPG/PNG/WebP) dan ukuran maksimal 5 MB, lalu ulangi unggah. Jika masih gagal, hubungi Owner Sagumi."
+    "content": "Periksa kembali format berkas (JPG/PNG/WebP) dan ukuran maksimal 4 MB, lalu ulangi unggah. Jika masih gagal, hubungi Owner Sagumi."
   },
   {
     "id": "faq:verifikasi-pembayaran",
