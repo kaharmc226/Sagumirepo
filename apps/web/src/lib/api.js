@@ -1,13 +1,26 @@
 import axios from 'axios';
 import { getOwnerToken, notifyOwnerUnauthorized } from './auth';
+import { createApiFailoverController } from './apiFailover';
+
+const primaryTimeoutMs = Number(import.meta.env.VITE_API_PRIMARY_TIMEOUT_MS) || 12000;
+const fallbackTimeoutMs = Number(import.meta.env.VITE_API_FALLBACK_TIMEOUT_MS) || 45000;
+
+export const apiFailover = createApiFailoverController({
+  primaryBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api/v1',
+  fallbackBaseUrl: import.meta.env.VITE_API_FALLBACK_BASE_URL || '',
+  primaryTimeoutMs,
+  fallbackTimeoutMs,
+});
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api/v1',
-  // 45s to accommodate Render free-tier cold starts in staging
-  timeout: 45000,
+  baseURL: apiFailover.primaryBaseUrl,
+  // 45s accommodates fallback Render cold starts and longer AI/forecast requests
+  timeout: fallbackTimeoutMs,
 });
 
 api.interceptors.request.use((config) => {
+  apiFailover.prepareRequestConfig(config);
+
   const token = getOwnerToken();
   const hasAuthHeader =
     Boolean(config.headers?.Authorization) || Boolean(config.headers?.get?.('Authorization'));
@@ -19,8 +32,19 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response?.config?._usedFallback) {
+      apiFailover.markFallbackSucceeded();
+    }
+    return response;
+  },
   (err) => {
+    const retryConfig = apiFailover.buildFallbackRetryConfig(err);
+    if (retryConfig) {
+      console.warn(`[API Failover] Primary unavailable for ${retryConfig.url}; retrying backup host.`);
+      return api.request(retryConfig);
+    }
+
     if (err?.response?.status === 401) {
       const reqUrl = String(err?.config?.url || '');
       if (!reqUrl.includes('/auth/login')) {
@@ -71,6 +95,14 @@ export function parseApiError(err) {
     return {
       code: apiError.code || 'INTERNAL_ERROR',
       message: apiError.message || 'Terjadi kesalahan pada server.',
+      fieldErrors,
+    };
+  }
+
+  if (err?.response?.status === 413) {
+    return {
+      code: 'FILE_TOO_LARGE',
+      message: 'Ukuran file maksimal 4 MB.',
       fieldErrors,
     };
   }

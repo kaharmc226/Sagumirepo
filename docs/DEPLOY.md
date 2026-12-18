@@ -1,9 +1,10 @@
 # Production Deployment Guide — Sagumi (`OPS-10` / `OPS-12`)
 
 This guide sets up **production auto-deploys from the `main` branch** (with `dev` serving as Vercel Preview deployments) across:
-- **Render (Blueprint):** `sagumi-api-staging` (`apps/api`) and `sagumi-ai-staging` (`services/ai`) via [`render.yaml`](../render.yaml)
-- **Vercel:** `apps/web` via [`apps/web/vercel.json`](../apps/web/vercel.json)
-- **Supabase:** Already provisioned (PostgreSQL + private `payment-proofs` bucket)
+- **Vercel (Web):** `apps/web` via [`apps/web/vercel.json`](../apps/web/vercel.json)
+- **Vercel Serverless (Primary API, Singapore `sin1`):** `apps/api` via [`apps/api/vercel.json`](../apps/api/vercel.json)
+- **Render (Blueprint — API Backup + AI Fallback):** `sagumi-api-staging` (`apps/api`) and `sagumi-ai-staging` (`services/ai`) via [`render.yaml`](../render.yaml)
+- **Supabase:** Already provisioned (PostgreSQL + `payment-proofs` & `product-images` buckets)
 
 ---
 
@@ -45,23 +46,44 @@ This guide sets up **production auto-deploys from the `main` branch** (with `dev
 
 1. In Vercel, click **Add New… → Project** and import `kaharmc226/Sagumirepo`.
 2. Set **Root Directory** to `apps/web` (Vercel automatically detects Vite, npm workspaces, and `apps/web/vercel.json`).
-3. Add environment variable:
-   - `VITE_API_BASE_URL` = `https://<sagumi-api-staging-url>/api/v1` *(no trailing slash)*
+3. Add environment variables:
+   - `VITE_API_BASE_URL` = `https://<sagumi-api-vercel-url>/api/v1` *(primary Vercel Serverless API, no trailing slash)*
+   - `VITE_API_FALLBACK_BASE_URL` = `https://<sagumi-api-staging-url>/api/v1` *(optional automatic Render backup, no trailing slash)*
+   - `VITE_API_PRIMARY_TIMEOUT_MS` = `12000` *(optional; fast primary timeout for non-AI routes before failing over to Render)*
+   - `VITE_API_FALLBACK_TIMEOUT_MS` = `45000` *(optional; accommodates Render cold-start on failover)*
    - `VITE_OWNER_WHATSAPP` *(optional; Owner WhatsApp number in international format without `+`, e.g. `628...`)*
 4. Deploy, and copy the resulting `https://<project>.vercel.app` URL.
-5. Go to **Project Settings → Git → Production Branch** and set it to **`main`** (`OPS-12`); `dev` automatically deploys as Preview deployments. To change the public web URL, edit or add a domain under **Project Settings → Domains** (no new Vercel project needed).
+5. Go to **Project Settings → Environments → Production → Branch Tracking** (or **Project Settings → Git → Production Branch** on older UI) and set it to **`main`** (`OPS-12`); `dev` automatically deploys as Preview deployments. To change the public web URL, edit or add a domain under **Project Settings → Domains** (no new Vercel project needed).
+
+---
+
+## 3B. Deploy Express API (`apps/api`) to Vercel Serverless (Primary, Singapore `sin1`)
+
+Running `apps/api` as a dedicated Vercel project (backed by Fluid Compute) eliminates Render's 15-minute sleep cold start for customer requests while keeping `sagumi-api-staging` on Render as an automatic failover target (`OPS-23`):
+
+1. In Vercel, click **Add New… → Project** and import `kaharmc226/Sagumirepo` as a **separate project** (e.g. `sagumi-api`).
+2. Set **Root Directory** to `apps/api` (Vercel automatically detects Express at `src/app.js` and [`apps/api/vercel.json`](../apps/api/vercel.json), pinning execution to Singapore `sin1`).
+3. Go to **Project Settings → Environments → Production → Branch Tracking** and set it to **`main`**.
+4. Add the exact same backend environment variables as `sagumi-api-staging` (`NODE_ENV=production`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=payment-proofs`, `SUPABASE_PRODUCT_IMAGES_BUCKET=product-images`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `AI_SERVICE_URL`, `AI_FALLBACK_SERVICE_URL`, `AI_INTERNAL_API_KEY`, `AI_PRIMARY_TIMEOUT_MS=12000`, `AI_FALLBACK_TIMEOUT_MS=32000`, `CORS_ORIGIN=https://<project>.vercel.app`, and `VAPID_*` keys).
+5. Deploy and verify `GET https://<sagumi-api-vercel-url>/api/v1/health` returns `"runtime":"vercel"`.
+6. Paste `https://<sagumi-api-vercel-url>/api/v1` into **`VITE_API_BASE_URL`** and `https://<sagumi-api-staging-url>/api/v1` into **`VITE_API_FALLBACK_BASE_URL`** on the `apps/web` Vercel project, then **Redeploy** `apps/web` so the updated env vars are bundled into Vite.
+
+> **Serverless caveats (`OPS-23`):**
+> - **4 MB Upload Cap:** Vercel Serverless enforces a 4.5 MB hard request body limit, so `apps/api` and `apps/web` enforce a **4 MB** upload cap on `/uploads/payment-proof` and `/admin/products/upload-image`.
+> - **Timeout:** Fluid Compute defaults to 300s on Hobby, accommodating `/chat` and `/forecast/stock` upstream calls.
+> - **Rate Limiting:** `express-rate-limit` in-memory counters apply per warm serverless instance (best-effort; failover to Render activates automatically on network/timeout/unstructured hosting `5xx` errors, while skipping timeout retries on non-idempotent `POST /orders` and `POST /admin/products`).
 
 ---
 
 ## 4. Final CORS Wiring
 
-1. Go back to **Render → `sagumi-api-staging` → Environment**.
-2. Update `CORS_ORIGIN` to lock it to the exact production Vercel domain (no trailing slash):
+1. Go to **Vercel (`apps/api` project) → Settings → Environment Variables** AND **Render → `sagumi-api-staging` → Environment**.
+2. Update `CORS_ORIGIN` on **both** Express hosts to lock them to the exact production Vercel web domain (no trailing slash):
    ```text
    https://<project>.vercel.app
    ```
    *(Add `,http://localhost:5173` only temporarily during local testing against the hosted API, and remove it for production hardening `BE-10`.)*
-3. Save changes (Render will automatically redeploy `sagumi-api-staging`).
+3. Save changes / redeploy so both primary (Vercel) and backup (Render) Express hosts allow `https://<project>.vercel.app`.
 
 ---
 

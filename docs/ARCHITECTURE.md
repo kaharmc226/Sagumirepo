@@ -5,7 +5,7 @@
 | Layer | Tech | Folder | Deploy |
 |---|---|---|---|
 | Frontend | React 18 + Vite + Tailwind + custom UI components + lucide-react + React Router + Axios + Recharts | `apps/web` | Vercel |
-| Backend | Node.js + Express (`/api/v1`) + Joi + JWT | `apps/api` | Render |
+| Backend | Node.js + Express (`/api/v1`) + Joi + JWT | `apps/api` | Vercel Serverless (primary) + Render (fallback) |
 | Database & Storage | Supabase (PostgreSQL + private bucket `payment-proofs`) | `apps/api/db` (SQL) | Supabase |
 | AI Service | Python + FastAPI + scikit-learn + FAISS + Poisson GLM v2 (pure-Python JSON export) + Gemini API | `services/ai` | Google Cloud Run (primary) + Render (fallback) |
 
@@ -23,7 +23,7 @@ FastAPI AI Service  ──►  Gemini API + FAISS
 
 **Responsibilities**
 
-- **Express** is the only gateway for business data (CRUD, auth, validation). The browser never calls Supabase or Gemini directly.
+- **Express** is the only gateway for business data (CRUD, auth, validation). The browser never calls Supabase or Gemini directly. In production, the frontend automatically fails over from `VITE_API_BASE_URL` (Vercel Serverless, `sin1`) to `VITE_API_FALLBACK_BASE_URL` (Render standby) on network/timeout/unstructured hosting `5xx` errors (skipping timeout failover on non-idempotent `POST /orders` and `POST /admin/products`). Note that in-memory rate limiting on serverless is best-effort per warm function instance.
 - **FastAPI** only serves AI (intent classification, RAG + Gemini chat, stock forecast). It is stateless and is called only by Express.
 - **Supabase** is the source of truth for data and file storage.
 

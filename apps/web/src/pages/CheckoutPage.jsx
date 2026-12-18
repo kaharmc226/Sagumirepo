@@ -16,7 +16,7 @@ import { buildCustomerOrderSummaryText } from '../lib/whatsapp';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 export default function CheckoutPage() {
   const { items, subtotal, updateQty, clearCart, showToast } = useCart();
@@ -91,7 +91,7 @@ export default function CheckoutPage() {
       return;
     }
     if (selected.size > MAX_FILE_BYTES) {
-      setFileError('Ukuran file maksimal 5 MB.');
+      setFileError('Ukuran file maksimal 4 MB.');
       return;
     }
 
@@ -329,7 +329,7 @@ export default function CheckoutPage() {
             <div className="space-y-2 border-t border-stone-100 pt-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-stone-700">
-                  Bukti Transfer (JPG/PNG/WebP, maks 5 MB)
+                  Bukti Transfer (JPG/PNG/WebP, maks 4 MB)
                 </span>
                 {file && (
                   <button
