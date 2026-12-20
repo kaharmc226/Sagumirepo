@@ -1,10 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Loader2, MessageCircle, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  History,
+  Loader2,
+  MessageCircle,
+  PackageSearch,
+  RefreshCw,
+  Search,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { formatDateTime, formatRupiah, parseApiError, trackOrder } from '../lib/api';
 import { buildOwnerOrderInquiryWhatsAppUrl } from '../lib/whatsapp';
 import { Button, Card, Input, Loader, StatusBadge } from '../components/ui';
-import { getRecentOrders } from '../lib/recentOrders';
+import {
+  clearRecentOrders,
+  getRecentOrders,
+  removeRecentOrder,
+  saveRecentOrder,
+} from '../lib/recentOrders';
 
 const ORDER_STEPS = ['MENUNGGU_KONFIRMASI', 'DIPROSES', 'SIAP_DIKIRIM', 'SELESAI'];
 
@@ -22,7 +37,7 @@ export default function TrackingPage() {
   const [error, setError] = useState(null);
   const [lastSearchedCode, setLastSearchedCode] = useState('');
   const requestSeqRef = useRef(0);
-  const [recentOrders] = useState(getRecentOrders);
+  const [recentOrders, setRecentOrders] = useState(() => getRecentOrders());
 
   const fetchOrder = useCallback(async (targetCode) => {
     const normalized = String(targetCode || '').trim().toUpperCase();
@@ -37,6 +52,9 @@ export default function TrackingPage() {
       const data = await trackOrder(normalized);
       if (seq !== requestSeqRef.current) return;
       setResult(data);
+      if (data?.reference_code) {
+        setRecentOrders(saveRecentOrder(data.reference_code));
+      }
     } catch (err) {
       if (seq !== requestSeqRef.current) return;
       setResult(null);
@@ -82,6 +100,26 @@ export default function TrackingPage() {
     }
   }
 
+  function handleSelectRecentOrder(targetCode) {
+    setInputError('');
+    setCode(targetCode);
+    if (targetCode === urlCode) {
+      fetchOrder(targetCode);
+    } else if (routeCode) {
+      navigate(`/track?code=${encodeURIComponent(targetCode)}`);
+    } else {
+      setSearchParams({ code: targetCode });
+    }
+  }
+
+  function handleRemoveRecentOrder(targetCode) {
+    setRecentOrders(removeRecentOrder(targetCode));
+  }
+
+  function handleClearRecentOrders() {
+    setRecentOrders(clearRecentOrders());
+  }
+
   const activeStepIndex = ORDER_STEPS.indexOf(result?.status);
   const latestNote = result?.history?.length
     ? result.history[result.history.length - 1]?.note
@@ -123,22 +161,53 @@ export default function TrackingPage() {
         </form>
         <p className="text-xs text-stone-600">Format kode referensi: SGM-YYYYMMDD-XXXXXXXX</p>
         {recentOrders.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {recentOrders.map((item) => (
-              <Button
-                key={item}
+          <div className="border-t border-stone-100 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600">
+                <History className="h-3.5 w-3.5 text-stone-400" />
+                <span>Pesanan terakhir di perangkat ini</span>
+              </span>
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (item === urlCode) fetchOrder(item);
-                  else if (routeCode) navigate(`/track?code=${encodeURIComponent(item)}`);
-                  else setSearchParams({ code: item });
-                }}
+                onClick={handleClearRecentOrders}
+                className="text-xs font-medium text-stone-500 hover:text-stone-800 hover:underline"
               >
-                {item}
-              </Button>
-            ))}
+                Hapus semua
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {recentOrders.map((item) => {
+                const isActive = item === urlCode;
+                return (
+                  <div
+                    key={item}
+                    className={`inline-flex max-w-full items-center overflow-hidden rounded-lg border text-xs transition-colors ${
+                      isActive
+                        ? 'border-sagumi-400 bg-sagumi-50 text-sagumi-800'
+                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-sagumi-300'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleSelectRecentOrder(item)}
+                      className="min-h-[36px] truncate px-2.5 py-1.5 font-mono font-medium disabled:opacity-50"
+                    >
+                      {item}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRecentOrder(item)}
+                      aria-label={`Hapus ${item} dari riwayat`}
+                      title="Hapus dari riwayat"
+                      className="inline-flex min-h-[36px] min-w-[32px] items-center justify-center border-l border-inherit px-1.5 text-stone-400 hover:bg-stone-200/60 hover:text-stone-700"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </Card>
