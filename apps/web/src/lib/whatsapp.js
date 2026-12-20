@@ -77,6 +77,25 @@ export function buildOwnerOrderInquiryWhatsAppUrl(order) {
 }
 
 /**
+ * Build a `wa.me` complaint escalation URL from ChatWidget when a customer needs direct Owner assistance.
+ * Returns `null` when `VITE_OWNER_WHATSAPP` is not configured.
+ */
+export function buildOwnerComplaintWhatsAppUrl(complaintMessage = '') {
+  const ownerNumber = getOwnerWhatsAppNumber();
+  if (!ownerNumber) return null;
+
+  const cleanedMessage = String(complaintMessage || '').trim().slice(0, 500);
+  const lines = [
+    'Halo Owner Sagumi, saya membutuhkan bantuan terkait kendala berikut:',
+    '',
+    ...(cleanedMessage ? [`Keluhan: ${cleanedMessage}`, ''] : []),
+    'Kode Pesanan (jika ada): ',
+  ];
+
+  return `https://wa.me/${ownerNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+/**
  * Build a status-aware `wa.me` URL for the Owner to message the customer from AdminDashboardPage.
  */
 export function buildCustomerStatusWhatsAppUrl(order) {
