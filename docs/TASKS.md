@@ -764,12 +764,12 @@
 #### FE-16
 - **Task:** Audit & perbaikan UI/UX mobile menyeluruh (P0–P2: portal modal, navigasi, touch target `44 px`, anti-zoom iOS)
 - **PIC:** Kahar / Annisa | **Depends:** `QA-01` | **Branch:** `fix/FE-16-mobile-ui-ux-polish`
-- **File terkait:** `docs/UX_AUDIT_MOBILE.md`, `apps/web/src/components/ui.jsx`, `apps/web/src/components/Layout.jsx`, `apps/web/src/components/ChatWidget.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/components/OwnerGuideModal.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/TrackingPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`, `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/pages/AdminAnalyticsPage.jsx`
+- **File terkait:** `apps/web/src/components/ui.jsx`, `apps/web/src/components/Layout.jsx`, `apps/web/src/components/ChatWidget.jsx`, `apps/web/src/components/AdminLayout.jsx`, `apps/web/src/components/OwnerGuideModal.jsx`, `apps/web/src/pages/CatalogPage.jsx`, `apps/web/src/pages/ProductDetailPage.jsx`, `apps/web/src/pages/TrackingPage.jsx`, `apps/web/src/pages/CheckoutPage.jsx`, `apps/web/src/pages/AdminDashboardPage.jsx`, `apps/web/src/pages/AdminProductsPage.jsx`, `apps/web/src/pages/AdminAnalyticsPage.jsx`
 - **Langkah inti:**
   - **P0:** Tambah ruang aman footer publik di atas `Tanya Sagumi`, pindahkan overlay modal admin (`AdminDashboardPage`, `AdminProductsPage`, `OwnerGuideModal`) ke `createPortal(..., document.body)` agar header sticky tidak menimpa backdrop, ringkas navigasi atas Admin menjadi 1 baris scroll di mobile, dan cegah badge status pecah 2 baris.
   - **P1:** Naikkan ukuran font kontrol input/select/textarea ke `text-base sm:text-sm` (cegah *auto-zoom* iOS Safari), perbesar touch target ke minimal `40–44 px`, naikkan teks kecil `11 px` ke `text-xs`, tambah stepper `-`/`+` di Detail Produk, rapikan grid/form di `/track` & `/checkout`, dan ratakan alignment Perkiraan Stok.
   - **P2:** Tambah `aria-label` tautan ikon navbar mobile, gradasi indikator horizontal scroll, `whitespace-nowrap` kode `A26-CS277`, rasio foto katalog `aspect-[4/3] sm:aspect-square`, tooltip grafik kompak, dan footer modal responsif.
-- **DoD & Cara cek:** Seluruh item P0–P2 di [`docs/UX_AUDIT_MOBILE.md`](UX_AUDIT_MOBILE.md) terimplementasi, `npm test --workspace @sagumi/web` dan `npm run build:web` lulus tanpa error, serta diverifikasi pada layar HP `360–390 px` setelah deploy.
+- **DoD & Cara cek:** Seluruh item perbaikan P0–P2 terimplementasi, `npm test --workspace @sagumi/web` dan `npm run build:web` lulus tanpa error, serta diverifikasi pada layar HP `360–390 px` setelah deploy.
 
 #### FE-17
 - **Task:** Polish layout mobile: Detail Produk (Jumlah/Subtotal), menu ☰ Owner (Panduan/Kembali ke Toko/Keluar), header Antrian, kartu & modal Detail Pesanan
