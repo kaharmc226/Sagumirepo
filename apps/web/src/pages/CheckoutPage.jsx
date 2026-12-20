@@ -12,6 +12,7 @@ import {
 import { useCart } from '../lib/CartContext';
 import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
 import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
+import { saveRecentOrder } from '../lib/recentOrders';
 import { buildCustomerOrderSummaryText } from '../lib/whatsapp';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
@@ -154,6 +155,7 @@ export default function CheckoutPage() {
         })),
       };
       const created = await createOrder(payload);
+      saveRecentOrder(created?.reference_code);
       setSubmittedOrder({
         ...created,
         ...orderSnapshot,

@@ -129,7 +129,7 @@
 |---|---|---|---|---|---|
 | `[x]` | `AI-11` | Model sentimen keluhan (≥2 kelas) | Raffi | `AI-05` | [View](#ai-11) |
 | `[ ]` | `AI-12` | Eksperimen SLM/LLM open-source lokal untuk generation | Al-Fath | `AI-09` | [View](#ai-12) |
-| `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
+| `[x]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
 | `[x]` | `BE-11` | CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal | Kahar | `BE-05`, `BE-07` | [View](#be-11) |
 | `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
 | `[x]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
