@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, MessageCircle, RefreshCw, RotateCcw, Send, X } from 'lucide-react';
 import { parseApiError, sendChatMessage, warmupChat } from '../lib/api';
+import { buildOwnerComplaintWhatsAppUrl } from '../lib/whatsapp';
 
 const SESSION_STORAGE_KEY = 'sagumi_chat_session_id';
 const MESSAGES_STORAGE_KEY = 'sagumi_chat_messages';
@@ -90,6 +91,15 @@ function loadInitialMessages() {
   } catch {
     return INITIAL_MESSAGES;
   }
+}
+
+function findPrecedingUserMessage(messages, assistantIndex) {
+  for (let i = assistantIndex - 1; i >= 0; i -= 1) {
+    if (messages[i]?.role === 'user' && typeof messages[i]?.text === 'string') {
+      return messages[i].text;
+    }
+  }
+  return '';
 }
 
 function formatChatError(err) {
@@ -324,11 +334,29 @@ export default function ChatWidget() {
                 >
                   {m.text}
                 </div>
-                {m.role === 'assistant' && m.intent === 'keluhan' && (
-                  <span className="mt-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                    Bantuan langsung Owner
-                  </span>
-                )}
+                {m.role === 'assistant' && m.intent === 'keluhan' && (() => {
+                  const ownerWhatsAppUrl = buildOwnerComplaintWhatsAppUrl(
+                    findPrecedingUserMessage(messages, idx),
+                  );
+                  if (ownerWhatsAppUrl) {
+                    return (
+                      <a
+                        href={ownerWhatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>Bantuan langsung Owner (WhatsApp)</span>
+                      </a>
+                    );
+                  }
+                  return (
+                    <span className="mt-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                      Bantuan langsung Owner
+                    </span>
+                  );
+                })()}
               </div>
             ))}
 
@@ -345,27 +373,43 @@ export default function ChatWidget() {
               </div>
             )}
 
-            {failedRequest && !isLoading && (
-              <div
-                role="alert"
-                className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"
-              >
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <div className="flex-1 space-y-2">
-                    <p>{failedRequest.errorMessage}</p>
-                    <button
-                      type="button"
-                      onClick={() => sendText(failedRequest.text, { isRetry: true })}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      <span>Kirim Ulang</span>
-                    </button>
+            {failedRequest && !isLoading && (() => {
+              const fallbackOwnerUrl = buildOwnerComplaintWhatsAppUrl(failedRequest.text);
+              return (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <div className="flex-1 space-y-2">
+                      <p>{failedRequest.errorMessage}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => sendText(failedRequest.text, { isRetry: true })}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-700"
+                        >
+                          <RefreshCw className="h-3 w-3" />
+                          <span>Kirim Ulang</span>
+                        </button>
+                        {fallbackOwnerUrl && (
+                          <a
+                            href={fallbackOwnerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100"
+                          >
+                            <MessageCircle className="h-3 w-3 shrink-0" />
+                            <span>Hubungi Owner</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             <div ref={messagesEndRef} />
           </div>
