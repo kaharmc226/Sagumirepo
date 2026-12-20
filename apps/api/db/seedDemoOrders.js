@@ -1,70 +1,342 @@
+import { env } from '../src/config/env.js';
 import { supabase } from '../src/config/supabase.js';
 
-const DEMO_PREFIX = 'SGM-DEMO-';
+const LEGACY_DEMO_PREFIX = 'SGM-DEMO-';
+const DEMO_REF_PATTERN = 'SGM-%-DM%';
+const DEFAULT_PROOF_CANDIDATES = ['dummy_receipt.jpeg', 'proofs/dummy_receipt.jpeg'];
+const DELETE_CHUNK_SIZE = 200;
+const PAGE_SIZE = 1000;
+const STORAGE_LIST_LIMIT = 100;
+const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 
 const DEMO_SPEC = [
-  { daysAgo: 17, hourUtc: 2, status: 'SELESAI', items: [[0, 3], [1, 1]] },
-  { daysAgo: 16, hourUtc: 5, status: 'SELESAI', items: [[0, 2], [4, 1]] },
-  { daysAgo: 15, hourUtc: 3, status: 'DIBATALKAN', items: [[1, 4], [9, 1]] },
-  { daysAgo: 14, hourUtc: 7, status: 'SELESAI', items: [[2, 2], [0, 1]] },
-  { daysAgo: 13, hourUtc: 4, status: 'SELESAI', items: [[0, 4], [11, 1]] },
-  { daysAgo: 12, hourUtc: 8, status: 'SELESAI', items: [[1, 2], [3, 1]] },
-  { daysAgo: 10, hourUtc: 2, status: 'SELESAI', items: [[9, 2], [4, 1]] },
-  { daysAgo: 9, hourUtc: 6, status: 'SELESAI', items: [[0, 3], [1, 2]] },
-  { daysAgo: 8, hourUtc: 3, status: 'DIBATALKAN', items: [[11, 2]] },
-  { daysAgo: 7, hourUtc: 9, status: 'SELESAI', items: [[4, 2], [0, 2]] },
-  { daysAgo: 6, hourUtc: 4, status: 'SELESAI', items: [[1, 3], [6, 1]] },
-  { daysAgo: 5, hourUtc: 5, status: 'SELESAI', items: [[0, 4], [2, 2]] },
-  { daysAgo: 4, hourUtc: 7, status: 'SELESAI', items: [[9, 1], [11, 1]] },
-  { daysAgo: 3, hourUtc: 2, status: 'SELESAI', items: [[0, 2], [1, 3]] },
-  { daysAgo: 3, hourUtc: 10, status: 'SELESAI', items: [[4, 2], [7, 2]] },
-  { daysAgo: 2, hourUtc: 3, status: 'SIAP_DIKIRIM', items: [[0, 3], [9, 1]] },
-  { daysAgo: 2, hourUtc: 8, status: 'SIAP_DIKIRIM', items: [[1, 2], [4, 1]] },
-  { daysAgo: 1, hourUtc: 4, status: 'DIPROSES', items: [[0, 2], [11, 1]] },
-  { daysAgo: 0, hourUtc: 1, status: 'MENUNGGU_KONFIRMASI', items: [[0, 3], [1, 1]] },
-  { daysAgo: 0, hourUtc: 3, status: 'MENUNGGU_KONFIRMASI', items: [[4, 1], [9, 1]] },
+  {
+    daysAgo: 13,
+    hoursAgo: 2,
+    status: 'SELESAI',
+    customerName: 'Siti Rahmawati',
+    customerPhone: '081241201101',
+    address: 'Jl. MT Haryono No. 18, Kel. Wuawua, Kendari',
+    notes: 'Packing kardus rapi ya, untuk oleh-oleh',
+    items: [[0, 2], [1, 1]],
+  },
+  {
+    daysAgo: 11,
+    hoursAgo: 4,
+    status: 'SELESAI',
+    customerName: 'Budi Santoso',
+    customerPhone: '081342881102',
+    address: 'Jl. Malik Raya No. 7, Kec. Mandonga, Kendari',
+    notes: null,
+    items: [[2, 2], [4, 1]],
+  },
+  {
+    daysAgo: 9,
+    hoursAgo: 3,
+    status: 'SELESAI',
+    customerName: 'Dewi Lestari',
+    customerPhone: '085241901103',
+    address: 'Jl. Brigjen M. Yoenoes No. 24, Kec. Kadia, Kendari',
+    notes: 'Kirim siang setelah jam 13.00 WITA',
+    items: [[0, 3], [3, 1]],
+  },
+  {
+    daysAgo: 8,
+    hoursAgo: 6,
+    status: 'DIBATALKAN',
+    customerName: 'Hendra Wijaya',
+    customerPhone: '082190111104',
+    address: 'Jl. Ahmad Yani No. 55, Kec. Baruga, Kendari',
+    notes: 'Batal pesan, salah pilih varian',
+    items: [[1, 2]],
+  },
+  {
+    daysAgo: 7,
+    hoursAgo: 5,
+    status: 'SELESAI',
+    customerName: 'Wa Ode Fitriani',
+    customerPhone: '081245671105',
+    address: 'Jl. Saranani No. 12, Kel. Korumba, Kendari',
+    notes: null,
+    items: [[4, 2], [0, 2]],
+  },
+  {
+    daysAgo: 5,
+    hoursAgo: 2,
+    status: 'SELESAI',
+    customerName: 'Andi Pratama',
+    customerPhone: '085399121106',
+    address: 'Jl. Edi Sabara No. 30, Kendari Barat',
+    notes: 'Titip di resepsionis kantor',
+    items: [[1, 3], [2, 1]],
+  },
+  {
+    daysAgo: 4,
+    hoursAgo: 7,
+    status: 'SELESAI',
+    customerName: 'Nurul Hidayah',
+    customerPhone: '082291341107',
+    address: 'Jl. Poros Anduonohu No. 9, Kec. Poasia, Kendari',
+    notes: 'Untuk suguhan acara keluarga besok pagi',
+    items: [[0, 2], [3, 2], [4, 1]],
+  },
+  {
+    daysAgo: 2,
+    hoursAgo: 3,
+    status: 'SELESAI',
+    customerName: 'La Ode Akbar',
+    customerPhone: '081355781108',
+    address: 'Jl. Sao-Sao No. 41, Kel. Bende, Kendari',
+    notes: null,
+    items: [[2, 3], [1, 1]],
+  },
+  {
+    daysAgo: 1,
+    hoursAgo: 4,
+    status: 'SIAP_DIKIRIM',
+    customerName: 'Putri Maharani',
+    customerPhone: '085244321109',
+    address: 'Jl. Jend. Ahmad Yani No. 14, Kel. Wua-Wua, Kendari',
+    notes: 'Mohon hubungi WA sebelum kurir berangkat',
+    items: [[0, 2], [4, 2]],
+  },
+  {
+    daysAgo: 1,
+    hoursAgo: 8,
+    status: 'SIAP_DIKIRIM',
+    customerName: 'Rizky Ramadhan',
+    customerPhone: '081248901110',
+    address: 'Jl. Diponegoro No. 62, Kel. Punggaloba, Kendari',
+    notes: null,
+    items: [[1, 2], [3, 2]],
+  },
+  {
+    daysAgo: 0,
+    hoursAgo: 3,
+    status: 'DIPROSES',
+    customerName: 'Nadia Kusuma',
+    customerPhone: '082188451111',
+    address: 'Jl. Abdullah Silondae No. 21, Kec. Mandonga, Kendari',
+    notes: 'Minta plastik tambahan ya kak',
+    items: [[0, 3], [2, 2]],
+  },
+  {
+    daysAgo: 0,
+    hoursAgo: 1,
+    status: 'MENUNGGU_KONFIRMASI',
+    customerName: 'Fajar Nugroho',
+    customerPhone: '085341231112',
+    address: 'Jl. Chairil Anwar No. 8, Kel. Wuawua, Kendari',
+    notes: 'Sudah transfer via BRI a.n. Fajar',
+    items: [[4, 2], [1, 1]],
+  },
+  {
+    daysAgo: 0,
+    hoursAgo: 0,
+    status: 'MENUNGGU_KONFIRMASI',
+    customerName: 'Aulia Rahma',
+    customerPhone: '081243211113',
+    address: 'Jl. Martandu No. 33, Kel. Kambu, Kendari',
+    notes: 'Diambil sore atau kirim ojol',
+    items: [[0, 2], [3, 1]],
+  },
 ];
 
-async function cleanDemoOrders() {
-  const { data: existing, error: fetchError } = await supabase
-    .from('orders')
-    .select('id')
-    .like('reference_code', `${DEMO_PREFIX}%`);
+const witaDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Makassar',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
-  if (fetchError) {
-    throw new Error(`Gagal memeriksa data demo: ${fetchError.message}`);
+function formatWitaYmd(isoString) {
+  const parts = witaDateFormatter.formatToParts(new Date(isoString));
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  return `${year}${month}${day}`;
+}
+
+function buildIsoTimestamp(daysAgo, hoursAgo) {
+  const targetMs = Date.now() - daysAgo * MS_PER_DAY - hoursAgo * MS_PER_HOUR;
+  return new Date(Math.min(targetMs, Date.now() - 60_000)).toISOString();
+}
+
+function printHelp() {
+  console.log(`Penggunaan:
+  npm run seed:demo-orders --workspace @sagumi/api -- [opsi]
+
+Mode:
+  (tanpa opsi)      Hapus data demo lama lalu isi 13 pesanan dummy rapi
+  --clean           Hapus data demo saja (SGM-DEMO-* dan SGM-*-DM*)
+  --clean-all       Hapus SEMUA pesanan di database + file bukti tes di folder proofs/
+  --reset           Jalankan --clean-all lalu isi ulang 13 pesanan dummy rapi
+
+Opsi tambahan:
+  --proof=<path>    Gunakan path bukti transfer tertentu di bucket '${env.supabaseStorageBucket}'
+  --no-proof        Jangan lampirkan gambar bukti transfer (set NULL)
+  --help, -h        Tampilkan bantuan ini`);
+}
+
+async function canSignProofPath(proofPath) {
+  const { data, error } = await supabase.storage
+    .from(env.supabaseStorageBucket)
+    .createSignedUrl(proofPath, 60);
+
+  return !error && Boolean(data?.signedUrl);
+}
+
+async function resolveProofPath(args) {
+  if (args.includes('--no-proof')) {
+    return null;
   }
 
-  if (!existing || existing.length === 0) {
+  const proofArg = args.find((arg) => arg.startsWith('--proof='));
+  const explicitPath = proofArg
+    ? proofArg.slice('--proof='.length).trim()
+    : (process.env.DEMO_PAYMENT_PROOF_PATH || '').trim();
+
+  if (explicitPath) {
+    const valid = await canSignProofPath(explicitPath);
+    if (!valid) {
+      console.warn(
+        `Peringatan: path bukti '${explicitPath}' tidak ditemukan di bucket '${env.supabaseStorageBucket}'. Menggunakan NULL.`,
+      );
+      return null;
+    }
+    return explicitPath;
+  }
+
+  for (const candidate of DEFAULT_PROOF_CANDIDATES) {
+    const valid = await canSignProofPath(candidate);
+    if (valid) {
+      return candidate;
+    }
+  }
+
+  console.warn(
+    `Catatan: tidak ditemukan file dummy (${DEFAULT_PROOF_CANDIDATES.join(' / ')}) di bucket '${env.supabaseStorageBucket}'. Menggunakan NULL.`,
+  );
+  return null;
+}
+
+async function deleteOrderIds(ids) {
+  if (ids.length === 0) {
     return 0;
   }
 
-  const ids = existing.map((row) => row.id);
-  const { error: deleteError } = await supabase.from('orders').delete().in('id', ids);
-  if (deleteError) {
-    throw new Error(`Gagal menghapus data demo: ${deleteError.message}`);
+  for (let i = 0; i < ids.length; i += DELETE_CHUNK_SIZE) {
+    const chunk = ids.slice(i, i + DELETE_CHUNK_SIZE);
+    const { error } = await supabase.from('orders').delete().in('id', chunk);
+    if (error) {
+      throw new Error(`Gagal menghapus pesanan: ${error.message}`);
+    }
   }
 
   return ids.length;
 }
 
-function buildIsoTimestamp(daysAgo, hourUtc) {
-  const now = new Date();
-  const baseMidnightUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  const targetMs = baseMidnightUtc - daysAgo * MS_PER_DAY + hourUtc * 3_600_000;
-  return new Date(Math.min(targetMs, Date.now() - 60_000)).toISOString();
+async function cleanDemoOrders() {
+  const [legacyRes, currentRes] = await Promise.all([
+    supabase.from('orders').select('id').like('reference_code', `${LEGACY_DEMO_PREFIX}%`),
+    supabase.from('orders').select('id').like('reference_code', DEMO_REF_PATTERN),
+  ]);
+
+  if (legacyRes.error) {
+    throw new Error(`Gagal memeriksa data demo lama: ${legacyRes.error.message}`);
+  }
+  if (currentRes.error) {
+    throw new Error(`Gagal memeriksa data demo: ${currentRes.error.message}`);
+  }
+
+  const uniqueIds = Array.from(
+    new Set([...(legacyRes.data || []), ...(currentRes.data || [])].map((row) => row.id)),
+  );
+
+  return deleteOrderIds(uniqueIds);
+}
+
+async function cleanAllOrders() {
+  const ids = [];
+  let from = 0;
+
+  while (true) {
+    const to = from + PAGE_SIZE - 1;
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id')
+      .order('created_at', { ascending: true })
+      .range(from, to);
+
+    if (error) {
+      throw new Error(`Gagal membaca daftar pesanan: ${error.message}`);
+    }
+
+    const batch = data || [];
+    if (batch.length === 0) {
+      break;
+    }
+
+    for (const row of batch) {
+      ids.push(row.id);
+    }
+
+    if (batch.length < PAGE_SIZE) {
+      break;
+    }
+    from += PAGE_SIZE;
+  }
+
+  return deleteOrderIds(ids);
+}
+
+async function cleanTestProofFiles(protectedPath) {
+  let removed = 0;
+
+  while (true) {
+    const { data, error } = await supabase.storage
+      .from(env.supabaseStorageBucket)
+      .list('proofs', { limit: STORAGE_LIST_LIMIT });
+
+    if (error) {
+      throw new Error(`Gagal membaca folder proofs/ di storage: ${error.message}`);
+    }
+
+    const batch = (data || [])
+      .filter((item) => item && item.id && item.name && item.name !== '.emptyFolderPlaceholder')
+      .map((item) => `proofs/${item.name}`)
+      .filter((fullPath) => fullPath !== protectedPath);
+
+    if (batch.length === 0) {
+      break;
+    }
+
+    const { error: removeError } = await supabase.storage
+      .from(env.supabaseStorageBucket)
+      .remove(batch);
+
+    if (removeError) {
+      throw new Error(`Gagal menghapus file bukti tes di storage: ${removeError.message}`);
+    }
+
+    removed += batch.length;
+  }
+
+  return removed;
 }
 
 function buildHistoryEntries(orderId, status, createdAtIso) {
   const startMs = Date.parse(createdAtIso);
-  const stepTime = (offsetMinutes) => new Date(startMs + offsetMinutes * 60_000).toISOString();
+  const nowMs = Date.now();
+  const stepTime = (offsetMinutes) =>
+    new Date(Math.min(startMs + offsetMinutes * 60_000, nowMs)).toISOString();
 
   const entries = [
     {
       order_id: orderId,
       status: 'MENUNGGU_KONFIRMASI',
-      note: 'Pesanan diterima (data demo)',
+      note: 'Pesanan diterima dan menunggu verifikasi pembayaran',
       changed_by: 'system',
       created_at: stepTime(0),
     },
@@ -74,8 +346,8 @@ function buildHistoryEntries(orderId, status, createdAtIso) {
     entries.push({
       order_id: orderId,
       status: 'DIBATALKAN',
-      note: 'Dibatalkan (data demo)',
-      changed_by: 'demo-seed',
+      note: 'Pesanan dibatalkan atas permintaan pelanggan',
+      changed_by: 'owner',
       created_at: stepTime(25),
     });
     return entries;
@@ -85,8 +357,8 @@ function buildHistoryEntries(orderId, status, createdAtIso) {
     entries.push({
       order_id: orderId,
       status: 'DIPROSES',
-      note: 'Pembayaran terverifikasi (data demo)',
-      changed_by: 'demo-seed',
+      note: 'Bukti transfer terverifikasi, pesanan sedang disiapkan',
+      changed_by: 'owner',
       created_at: stepTime(20),
     });
   }
@@ -95,9 +367,9 @@ function buildHistoryEntries(orderId, status, createdAtIso) {
     entries.push({
       order_id: orderId,
       status: 'SIAP_DIKIRIM',
-      note: 'Pesanan selesai dikemas (data demo)',
-      changed_by: 'demo-seed',
-      created_at: stepTime(60),
+      note: 'Pesanan selesai dikemas dan siap dikirim',
+      changed_by: 'owner',
+      created_at: stepTime(65),
     });
   }
 
@@ -105,25 +377,28 @@ function buildHistoryEntries(orderId, status, createdAtIso) {
     entries.push({
       order_id: orderId,
       status: 'SELESAI',
-      note: 'Pesanan selesai (data demo)',
-      changed_by: 'demo-seed',
-      created_at: stepTime(120),
+      note: 'Pesanan telah diterima pelanggan',
+      changed_by: 'owner',
+      created_at: stepTime(150),
     });
   }
 
   return entries;
 }
 
-async function seedDemoOrders() {
-  const removedCount = await cleanDemoOrders();
-  if (removedCount > 0) {
-    console.log(`Membersihkan ${removedCount} pesanan demo lama terlebih dahulu.`);
+async function seedDemoOrders(proofPath, { skipDemoCleanup = false } = {}) {
+  if (!skipDemoCleanup) {
+    const removedCount = await cleanDemoOrders();
+    if (removedCount > 0) {
+      console.log(`Membersihkan ${removedCount} pesanan demo lama terlebih dahulu.`);
+    }
   }
 
   const { data: products, error: prodError } = await supabase
     .from('products')
     .select('id, name, price')
-    .order('created_at', { ascending: true });
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
 
   if (prodError) {
     throw new Error(`Gagal memuat katalog produk: ${prodError.message}`);
@@ -138,8 +413,8 @@ async function seedDemoOrders() {
 
   DEMO_SPEC.forEach((spec, idx) => {
     const num = String(idx + 1).padStart(2, '0');
-    const refCode = `${DEMO_PREFIX}${num}`;
-    const createdAt = buildIsoTimestamp(spec.daysAgo, spec.hourUtc);
+    const createdAt = buildIsoTimestamp(spec.daysAgo, spec.hoursAgo);
+    const refCode = `SGM-${formatWitaYmd(createdAt)}-DM${num}`;
 
     const lineItems = spec.items.map(([prodIdx, qty]) => {
       const product = products[prodIdx % products.length];
@@ -156,16 +431,17 @@ async function seedDemoOrders() {
 
     ordersToInsert.push({
       reference_code: refCode,
-      customer_name: `Pelanggan Demo ${num}`,
-      customer_phone: `0812000000${num}`,
-      address: `Kendari (Data Demo ${num})`,
-      notes: 'Data demo untuk uji Laporan Penjualan',
+      customer_name: spec.customerName,
+      customer_phone: spec.customerPhone,
+      address: spec.address,
+      notes: spec.notes,
       subtotal,
       shipping_fee: 0,
       total: subtotal,
-      payment_proof_url: null,
+      payment_proof_url: proofPath,
       status: spec.status,
       created_at: createdAt,
+      updated_at: createdAt,
     });
 
     itemsByRef.set(refCode, lineItems);
@@ -205,24 +481,62 @@ async function seedDemoOrders() {
     throw new Error(`Gagal menyimpan riwayat status demo: ${historyError.message}`);
   }
 
-  console.log(`Berhasil menambahkan ${insertedOrders.length} pesanan demo (${DEMO_PREFIX}01..${DEMO_PREFIX}20).`);
-  console.log('Untuk menghapus semua data demo nanti, jalankan:');
+  console.log(
+    `Berhasil menambahkan ${insertedOrders.length} pesanan demo (DM01..DM${String(insertedOrders.length).padStart(2, '0')}).`,
+  );
+  console.log(`Bukti transfer: ${proofPath ?? 'NULL (tanpa gambar)'}`);
+  console.log('Perintah berguna lainnya:');
   console.log('  npm run seed:demo-orders --workspace @sagumi/api -- --clean');
+  console.log('  npm run seed:demo-orders --workspace @sagumi/api -- --clean-all');
+  console.log('  npm run seed:demo-orders --workspace @sagumi/api -- --reset');
 }
 
 async function main() {
-  const isClean = process.argv.includes('--clean');
-  if (isClean) {
-    const deleted = await cleanDemoOrders();
-    console.log(`Berhasil membersihkan ${deleted} pesanan demo (${DEMO_PREFIX}*).`);
+  const args = process.argv.slice(2);
+
+  if (args.includes('--help') || args.includes('-h')) {
+    printHelp();
     return;
   }
 
-  await seedDemoOrders();
+  const isClean = args.includes('--clean');
+  const isCleanAll = args.includes('--clean-all');
+  const isReset = args.includes('--reset');
+
+  if (isClean && (isCleanAll || isReset)) {
+    throw new Error('Gunakan salah satu mode saja: --clean, --clean-all, atau --reset.');
+  }
+
+  if (isClean) {
+    const deleted = await cleanDemoOrders();
+    console.log(
+      `Berhasil membersihkan ${deleted} pesanan demo (${LEGACY_DEMO_PREFIX}* & ${DEMO_REF_PATTERN}).`,
+    );
+    return;
+  }
+
+  const proofPath = await resolveProofPath(args);
+
+  if (isCleanAll || isReset) {
+    const deletedOrders = await cleanAllOrders();
+    const deletedProofs = await cleanTestProofFiles(proofPath);
+    console.log(`Berhasil membersihkan ${deletedOrders} pesanan dari database.`);
+    console.log(
+      `Berhasil membersihkan ${deletedProofs} file bukti tes di folder proofs/ (file '${proofPath ?? '-'}' tetap aman).`,
+    );
+
+    if (isCleanAll && !isReset) {
+      return;
+    }
+
+    await seedDemoOrders(proofPath, { skipDemoCleanup: true });
+    return;
+  }
+
+  await seedDemoOrders(proofPath);
 }
 
 main().catch((err) => {
   console.error(err.message || err);
   process.exit(1);
 });
-
