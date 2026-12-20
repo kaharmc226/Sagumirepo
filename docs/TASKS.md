@@ -127,17 +127,17 @@
 
 | Done | ID | Task | PIC | Depends | Details |
 |---|---|---|---|---|---|
-| `[ ]` | `AI-11` | Model sentimen keluhan (≥2 kelas) | Raffi | `AI-05` | [View](#ai-11) |
+| `[x]` | `AI-11` | Model sentimen keluhan (≥2 kelas) | Raffi | `AI-05` | [View](#ai-11) |
 | `[ ]` | `AI-12` | Eksperimen SLM/LLM open-source lokal untuk generation | Al-Fath | `AI-09` | [View](#ai-12) |
 | `[ ]` | `FE-11` | Simpan riwayat ID pesanan terakhir (`localStorage`) sebagai tombol preset di `/track` | Annisa | `FE-06` | [View](#fe-11) |
 | `[x]` | `BE-11` | CRUD produk & stok admin (`/api/v1/admin/products`), upload foto 800×800 WebP, & sinkronisasi stok checkout/batal | Kahar | `BE-05`, `BE-07` | [View](#be-11) |
 | `[x]` | `FE-12` | Halaman Owner `Produk & Stok` (`/admin/products`) + uploader foto + sinkronisasi stok katalog/checkout | Kahar / Annisa | `BE-11`, `FE-08` | [View](#fe-12) |
 | `[x]` | `BE-12` | Web Push notification Owner (VAPID) + migrasi `owner_push_subscriptions` + trigger non-blocking order baru | Kahar | `BE-05`, `BE-07` | [View](#be-12) |
 | `[x]` | `FE-13` | Service Worker + PWA manifest + kontrol notifikasi Owner + auto-refresh antrian saat push/kembali ke tab | Kahar / Annisa | `BE-12`, `FE-08` | [View](#fe-13) |
-| `[ ]` | `BE-13` | Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok | Kahar | `BE-11` | [View](#be-13) |
-| `[ ]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
+| `[x]` | `BE-13` | Mode stok *Made-to-Order* (`stock = null`) pada DB, validator, checkout & skip deduksi/refund stok | Kahar | `BE-11` | [View](#be-13) |
+| `[x]` | `FE-14` | Toggle `Dibuat sesuai pesanan (tanpa batas stok)` di `/admin/products` + tampilan bersih tanpa angka stok di pembeli | Kahar / Annisa | `BE-13`, `FE-12` | [View](#fe-14) |
 | `[x]` | `OPS-23` | Evaluasi & migrasi hosting Express API (`apps/api`) dari Render ke Vercel Serverless + sinkronisasi dokumen | Kahar | `OPS-12` | [View](#ops-23) |
-| `[ ]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
+| `[x]` | `FE-15` | Tombol alternatif **Hubungi Owner via WhatsApp** (`wa.me`) pada fallback error AI (`503`/timeout) & eskalasi keluhan di `ChatWidget` | Annisa / Kahar | `FE-10` | [View](#fe-15) |
 | `[x]` | `FE-16` | Audit & perbaikan UI/UX mobile menyeluruh (P0–P2: portal modal, navigasi, touch target `44 px`, anti-zoom iOS) | Kahar / Annisa | `QA-01` | [View](#fe-16) |
 | `[x]` | `FE-17` | Polish layout mobile: Detail Produk (Jumlah/Subtotal), menu ☰ Owner (Panduan/Kembali ke Toko/Keluar), header Antrian, kartu & modal Detail Pesanan | Kahar / Annisa | `FE-16` | [View](#fe-17) |
 
@@ -756,7 +756,7 @@
 - **PIC:** Annisa / Kahar | **Depends:** `FE-10` | **Branch:** `feat/FE-15-chat-whatsapp-fallback`
 - **File terkait:** `apps/web/src/lib/whatsapp.js`, `apps/web/src/components/ChatWidget.jsx`
 - **Langkah inti:**
-  - Tambahkan helper `buildOwnerChatFallbackWhatsAppUrl(lastQuestion)` di `apps/web/src/lib/whatsapp.js` menggunakan `getOwnerWhatsAppNumber()` (`VITE_OWNER_WHATSAPP`) dengan prefill teks ramah + pertanyaan terakhir pelanggan (kembalikan `null` jika env kosong).
+  - Tambahkan helper `buildOwnerComplaintWhatsAppUrl(complaintMessage)` di `apps/web/src/lib/whatsapp.js` menggunakan `getOwnerWhatsAppNumber()` (`VITE_OWNER_WHATSAPP`) dengan prefill teks ramah + pertanyaan terakhir pelanggan (kembalikan `null` jika env kosong).
   - Tampilkan tombol **Hubungi Owner via WhatsApp** berdampingan dengan **Kirim Ulang** saat `ChatWidget` menerima error `AI_SERVICE_UNAVAILABLE` / `TIMEOUT` / koneksi gagal (dan opsional pada balasan eskalasi keluhan).
   - Pastikan tombol disembunyikan rapi jika `VITE_OWNER_WHATSAPP` tidak diset; tetap memakai tautan `wa.me` statis (bukan WhatsApp Cloud API) agar sesuai batasan *out-of-scope*.
 - **DoD & Cara cek:** Saat layanan AI tidak tersedia (`503`) dan `VITE_OWNER_WHATSAPP` terisi, `ChatWidget` menampilkan tombol **Kirim Ulang** dan **Hubungi Owner via WhatsApp** yang membuka `wa.me/62...` dengan teks pertanyaan pelanggan; saat `VITE_OWNER_WHATSAPP` kosong, tombol WA tidak muncul dan `npm run build:web` sukses.
