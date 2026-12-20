@@ -1,0 +1,579 @@
+{
+ "model_name": "poisson_glm_event_phase_v2",
+ "model_version": 2,
+ "baseline_model": "normal_scenario_same_model",
+ "safety_buffer_ratio": 0.15,
+ "dataset_note": "Trained on anonymized synthetic daily sales (2025-01-01..2026-12-31). Base demand = product x weekday; event lift = calibrated Poisson GLM per realistic event phase (dominant-phase encoding).",
+ "phases": [
+  "ramadan_reguler",
+  "pra_lebaran_awal",
+  "pra_lebaran_puncak",
+  "lebaran_libur",
+  "pasca_lebaran",
+  "pra_adha",
+  "adha_libur",
+  "pasca_adha",
+  "acara_persiapan",
+  "acara_hari_h"
+ ],
+ "phase_labels": {
+  "ramadan_reguler": "Ramadan (hari biasa)",
+  "pra_lebaran_awal": "Persiapan Lebaran (H-14 s.d. H-8)",
+  "pra_lebaran_puncak": "Puncak persiapan Lebaran (H-7 s.d. H-1)",
+  "lebaran_libur": "Libur Lebaran (H s.d. H+3)",
+  "pasca_lebaran": "Pemulihan setelah Lebaran (H+4 s.d. H+7)",
+  "pra_adha": "Menjelang Idul Adha (H-7 s.d. H-1)",
+  "adha_libur": "Libur Idul Adha (H s.d. H+2)",
+  "pasca_adha": "Pemulihan setelah Idul Adha (H+3 s.d. H+5)",
+  "acara_persiapan": "Persiapan pameran (H-7)",
+  "acara_hari_h": "Hari pameran"
+ },
+ "neutralized_phases": [
+  "pasca_lebaran"
+ ],
+ "scenarios": {
+  "normal": {
+   "label": "Hari Biasa",
+   "windows": []
+  },
+  "pameran_bi": {
+   "label": "Pameran / Acara BI",
+   "windows": [
+    [
+     "acara_persiapan",
+     0,
+     7
+    ],
+    [
+     "acara_hari_h",
+     7,
+     12
+    ]
+   ]
+  },
+  "awal_ramadan": {
+   "label": "Mulai Ramadan",
+   "windows": [
+    [
+     "ramadan_reguler",
+     0,
+     16
+    ],
+    [
+     "pra_lebaran_awal",
+     16,
+     23
+    ],
+    [
+     "pra_lebaran_puncak",
+     23,
+     30
+    ],
+    [
+     "lebaran_libur",
+     30,
+     34
+    ],
+    [
+     "pasca_lebaran",
+     34,
+     38
+    ]
+   ]
+  },
+  "menjelang_lebaran": {
+   "label": "Menjelang Lebaran (H-14)",
+   "windows": [
+    [
+     "pra_lebaran_awal",
+     0,
+     7
+    ],
+    [
+     "pra_lebaran_puncak",
+     7,
+     14
+    ],
+    [
+     "lebaran_libur",
+     14,
+     18
+    ],
+    [
+     "pasca_lebaran",
+     18,
+     22
+    ]
+   ]
+  },
+  "menjelang_idul_adha": {
+   "label": "Menjelang Idul Adha (H-7)",
+   "windows": [
+    [
+     "pra_adha",
+     0,
+     7
+    ],
+    [
+     "adha_libur",
+     7,
+     10
+    ],
+    [
+     "pasca_adha",
+     10,
+     13
+    ]
+   ]
+  }
+ },
+ "legacy_event_aliases": {
+  "ramadan": "awal_ramadan",
+  "pra_idul_fitri": "menjelang_lebaran",
+  "idul_fitri": "menjelang_lebaran",
+  "idul_adha": "menjelang_idul_adha",
+  "acara_bi": "pameran_bi"
+ },
+ "products": [
+  {
+   "ds_name": "Biskuit Sagu Cokelat",
+   "product_id": "19ffbcc1-bf2f-4407-b11f-a07126aa0ed4",
+   "product_name": "Biskuit Sagu Cokelat",
+   "base_log": [
+    3.71833986,
+    3.59531153,
+    3.70096701,
+    3.68579392,
+    3.8231776,
+    2.9165498,
+    1.92295812
+   ]
+  },
+  {
+   "ds_name": "Crispy Kukis Brownies Sagu",
+   "product_id": "7d398a14-2ca5-4560-9ab0-c07e5548e2a1",
+   "product_name": "Crispy Brownies Sagu",
+   "base_log": [
+    4.13188122,
+    4.01566394,
+    3.81442652,
+    3.8648896,
+    3.97961392,
+    3.43340339,
+    2.54763147
+   ]
+  },
+  {
+   "ds_name": "Chips Sagu Daun Kelor",
+   "product_id": "adbf5138-3b0f-4240-85e3-2b087fc87cfe",
+   "product_name": "Chips Sagu Daun Kelor",
+   "base_log": [
+    3.29892783,
+    3.51445756,
+    3.25806412,
+    3.27309364,
+    3.10914613,
+    3.2130395,
+    2.97086729
+   ]
+  },
+  {
+   "ds_name": "Biskuit Sagu Mete",
+   "product_id": "76409f60-788d-4d6a-bc86-e6279d9eb937",
+   "product_name": "Biskuit Sagu Mete",
+   "base_log": [
+    3.05785712,
+    3.21349131,
+    2.76385864,
+    3.15557136,
+    3.67752392,
+    2.62819575,
+    -0.04432713
+   ]
+  },
+  {
+   "ds_name": "TengTeng Cokelat Mete",
+   "product_id": "1ac7a9f9-dba3-4b84-8f12-7c024c1d1d3b",
+   "product_name": "Teng-Teng Cokelat Mete",
+   "base_log": [
+    3.23752143,
+    3.11112825,
+    3.17827139,
+    3.15443694,
+    3.07998202,
+    3.34199518,
+    2.93525112
+   ]
+  }
+ ],
+ "log_lift": {
+  "ramadan_reguler": [
+   -0.08591001,
+   -0.09043474,
+   0.24161446,
+   0.07519931,
+   0.02962905
+  ],
+  "pra_lebaran_awal": [
+   1.30499453,
+   0.7241323,
+   0.15957891,
+   0.89639161,
+   0.11899625
+  ],
+  "pra_lebaran_puncak": [
+   1.37853442,
+   1.49555349,
+   1.20592825,
+   1.25129599,
+   1.19413532
+  ],
+  "lebaran_libur": [
+   -0.86386211,
+   -0.86386211,
+   -0.86386211,
+   -0.86386211,
+   -0.86386211
+  ],
+  "pasca_lebaran": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pra_adha": [
+   0.63310908,
+   0.81826157,
+   0.37700165,
+   0.39910609,
+   0.31797395
+  ],
+  "adha_libur": [
+   -0.89915714,
+   -0.89915714,
+   -0.89915714,
+   -0.89915714,
+   -0.89915714
+  ],
+  "pasca_adha": [
+   -0.80229818,
+   -0.80229818,
+   -0.80229818,
+   -0.80229818,
+   -0.80229818
+  ],
+  "acara_persiapan": [
+   1.02425612,
+   0.97025751,
+   0.60434186,
+   0.63599528,
+   0.62279857
+  ],
+  "acara_hari_h": [
+   0.97130335,
+   1.35335115,
+   0.54559306,
+   0.887275,
+   0.2870854
+  ]
+ },
+ "estimated_lift": {
+  "ramadan_reguler": [
+   0.918,
+   0.914,
+   1.273,
+   1.078,
+   1.03
+  ],
+  "pra_lebaran_awal": [
+   3.688,
+   2.063,
+   1.173,
+   2.451,
+   1.126
+  ],
+  "pra_lebaran_puncak": [
+   3.969,
+   4.462,
+   3.34,
+   3.495,
+   3.301
+  ],
+  "lebaran_libur": [
+   0.422,
+   0.422,
+   0.422,
+   0.422,
+   0.422
+  ],
+  "pasca_lebaran": [
+   1.605,
+   1.605,
+   1.605,
+   1.605,
+   1.605
+  ],
+  "pra_adha": [
+   1.883,
+   2.267,
+   1.458,
+   1.49,
+   1.374
+  ],
+  "adha_libur": [
+   0.407,
+   0.407,
+   0.407,
+   0.407,
+   0.407
+  ],
+  "pasca_adha": [
+   0.448,
+   0.448,
+   0.448,
+   0.448,
+   0.448
+  ],
+  "acara_persiapan": [
+   2.785,
+   2.639,
+   1.83,
+   1.889,
+   1.864
+  ],
+  "acara_hari_h": [
+   2.641,
+   3.87,
+   1.726,
+   2.429,
+   1.333
+  ]
+ },
+ "metrics": {
+  "primary_metric": "weekly_wape_pct",
+  "daily_validation_jul_sep_2026": {
+   "poisson_glm_event_phase_v2": {
+    "mae": 41.15,
+    "rmse": 59.458,
+    "wape_pct": 74.827,
+    "weekly_wape_pct": 47.634,
+    "bias_pct": -14.844,
+    "mase": 1.05,
+    "event_days_wape_pct": 69.507
+   },
+   "seasonal_naive_m7": {
+    "mae": 46.777,
+    "rmse": 76.08,
+    "wape_pct": 85.059,
+    "weekly_wape_pct": 76.486,
+    "bias_pct": -70.369,
+    "mase": 1.194,
+    "event_days_wape_pct": 85.537
+   },
+   "v1_lightgbm_calendar_l2": {
+    "mae": 42.775,
+    "rmse": 62.762,
+    "wape_pct": 77.783,
+    "weekly_wape_pct": 55.508,
+    "bias_pct": -21.674,
+    "mase": 1.092,
+    "event_days_wape_pct": 74.736
+   }
+  },
+  "daily_holdout_test_oct_dec_2026": {
+   "poisson_glm_event_phase_v2": {
+    "mae": 25.498,
+    "rmse": 32.458,
+    "wape_pct": 82.903,
+    "weekly_wape_pct": 59.592,
+    "bias_pct": -6.965,
+    "mase": 0.596
+   },
+   "seasonal_naive_m7": {
+    "mae": 35.451,
+    "rmse": 46.429,
+    "wape_pct": 115.264,
+    "weekly_wape_pct": 80.811,
+    "bias_pct": 16.73,
+    "mase": 0.829
+   },
+   "v1_lightgbm_calendar_l2": {
+    "mae": 25.864,
+    "rmse": 34.402,
+    "wape_pct": 84.093,
+    "weekly_wape_pct": 61.597,
+    "bias_pct": -14.539,
+    "mase": 0.605
+   }
+  },
+  "rolling_origin_quarterly_2026_weekly_wape_pct": {
+   "2026-01-01": {
+    "poisson_glm_event_phase_v2": 60.747,
+    "seasonal_naive_m7": 72.456,
+    "v1_lightgbm_calendar_l2": 63.549
+   },
+   "2026-04-01": {
+    "poisson_glm_event_phase_v2": 59.228,
+    "seasonal_naive_m7": 141.753,
+    "v1_lightgbm_calendar_l2": 69.607
+   },
+   "2026-07-01": {
+    "poisson_glm_event_phase_v2": 47.634,
+    "seasonal_naive_m7": 76.486,
+    "v1_lightgbm_calendar_l2": 55.508
+   },
+   "2026-10-01": {
+    "poisson_glm_event_phase_v2": 59.592,
+    "seasonal_naive_m7": 80.811,
+    "v1_lightgbm_calendar_l2": 61.597
+   }
+  }
+ },
+ "simulation_check_total_units": {
+  "7d": {
+   "normal": {
+    "Jan": 1021.0,
+    "Feb": 1021.0,
+    "Mar": 1021.0,
+    "Apr": 1021.0,
+    "May": 1021.0,
+    "Jun": 1021.0,
+    "Jul": 1021.0,
+    "Aug": 1021.0,
+    "Sep": 1021.0,
+    "Oct": 1021.0,
+    "Nov": 1021.0,
+    "Dec": 1021.0
+   },
+   "pameran_bi": {
+    "Jan": 2350.1,
+    "Feb": 2350.1,
+    "Mar": 2350.1,
+    "Apr": 2350.1,
+    "May": 2350.1,
+    "Jun": 2350.1,
+    "Jul": 2350.1,
+    "Aug": 2350.1,
+    "Sep": 2350.1,
+    "Oct": 2350.1,
+    "Nov": 2350.1,
+    "Dec": 2350.1
+   },
+   "awal_ramadan": {
+    "Jan": 1040.5,
+    "Feb": 1040.5,
+    "Mar": 1040.5,
+    "Apr": 1040.5,
+    "May": 1040.5,
+    "Jun": 1040.5,
+    "Jul": 1040.5,
+    "Aug": 1040.5,
+    "Sep": 1040.5,
+    "Oct": 1040.5,
+    "Nov": 1040.5,
+    "Dec": 1040.5
+   },
+   "menjelang_lebaran": {
+    "Jan": 2218.8,
+    "Feb": 2218.8,
+    "Mar": 2218.8,
+    "Apr": 2218.8,
+    "May": 2218.8,
+    "Jun": 2218.8,
+    "Jul": 2218.8,
+    "Aug": 2218.8,
+    "Sep": 2218.8,
+    "Oct": 2218.8,
+    "Nov": 2218.8,
+    "Dec": 2218.8
+   },
+   "menjelang_idul_adha": {
+    "Jan": 1825.9,
+    "Feb": 1825.9,
+    "Mar": 1825.9,
+    "Apr": 1825.9,
+    "May": 1825.9,
+    "Jun": 1825.9,
+    "Jul": 1825.9,
+    "Aug": 1825.9,
+    "Sep": 1825.9,
+    "Oct": 1825.9,
+    "Nov": 1825.9,
+    "Dec": 1825.9
+   }
+  },
+  "30d": {
+   "normal": {
+    "Jan": 4383.4,
+    "Feb": 4434.1,
+    "Mar": 4434.1,
+    "Apr": 4427.8,
+    "May": 4259.4,
+    "Jun": 4408.5,
+    "Jul": 4427.8,
+    "Aug": 4320.2,
+    "Sep": 4396.6,
+    "Oct": 4383.4,
+    "Nov": 4434.1,
+    "Dec": 4396.6
+   },
+   "pameran_bi": {
+    "Jan": 6848.6,
+    "Feb": 7172.2,
+    "Mar": 7172.2,
+    "Apr": 6869.6,
+    "May": 6662.1,
+    "Jun": 7008.1,
+    "Jul": 6869.6,
+    "Aug": 6819.3,
+    "Sep": 6779.5,
+    "Oct": 6848.6,
+    "Nov": 7172.2,
+    "Dec": 6779.5
+   },
+   "awal_ramadan": {
+    "Jan": 8520.2,
+    "Feb": 8570.0,
+    "Mar": 8570.0,
+    "Apr": 8562.5,
+    "May": 8399.0,
+    "Jun": 8545.1,
+    "Jul": 8562.5,
+    "Aug": 8456.4,
+    "Sep": 8531.6,
+    "Oct": 8520.2,
+    "Nov": 8570.0,
+    "Dec": 8531.6
+   },
+   "menjelang_lebaran": {
+    "Jan": 8165.3,
+    "Feb": 8142.6,
+    "Mar": 8142.6,
+    "Apr": 8219.3,
+    "May": 8047.2,
+    "Jun": 8113.7,
+    "Jul": 8219.3,
+    "Aug": 8087.7,
+    "Sep": 8134.4,
+    "Oct": 8165.3,
+    "Nov": 8142.6,
+    "Dec": 8134.4
+   },
+   "menjelang_idul_adha": {
+    "Jan": 4699.0,
+    "Feb": 4687.5,
+    "Mar": 4687.5,
+    "Apr": 4734.1,
+    "May": 4587.3,
+    "Jun": 4727.9,
+    "Jul": 4734.1,
+    "Aug": 4609.2,
+    "Sep": 4713.1,
+    "Oct": 4699.0,
+    "Nov": 4687.5,
+    "Dec": 4713.1
+   }
+  }
+ }
+}

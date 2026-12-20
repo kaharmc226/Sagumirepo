@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+notebooks/
+tests/
+data/raw/
+data/interim/
+data/processed/sagumi_clean_*.csv
+models/intent_v0.joblib
+models/intent_v1.joblib
+models/rag_index.faiss
+models/rag_index_meta.json
+*.log
+

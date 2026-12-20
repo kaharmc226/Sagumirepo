@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 import uvicorn
 from fastapi import HTTPException
 
+from app.config import settings
 from app.main import app
 from app.schemas import ChatHistoryItem
 from app.services.chat_service import ChatService, chat_service
@@ -71,17 +72,17 @@ class ChatServiceUnitTests(unittest.TestCase):
         self.assertNotIn("Pesan terlalu lama 1", " ".join(text for _, text in turns))
 
     def test_followup_retrieval_uses_history_context(self) -> None:
-        history = [ChatHistoryItem(role="user", content="Ada keripik sagu?")]
-        docs = self.service._retrieve_docs("Yang pedas harganya berapa?", history=history)
+        history = [ChatHistoryItem(role="user", content="Ada biskuit sagu?")]
+        docs = self.service._retrieve_docs("Yang cokelat harganya berapa?", history=history)
         doc_ids = [d["id"] for d in docs]
-        self.assertIn("product:keripik-sagu-pedas", doc_ids)
+        self.assertIn("product:biskuit-sagu-cokelat", doc_ids)
 
     def test_fallback_when_api_key_not_configured(self) -> None:
         with patch("app.services.chat_service.settings") as mock_settings:
             mock_settings.has_gemini_key = False
             mock_settings.gemini_api_key = ""
             answer, sources = self.service.generate_reply(
-                message="Keripik sagu pedas harganya berapa?",
+                message="Biskuit Sagu Cokelat harganya berapa?",
                 intent="tanya_produk",
             )
 
@@ -102,12 +103,13 @@ class ChatServiceUnitTests(unittest.TestCase):
             mock_settings.gemini_timeout_seconds = 5.0
 
             with self.assertRaises(HTTPException) as ctx:
-                self.service.generate_reply("Keripik sagu original harganya berapa?")
+                self.service.generate_reply("Biskuit Sagu Mete harganya berapa?")
 
         self.assertEqual(ctx.exception.status_code, 503)
         self.assertEqual(ctx.exception.detail["code"], "AI_SERVICE_UNAVAILABLE")
 
 
+@unittest.skipUnless(settings.has_gemini_key, "Requires GEMINI_API_KEY in .env")
 class ChatLiveIntegrationTests(unittest.TestCase):
     server: uvicorn.Server
     thread: threading.Thread
@@ -160,13 +162,13 @@ class ChatLiveIntegrationTests(unittest.TestCase):
             f"{self.base_url}/chat",
             method="POST",
             payload={
-                "message": "Yang pedas harganya berapa?",
+                "message": "Yang cokelat harganya berapa?",
                 "intent": "tanya_produk",
                 "history": [
-                    {"role": "user", "content": "Ada keripik sagu?"},
+                    {"role": "user", "content": "Ada biskuit sagu?"},
                     {
                         "role": "assistant",
-                        "content": "Ada kak, tersedia varian Original, Pedas, dan Keju.",
+                        "content": "Ada kak, tersedia Biskuit Sagu Cokelat dan Biskuit Sagu Mete.",
                     },
                 ],
             },
@@ -174,7 +176,7 @@ class ChatLiveIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(chat_status, 200)
         self.assertNotIn("Mode fallback lokal", chat_body["answer"])
-        self.assertIn("16.000", chat_body["answer"])
+        self.assertIn("17.000", chat_body["answer"])
         self.assertTrue(len(chat_body["sources"]) > 0)
         print(f"\n[LIVE GEMINI SAMPLE] answer={chat_body['answer']!r} sources={chat_body['sources']}")
 

@@ -13,6 +13,20 @@
     "dev:api": "npm run dev --workspace @sagumi/api",
     "start:api": "npm run start --workspace @sagumi/api",
     "dev:web": "npm run dev --workspace @sagumi/web",
-    "build:web": "npm run build --workspace @sagumi/web"
+    "build:web": "npm run build --workspace @sagumi/web",
+    "test:api:ci": "npm run test:ci --workspace @sagumi/api",
+    "test:postman": "node tests/postman/run.mjs",
+    "test:postman:local": "node tests/postman/run.mjs --env local",
+    "test:postman:staging": "node tests/postman/run.mjs --env staging",
+    "test:postman:prod": "node tests/postman/run.mjs --env prod",
+    "test:postman:smoke": "node tests/postman/run.mjs --profile smoke",
+    "test:postman:gateway": "node tests/postman/run.mjs --profile gateway",
+    "test:postman:resilience": "node tests/postman/run.mjs --profile resilience",
+    "test:postman:build": "node tests/postman/build-collection.mjs",
+    "test:postman:load": "node tests/postman/run.mjs --load"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }

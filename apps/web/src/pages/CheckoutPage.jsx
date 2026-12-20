@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Copy, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  ClipboardCopy,
+  Copy,
+  Loader2,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useCart } from '../lib/CartContext';
 import { formatRupiah, parseApiError, createOrder, uploadPaymentProof } from '../lib/api';
 import { buildOrderPayload, validateCheckoutForm } from '../lib/checkoutValidation';
 import { saveRecentOrder } from '../lib/recentOrders';
+import { buildCustomerOrderSummaryText } from '../lib/whatsapp';
 import { Button, Card, Input, Textarea } from '../components/ui';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 export default function CheckoutPage() {
   const { items, subtotal, updateQty, clearCart, showToast } = useCart();
@@ -83,7 +92,7 @@ export default function CheckoutPage() {
       return;
     }
     if (selected.size > MAX_FILE_BYTES) {
-      setFileError('Ukuran file maksimal 5 MB.');
+      setFileError('Ukuran file maksimal 4 MB.');
       return;
     }
 
@@ -135,9 +144,22 @@ export default function CheckoutPage() {
         items,
         paymentProofUrl: paymentProofPath,
       });
+      const orderSnapshot = {
+        customer_name: form.customer_name.trim(),
+        address: form.address.trim(),
+        notes: form.notes.trim(),
+        items: items.map((item) => ({
+          product_name: item.name,
+          qty: item.qty,
+          line_total: item.price * item.qty,
+        })),
+      };
       const created = await createOrder(payload);
-      saveRecentOrder(created.reference_code);
-      setSubmittedOrder(created);
+      saveRecentOrder(created?.reference_code);
+      setSubmittedOrder({
+        ...created,
+        ...orderSnapshot,
+      });
       clearCart();
       showToast('Pesanan berhasil dibuat');
     } catch (err) {
@@ -161,28 +183,67 @@ export default function CheckoutPage() {
     }
   }
 
+  async function copyOrderSummary() {
+    if (!submittedOrder) return;
+    try {
+      await navigator.clipboard.writeText(buildCustomerOrderSummaryText(submittedOrder));
+      showToast('Ringkasan pesanan disalin');
+    } catch {
+      showToast('Gagal menyalin otomatis, silakan salin manual.');
+    }
+  }
+
   if (submittedOrder) {
     const statusLabel = (submittedOrder.status || 'MENUNGGU_KONFIRMASI').replaceAll('_', ' ');
     return (
-      <Card className="mx-auto max-w-lg p-8 text-center">
+      <Card className="mx-auto max-w-lg p-6 sm:p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
         <h1 className="mt-3 text-xl font-bold">Pesanan Diterima</h1>
         <p className="mt-1 text-sm text-stone-600">
           Simpan ID Referensi berikut untuk melacak status pesanan Anda di antrian FIFO Sagumi:
         </p>
         <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-sagumi-50 px-4 py-3">
-          <span className="font-mono text-lg font-bold text-sagumi-800">
+          <span className="break-all font-mono text-base font-bold text-sagumi-800 sm:text-lg">
             {submittedOrder.reference_code}
           </span>
           <button
             type="button"
             onClick={copyReference}
             aria-label="Salin kode"
-            className="rounded-lg p-1.5 text-sagumi-700 hover:bg-sagumi-100"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sagumi-700 hover:bg-sagumi-100"
           >
             <Copy className="h-4 w-4" />
           </button>
         </div>
+
+        {Array.isArray(submittedOrder.items) && submittedOrder.items.length > 0 && (
+          <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-left text-xs text-stone-700">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-semibold text-stone-900">Ringkasan Pesanan</span>
+              <button
+                type="button"
+                onClick={copyOrderSummary}
+                className="inline-flex min-h-[36px] items-center gap-1 px-1.5 text-xs font-medium text-sagumi-700 hover:underline"
+              >
+                <ClipboardCopy className="h-3.5 w-3.5" />
+                <span>Salin Rincian</span>
+              </button>
+            </div>
+            <ul className="space-y-1">
+              {submittedOrder.items.map((item, idx) => (
+                <li key={`${item.product_name}-${idx}`} className="flex justify-between gap-2">
+                  <span>
+                    {item.product_name} × {item.qty}
+                  </span>
+                  <span className="font-medium text-stone-900">
+                    {formatRupiah(item.line_total)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-3 space-y-1 text-xs text-stone-500">
           <p>
             Total pembayaran: <strong className="text-stone-800">{formatRupiah(submittedOrder.total)}</strong>
@@ -191,12 +252,15 @@ export default function CheckoutPage() {
             Status awal: <strong>{statusLabel}</strong>
           </p>
         </div>
-        <div className="mt-6 flex justify-center gap-3">
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <Link to={`/track?code=${encodeURIComponent(submittedOrder.reference_code)}`}>
-            <Button>Lacak Pesanan</Button>
+            <Button className="w-full sm:w-auto">Lacak Pesanan</Button>
           </Link>
           <Link to="/">
-            <Button variant="outline">Kembali ke Katalog</Button>
+            <Button variant="outline" className="w-full sm:w-auto">
+              Kembali ke Katalog
+            </Button>
           </Link>
         </div>
       </Card>
@@ -235,6 +299,8 @@ export default function CheckoutPage() {
               <Input
                 id="customer-phone"
                 name="customer_phone"
+                type="tel"
+                inputMode="tel"
                 autoComplete="tel"
                 label="Nomor WhatsApp / HP"
                 required
@@ -267,16 +333,19 @@ export default function CheckoutPage() {
             />
 
             <div className="space-y-2 border-t border-stone-100 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-stone-700">
-                  Bukti Transfer (JPG/PNG/WebP, maks 5 MB)
-                </span>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="block text-sm font-medium text-stone-700">Bukti Transfer</span>
+                  <span className="text-xs text-stone-500">
+                    Format JPG, PNG, atau WebP · maks. 4 MB
+                  </span>
+                </div>
                 {file && (
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={handleRemoveFile}
-                    className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline disabled:opacity-50"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Hapus</span>
@@ -303,7 +372,9 @@ export default function CheckoutPage() {
                     <span>Klik untuk memilih foto bukti transfer</span>
                   </>
                 )}
-                {file && <span className="text-xs text-stone-500">{file.name}</span>}
+                {file && (
+                  <span className="max-w-full truncate text-xs text-stone-600">{file.name}</span>
+                )}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -354,33 +425,47 @@ export default function CheckoutPage() {
           <Card className="flex flex-col justify-between space-y-4 p-5">
             <div className="space-y-3">
               <h2 className="font-semibold text-stone-900">Ringkasan Pesanan</h2>
-              {items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between gap-2 text-sm">
-                  <div>
-                    <p className="font-medium text-stone-900">{item.name}</p>
-                    <p className="text-xs text-stone-500">{formatRupiah(item.price)}</p>
+              {items.map((item) => {
+                const maxStock = typeof item.stock === 'number' ? item.stock : 1000;
+                const atStockLimit = item.qty >= maxStock;
+
+                return (
+                  <div key={item.id} className="flex items-center justify-between gap-2 text-sm">
+                    <div>
+                      <p className="font-medium text-stone-900">{item.name}</p>
+                      <p className="text-xs text-stone-500">
+                        {formatRupiah(item.price)}
+                        {typeof item.stock === 'number' && (
+                          <span className="ml-2 text-stone-400">· Sisa stok: {item.stock}</span>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        aria-label={`Kurangi jumlah ${item.name}`}
+                        onClick={() => updateQty(item.id, item.qty - 1)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-100 disabled:opacity-50"
+                      >
+                        -
+                      </button>
+                      <span className="min-w-[2rem] text-center text-sm font-medium tabular-nums">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isSubmitting || atStockLimit}
+                        aria-label={`Tambah jumlah ${item.name}`}
+                        onClick={() => updateQty(item.id, item.qty + 1)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => updateQty(item.id, item.qty - 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
-                    >
-                      -
-                    </button>
-                    <span className="w-5 text-center text-xs">{item.qty}</span>
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={() => updateQty(item.id, item.qty + 1)}
-                      className="h-6 w-6 rounded border border-stone-300 text-xs hover:bg-stone-100 disabled:opacity-50"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
               {fieldErrors.items && <p className="text-xs text-red-600">{fieldErrors.items}</p>}
             </div>
 

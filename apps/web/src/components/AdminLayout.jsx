@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, BarChart3, ClipboardList, LogOut, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  BarChart3,
+  ClipboardList,
+  LogOut,
+  Package,
+  RefreshCw,
+} from 'lucide-react';
 import { fetchOwnerMe, parseApiError } from '../lib/api';
 import {
   OWNER_TOKEN_KEY,
   OWNER_UNAUTHORIZED_EVENT,
-  clearOwnerSession,
   getOwnerToken,
   getOwnerUser,
   setOwnerSession,
 } from '../lib/auth';
 import { useCart } from '../lib/CartContext';
+import { logoutOwnerSession } from '../lib/ownerLogout';
+import OwnerPushControl from './OwnerPushControl';
 import { Button, Card, Loader } from './ui';
 
 export default function AdminLayout() {
@@ -21,7 +29,6 @@ export default function AdminLayout() {
   const token = getOwnerToken();
   const [status, setStatus] = useState('checking'); // 'checking' | 'authenticated' | 'error'
   const [verifyError, setVerifyError] = useState('');
-  const [owner, setOwner] = useState(() => getOwnerUser());
   const verifySeqRef = useRef(0);
 
   const verifySession = useCallback(async () => {
@@ -41,7 +48,6 @@ export default function AdminLayout() {
         ...(existing || {}),
         ...verifiedUser,
       };
-      setOwner(mergedUser);
       setOwnerSession(activeToken, mergedUser);
       setStatus('authenticated');
     } catch (err) {
@@ -92,14 +98,14 @@ export default function AdminLayout() {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
-  function handleLogout() {
-    clearOwnerSession();
+  async function handleLogout() {
+    await logoutOwnerSession();
     showToast('Berhasil keluar dari akun Owner');
     navigate('/admin/login', { replace: true });
   }
 
   const tabClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    `inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors sm:min-h-[40px] ${
       isActive
         ? 'bg-sagumi-600 text-white shadow-sm'
         : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
@@ -107,33 +113,28 @@ export default function AdminLayout() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <NavLink to="/admin" end className={tabClass}>
-            <ClipboardList className="h-4 w-4" />
-            <span>Antrian FIFO</span>
-          </NavLink>
-          <NavLink to="/admin/analytics" className={tabClass}>
-            <BarChart3 className="h-4 w-4" />
-            <span>Analytics &amp; Forecast</span>
-          </NavLink>
+      <div className="border-b border-stone-200 pb-3.5">
+        <div className="relative min-w-0">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pb-0 sm:pr-0">
+            <NavLink to="/admin" end className={tabClass}>
+              <ClipboardList className="h-4 w-4" />
+              <span>Antrian Pesanan</span>
+            </NavLink>
+            <NavLink to="/admin/products" className={tabClass}>
+              <Package className="h-4 w-4" />
+              <span>Produk & Stok</span>
+            </NavLink>
+            <NavLink to="/admin/analytics" className={tabClass}>
+              <BarChart3 className="h-4 w-4" />
+              <span>Laporan Penjualan</span>
+            </NavLink>
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-stone-50 to-transparent sm:hidden"
+          />
         </div>
 
-        <div className="flex items-center gap-2">
-          {owner?.email && (
-            <span className="rounded-full border border-sagumi-200 bg-sagumi-50 px-3 py-1 text-xs font-medium text-sagumi-800">
-              {owner.email}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-50"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Keluar</span>
-          </button>
-        </div>
       </div>
 
       {status === 'checking' && (
@@ -162,7 +163,12 @@ export default function AdminLayout() {
         </Card>
       )}
 
-      {status === 'authenticated' && <Outlet />}
+      {status === 'authenticated' && (
+        <>
+          <OwnerPushControl />
+          <Outlet />
+        </>
+      )}
     </div>
   );
 }

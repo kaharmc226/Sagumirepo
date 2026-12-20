@@ -1,7 +1,11 @@
 import { env } from '../config/env.js';
 import { supabase } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
-import { ALLOWED_STATUS_TRANSITIONS } from '../validators/adminOrders.validator.js';
+import { restoreProductStocks } from '../utils/stock.js';
+import {
+  ALLOWED_STATUS_TRANSITIONS,
+  ORDER_STATUSES,
+} from '../validators/adminOrders.validator.js';
 
 const SIGNED_URL_EXPIRES_IN_SECONDS = 3600;
 
@@ -38,12 +42,27 @@ export async function listAdminOrders(req, res, next) {
       query = query.eq('status', status);
     }
 
-    const { data: rows, count, error } = await query;
+    const [listResult, ...statusCountResults] = await Promise.all([
+      query,
+      ...ORDER_STATUSES.map((st) =>
+        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', st),
+      ),
+    ]);
 
-    if (error) {
-      console.error('[Supabase] listAdminOrders:', error);
+    const { data: rows, count, error } = listResult;
+    const countError = statusCountResults.find((r) => r.error)?.error;
+
+    if (error || countError) {
+      console.error('[Supabase] listAdminOrders:', error || countError);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal memuat daftar pesanan');
     }
+
+    const statusCounts = { ALL: 0 };
+    ORDER_STATUSES.forEach((st, idx) => {
+      const statusCount = statusCountResults[idx].count ?? 0;
+      statusCounts[st] = statusCount;
+      statusCounts.ALL += statusCount;
+    });
 
     const orders = (rows || []).map(({ order_items: rawItems, ...order }) => ({
       ...order,
@@ -57,6 +76,7 @@ export async function listAdminOrders(req, res, next) {
         page,
         limit,
         total: count ?? 0,
+        status_counts: statusCounts,
       },
     });
   } catch (err) {
@@ -221,6 +241,22 @@ export async function updateAdminOrderStatus(req, res, next) {
       console.error('[Supabase] updateAdminOrderStatus.history:', historyError);
       await supabase.from('orders').update({ status: order.status }).eq('id', id);
       throw new AppError(500, 'INTERNAL_ERROR', 'Gagal mencatat riwayat status pesanan');
+    }
+
+    if (nextStatus === 'DIBATALKAN') {
+      const { data: orderItems, error: orderItemsError } = await supabase
+        .from('order_items')
+        .select('product_id, qty')
+        .eq('order_id', id);
+
+      if (orderItemsError) {
+        console.error('[Supabase] updateAdminOrderStatus.restoreFetch:', orderItemsError);
+      } else if (orderItems && orderItems.length > 0) {
+        const itemsToRestore = orderItems
+          .filter((item) => item.product_id && item.qty > 0)
+          .map((item) => ({ productId: item.product_id, qty: item.qty }));
+        await restoreProductStocks(itemsToRestore);
+      }
     }
 
     return res.json({

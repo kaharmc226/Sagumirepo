@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Loader2, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
+import { AlertCircle, Loader2, MessageCircle, PackageSearch, RefreshCw, Search, XCircle } from 'lucide-react';
 import { formatDateTime, formatRupiah, parseApiError, trackOrder } from '../lib/api';
+import { buildOwnerOrderInquiryWhatsAppUrl } from '../lib/whatsapp';
 import { Button, Card, Input, Loader, StatusBadge } from '../components/ui';
 import { getRecentOrders } from '../lib/recentOrders';
 
@@ -21,7 +22,7 @@ export default function TrackingPage() {
   const [error, setError] = useState(null);
   const [lastSearchedCode, setLastSearchedCode] = useState('');
   const requestSeqRef = useRef(0);
-    const [recentOrders] = useState(getRecentOrders);
+  const [recentOrders] = useState(getRecentOrders);
 
   const fetchOrder = useCallback(async (targetCode) => {
     const normalized = String(targetCode || '').trim().toUpperCase();
@@ -85,6 +86,7 @@ export default function TrackingPage() {
   const latestNote = result?.history?.length
     ? result.history[result.history.length - 1]?.note
     : '';
+  const ownerWhatsAppUrl = result ? buildOwnerOrderInquiryWhatsAppUrl(result) : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -96,12 +98,12 @@ export default function TrackingPage() {
       </div>
 
       <Card className="space-y-2 p-5">
-        <form onSubmit={handleSearch} className="flex items-start gap-2">
+        <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row sm:items-start">
           <div className="flex-1">
             <Input
               id="reference-code"
               name="reference_code"
-              placeholder="Masukkan kode referensi, mis. SGM-20261130-A1B2"
+              placeholder="Contoh: SGM-20261218-A1B2C3D4"
               value={code}
               error={inputError}
               onChange={(e) => {
@@ -110,7 +112,7 @@ export default function TrackingPage() {
               }}
             />
           </div>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} className="w-full sm:w-auto">
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
@@ -119,7 +121,7 @@ export default function TrackingPage() {
             <span>Cari</span>
           </Button>
         </form>
-        <p className="text-xs text-stone-500">Format kode referensi: SGM-YYYYMMDD-XXXX</p>
+        <p className="text-xs text-stone-600">Format kode referensi: SGM-YYYYMMDD-XXXXXXXX</p>
         {recentOrders.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {recentOrders.map((item) => (
@@ -191,8 +193,10 @@ export default function TrackingPage() {
         <Card className="space-y-6 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-4">
             <div>
-              <p className="text-xs text-stone-500">Kode Referensi</p>
-              <p className="font-mono text-lg font-bold">{result.reference_code}</p>
+              <p className="text-xs text-stone-600">Kode Referensi</p>
+              <p className="break-all font-mono text-base font-bold sm:text-lg">
+                {result.reference_code}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <StatusBadge status={result.status} />
@@ -227,7 +231,7 @@ export default function TrackingPage() {
                 return (
                   <div
                     key={step}
-                    className={`rounded-lg border px-2.5 py-2 text-center text-[11px] font-medium ${
+                    className={`flex min-h-[48px] items-center justify-center rounded-lg border px-2.5 py-2 text-center text-xs font-medium ${
                       reached
                         ? 'border-sagumi-300 bg-sagumi-50 text-sagumi-800'
                         : 'border-stone-200 bg-stone-50 text-stone-400'
@@ -276,6 +280,23 @@ export default function TrackingPage() {
               <p className="mt-2 text-xs text-stone-500">Belum ada riwayat status.</p>
             )}
           </div>
+
+          {ownerWhatsAppUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+              <p className="text-xs text-stone-500">
+                Ada kendala atau pertanyaan tentang pesanan ini?
+              </p>
+              <a
+                href={ownerWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100 sm:w-auto"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Hubungi Owner via WhatsApp</span>
+              </a>
+            </div>
+          )}
         </Card>
       )}
     </div>

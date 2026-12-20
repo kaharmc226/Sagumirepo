@@ -7,7 +7,10 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:owner": "node db/seedOwner.js",
-    "test": "node --test tests/*.test.js"
+    "seed:demo-orders": "node db/seedDemoOrders.js",
+    "test": "node --test tests/*.test.js",
+    "test:ci": "node --test tests/hardening.test.js tests/push.test.js tests/stock.test.js",
+    "push:vapid": "node -e \"import('web-push').then((w)=>{const k=w.generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey);console.log('VAPID_SUBJECT=mailto:owner@sagumi.id');})\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
@@ -15,8 +18,12 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "joi": "^17.13.3",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "sharp": "^0.35.6",
+    "web-push": "^4.0.0"
   }
 }

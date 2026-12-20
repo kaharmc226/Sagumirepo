@@ -9,6 +9,7 @@ import TrackingPage from './pages/TrackingPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminAnalyticsPage from './pages/AdminAnalyticsPage';
+import AdminProductsPage from './pages/AdminProductsPage';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboardPage />} />
+              <Route path="products" element={<AdminProductsPage />} />
               <Route path="analytics" element={<AdminAnalyticsPage />} />
             </Route>
           </Route>

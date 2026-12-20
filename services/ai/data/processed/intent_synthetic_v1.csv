@@ -1,0 +1,242 @@
+text,intent
+Biskuit Sagu Cokelat harganya berapa kak?,tanya_produk
+Berapa harga Crispy Brownies Sagu?,tanya_produk
+Hrg Chips Sagu Daun Kelor brp ya?,tanya_produk
+Harga Biskuit Sagu Mete per bungkus berapa?,tanya_produk
+Teng-Teng Cokelat Mete dijual berapaan min?,tanya_produk
+Ada varian rasa apa aja di Sagumi?,tanya_produk
+Daftar menu dan harga lengkap Sagumi dong min,tanya_produk
+Biskut sagu coklat msh ready stok gak?,tanya_produk
+Crispy brownis sagu masih ada stoknya kak?,tanya_produk
+Chips sagu daun kelor rasanya gurih atau manis?,tanya_produk
+Biskuit sagu mete pakai kacang mete asli gak?,tanya_produk
+Tengteng coklat mete teksturnya renyah atau keras kak?,tanya_produk
+Cemilan Sagumi tahan berapa lama ya di suhu ruang?,tanya_produk
+Produk Sagumi dibuat dari tepung sagu asli Kendari ya?,tanya_produk
+Ada varian cokelat apa saja yang tersedia saat ini?,tanya_produk
+Beda Biskuit Sagu Cokelat sama Biskuit Sagu Mete apa ya?,tanya_produk
+Yang paling laris di Sagumi varian apa min?,tanya_produk
+Rekomendasi cemilan Sagumi buat oleh-oleh keluarga dong,tanya_produk
+Crispy brownies sagu isinya berapa gram per kemasan?,tanya_produk
+Biskuit sagu mete halal dan aman buat anak-anak gak?,tanya_produk
+Chips sagu daun kelor ada rasa pedasnya gak kak?,tanya_produk
+Teng-Teng Cokelat Mete cocok buat teman ngopi gak?,tanya_produk
+Semua produk Sagumi harganya sama Rp17.000 atau beda?,tanya_produk
+Yang harganya 20rb varian apa aja ya?,tanya_produk
+Biskuit Sagu Cokelat manisnya pas atau terlalu manis?,tanya_produk
+Apakah produk Sagumi bebas bahan pengawet?,tanya_produk
+Stok Biskuit Sagu Mete masih cukup kalau beli 10 pcs?,tanya_produk
+Chips sagu kelor warnanya hijau alami dari daun kelor ya?,tanya_produk
+Crispy Brownies Sagu teksturnya garing atau lembut?,tanya_produk
+Bisa lihat daftar harga semua produk Sagumi sekarang?,tanya_produk
+Ada promo atau harga khusus kalau beli banyak?,tanya_produk
+Teng-Teng Cokelat Mete aman dikirim ke luar pulau gak?,tanya_produk
+Biskuit sagu coklat cocok buat hampers lebaran gak kak?,tanya_produk
+Produk Sagumi bebas gluten semua gak min?,tanya_produk
+Varian yang gak pakai kacang apa aja ya kak?,tanya_produk
+Chips sagu daun kelor renyah gak waktu digigit?,tanya_produk
+Crispy brownies sagu expired datenya berapa bulan?,tanya_produk
+Ada varian rasa keju atau cuma 5 produk itu aja?,tanya_produk
+Biskuit Sagu Mete satu bungkus isinya berapa keping?,tanya_produk
+Harga Teng-Teng Cokelat Mete nett atau ada diskon grosir?,tanya_produk
+Cemilan yang paling gak terlalu manis di Sagumi yg mana?,tanya_produk
+Kalau disimpan di toples kedap udara tahan brp lama?,tanya_produk
+Biskut sagu mete rasanya lebih ke gurih atau manis?,tanya_produk
+Crispy brownies sagu ada topping kacangnya juga gak?,tanya_produk
+Chips sagu daun kelor cocok buat camilan diet gak?,tanya_produk
+Kemasan Biskuit Sagu Cokelat pakai pouch atau dus kak?,tanya_produk
+Stok Crispy Brownies Sagu hari ini aman gak?,tanya_produk
+Teng-Teng Cokelat Mete berat bersihnya berapa gram?,tanya_produk
+Katalog produk Sagumi yang ready hari ini apa saja?,tanya_produk
+Biskuit sagu coklat sm crispy brownies sagu enakan mana?,tanya_produk
+Apakah chips sagu daun kelor digoreng atau dipanggang?,tanya_produk
+Teng-teng coklat mete ada varian ukuran besarnya gak?,tanya_produk
+Biskuit Sagu Mete pakai mentega atau margarin kak?,tanya_produk
+Info komposisi lengkap Crispy Brownies Sagu ada gak?,tanya_produk
+Kapan tanggal produksi batch terbaru Biskuit Sagu Cokelat?,tanya_produk
+Produk Sagumi sudah ada izin PIRT atau halal MUI?,tanya_produk
+Varian mana yang paling favorit untuk oleh-oleh Kendari?,tanya_produk
+Chips sagu daun kelor bau daunnya kuat gak?,tanya_produk
+Biskuit sagu coklat harganya masih tujuh belas ribu kan?,tanya_produk
+Ada paket bundling atau jual satuan semua ya min?,tanya_produk
+Saya mau pesan Biskuit Sagu Cokelat 3 bungkus,pemesanan
+Bagaimana cara memesan produk Sagumi di website?,pemesanan
+Cara order lewat katalog online gmn ya kak?,pemesanan
+Mau pesen Crispy Brownies Sagu 2 dan Teng-Teng Cokelat Mete 1,pemesanan
+Transfer pembayarannya ke rekening bank mana min?,pemesanan
+Bukti transfer diupload di bagian mana ya?,pemesanan
+Apakah bisa kirim pesanan ke luar kota Kendari?,pemesanan
+Ongkos kirim ke Makassar kira-kira berapa ya kak?,pemesanan
+Gimana cara melacak status pesanan saya?,pemesanan
+Saya sudah dapat kode SGM-20261210-A1B2 cek statusnya di mana?,pemesanan
+Bisa bayar COD atau wajib transfer dulu min?,pemesanan
+Setelah upload bukti bayar berapa lama pesanan diproses?,pemesanan
+Cara checkout keranjang belanja gimana kak?,pemesanan
+Mau beli Chips Sagu Daun Kelor 4 bungkus buat besok,pemesanan
+Bisa kirim pakai ekspedisi JNE atau J&T gak?,pemesanan
+Orderan saya sekarang statusnya sudah diproses atau belum?,pemesanan
+Minimal pembelian berapa pcs kak kalau mau order?,pemesanan
+Saya mau pesan Biskuit Sagu Mete 5 bungkus kirim ke Bau-Bau,pemesanan
+Format bukti transfer yang diterima JPG atau PDF ya?,pemesanan
+Kalau mau tulis catatan khusus bungkus kado di kolom mana?,pemesanan
+Batas maksimal ukuran foto bukti bayar berapa MB?,pemesanan
+Apakah harus daftar akun dulu sebelum checkout?,pemesanan
+Boleh pesan lewat website jam berapa saja?,pemesanan
+Tolong info langkah order dari awal sampai dapat kode referensi,pemesanan
+Kode referensi pesanan saya hilang cara ceknya gimana?,pemesanan
+Saya mau beli Teng-Teng Cokelat Mete 2 sama Chips Daun Kelor 2,pemesanan
+Pengiriman dari Kendari ke Jakarta estimasi berapa hari?,pemesanan
+Kalau pesan hari ini kapan paketnya dikirim?,pemesanan
+Apakah ongkir sudah termasuk saat checkout atau bayar terpisah?,pemesanan
+Saya sudah transfer barusan tinggal upload struknya di mana?,pemesanan
+Bisa ambil langsung di toko atau harus dikirim kurir?,pemesanan
+Cara mengubah jumlah barang di keranjang sebelum bayar gimana?,pemesanan
+Mau order buat acara kantor sekitar 25 bungkus bisa gak?,pemesanan
+Link halaman lacak pesanan sebelah mana ya min?,pemesanan
+Apakah sistem antrian pesanannya urut dari yang bayar duluan?,pemesanan
+Saya mau pesan campur kelima varian masing-masing satu bungkus,pemesanan
+Kapan jam operasional admin verifikasi pembayaran?,pemesanan
+Boleh bayar pakai QRIS atau transfer bank saja?,pemesanan
+Kalau bukti bayar gagal terupload solusinya bagaimana?,pemesanan
+Mau konfirmasi kalau saya barusan submit pesanan Biskuit Sagu Cokelat,pemesanan
+Estimasi pesanan siap dikirim biasanya berapa jam setelah konfirmasi?,pemesanan
+Saya mau batalkan pesanan yang baru dibuat sebelum dibayar caranya gimana?,pemesanan
+Nomor HP yang dipakai saat checkout harus aktif WhatsApp ya?,pemesanan
+Kalau pesan sekarang bisa sampai sebelum akhir pekan gak?,pemesanan
+Biskuit Sagu Mete mau saya order 3 pcs tolong bantu proses,pemesanan
+Dimana letak tombol keranjang belanja di web?,pemesanan
+Setelah status SIAP_DIKIRIM apakah resi dikabari Owner?,pemesanan
+Bisa minta total harga untuk 2 Crispy Brownies dan 3 Teng-Teng?,pemesanan
+Saya mau lanjut bayar tapi halamannya ke-refresh cara ulangnya gimana?,pemesanan
+Apakah alamat pengiriman harus pakai patokan jalan lengkap?,pemesanan
+Mau beli Teng-Teng Cokelat Mete buat dikirim ke Surabaya,pemesanan
+Cara salin ID Referensi setelah checkout sukses gimana?,pemesanan
+Kalau stok di website habis kapan biasanya restock lagi?,pemesanan
+Saya ingin memesan 10 Chips Sagu Daun Kelor untuk minggu depan,pemesanan
+Bagaimana cara mengetahui pesanan sudah diverifikasi admin?,pemesanan
+Transfer atas nama orang lain boleh diupload buktinya gak?,pemesanan
+Mau order Biskuit Sagu Cokelat 1 dan Crispy Brownies Sagu 1,pemesanan
+Apakah hari Minggu tetap menerima pesanan online?,pemesanan
+Cara pesan dalam jumlah besar untuk acara nikahan bagaimana?,pemesanan
+Tolong cek status pesanan dengan kode SGM-20261210-9F3C,pemesanan
+Paket saya baru sampai tapi Biskuit Sagu Cokelatnya remuk semua,keluhan
+Pesanan saya salah kirim harusnya Biskuit Mete malah dapat Daun Kelor,keluhan
+Saya sudah transfer sejak kemarin tapi status pesanan masih belum dikonfirmasi,keluhan
+Teng-Teng Cokelat Mete yang saya terima bungkusnya robek dan bocor,keluhan
+Jumlah barang di paket kurang satu bungkus Crispy Brownies Sagu,keluhan
+Pesanan saya sudah seminggu belum sampai juga ke alamat,keluhan
+Rasa Chips Sagu Daun Kelor yang datang agak tengik dan melempem,keluhan
+Saya kecewa kemasan dusnya penyok parah saat diterima kurir,keluhan
+Kenapa pesanan saya tiba-tiba dibatalkan padahal saya sudah bayar?,keluhan
+Biskuit Sagu Mete yang dikirim sudah mendekati tanggal kedaluwarsa,keluhan
+Nominal transfer saya benar tapi orderan ditolak admin,keluhan
+Paket belum nyampe dari tanggal estimasi tolong tanggung jawabnya,keluhan
+Saya komplain barang hancur waktu paket dibuka,keluhan
+Crispy Brownies Sagu yang saya terima melempem seperti tidak renyah lagi,keluhan
+Pengiriman sangat lambat padahal jaraknya masih dalam kota Kendari,keluhan
+Saya sudah bayar dua kali karena error saat upload bukti transfer,keluhan
+Isi paket tertukar dengan pesanan pembeli lain,keluhan
+Saya minta pengembalian dana karena barang datang dalam kondisi rusak,keluhan
+Biskuit Sagu Cokelat baunya agak apek saat kemasan dibuka,keluhan
+Sudah 3 hari status masih menunggu konfirmasi terus kenapa ya?,keluhan
+Paket nyasar ke alamat lain padahal alamat saya sudah benar,keluhan
+Barang yang datang tidak sesuai dengan yang saya checkout di website,keluhan
+Saya pesan 5 bungkus Teng-Teng tapi yang dikirim cuma 3 bungkus,keluhan
+Kemasan tidak ada bubble wrap jadi isinya hancur berantakan,keluhan
+Admin lama sekali merespons konfirmasi pembayaran saya,keluhan
+Mau retur Biskuit Sagu Mete karena segel plastiknya terbuka,keluhan
+Kenapa harga di nota beda dengan yang saya lihat tadi?,keluhan
+Produk yang sampai teksturnya keras dan tidak bisa dimakan,keluhan
+Saya sangat kecewa dengan pelayanan pengiriman pesanan ini,keluhan
+Tolong ganti rugi pesanan SGM-20261210-44AB yang rusak di jalan,keluhan
+Bukti transfer sudah jelas tapi statusnya malah dibatalkan sepihak,keluhan
+Pesanan belum dikirim-kirim padahal saya butuh untuk acara besok pagi,keluhan
+Chips Sagu Daun Kelor yang saya beli isinya remah semua tidak utuh,keluhan
+Ada semut masuk ke dalam kemasan karena perekatnya kurang rapat,keluhan
+Saya mau mengajukan komplain resmi ke Owner Sagumi,keluhan
+Paket saya hilang di ekspedisi dan tidak ada kejelasan sampai sekarang,keluhan
+Cokelat pada Teng-Teng Cokelat Mete meleleh dan lengket ke plastik,keluhan
+Crispy Brownies Sagu rasanya agak gosong waktu saya coba,keluhan
+Kode referensi saya error terus padahal pesanan sudah dibayar lunas,keluhan
+Kurir melempar paket sampai kotaknya jebol dan isinya pecah,keluhan
+Mohon refund karena stok ternyata kosong setelah saya transfer,keluhan
+Barang telat datang jauh melewati jadwal acara keluarga kami,keluhan
+Biskuit Sagu Cokelat yang dikirim beda ukuran dari biasanya,keluhan
+Saya dirugikan karena pesanan kurang item dan tidak ada catatan,keluhan
+Tolong segera hubungkan saya dengan pemilik toko ada masalah serius,keluhan
+Kenapa uang saya sudah terpotong tapi status order tetap gagal?,keluhan
+Produk berjamur di bagian pinggirannya saat baru dibuka,keluhan
+Pengemasan kurang aman sehingga biskuitnya patah-patah semua,keluhan
+Pesanan sudah status selesai di web tapi barang belum pernah saya terima,keluhan
+Saya tidak puas dengan kualitas batch Teng-Teng kali ini,keluhan
+Alamat di resi salah ketik oleh admin sehingga paket tertahan,keluhan
+Kemasan Crispy Brownies Sagu pecah terkena benda berat di kurir,keluhan
+Sudah lewat H+2 kerja pembayaran saya belum juga diverifikasi,keluhan
+Ada barang cacat produksi di dalam paket yang saya beli,keluhan
+Saya minta tukar barang baru karena Biskuit Mete melempem,keluhan
+Kenapa chat keluhan saya belum ditanggapi sampai malam ini?,keluhan
+Jumlah kembalian atau selisih transfer belum dikembalikan admin,keluhan
+Paket datang dalam keadaan basah kehujanan dan merusak biskuit,keluhan
+Saya komplain berat isi Chips Daun Kelor terasa lebih sedikit dari standar,keluhan
+Mohon bantuannya pesanan saya bermasalah dan sangat mendesak,keluhan
+Halo selamat pagi admin Sagumi,lain_lain
+Assalamualaikum kak,lain_lain
+Selamat malam apakah ada orang di sini?,lain_lain
+Terima kasih banyak informasinya sangat membantu,lain_lain
+Oke siap kak makasih ya,lain_lain
+Kamu ini robot atau manusia asli?,lain_lain
+Siapa nama pemilik UMKM Sagumi?,lain_lain
+Lokasi toko atau dapur Sagumi di daerah mana ya?,lain_lain
+Sagumi sudah berdiri sejak tahun berapa?,lain_lain
+Ada akun Instagram atau TikTok resmi Sagumi gak?,lain_lain
+Siapa presiden Amerika Serikat saat ini?,lain_lain
+Tolong buatkan kode Python untuk mengurutkan angka,lain_lain
+Berapa hasil dari 25 dikali 48 ditambah 17?,lain_lain
+Bagaimana cuaca di kota Kendari hari ini?,lain_lain
+Tolong tulis puisi tentang senja di pantai,lain_lain
+Resep cara membuat rendang daging sapi padang dong,lain_lain
+Siapa juara Liga Champions musim lalu?,lain_lain
+Rekomendasi film horor terbaik tahun ini apa ya?,lain_lain
+Harga bitcoin dan saham hari ini naik atau turun?,lain_lain
+Jelaskan teori relativitas Einstein secara singkat,lain_lain
+Hai kak salam kenal ya,lain_lain
+Wah mantap sukses terus buat usaha Sagumi,lain_lain
+Bisa bantu mengerjakan soal matematika kalkulus saya?,lain_lain
+Tolong terjemahkan kalimat ini ke bahasa Jepang,lain_lain
+Rekomendasi laptop gaming murah di bawah 10 juta,lain_lain
+Kenapa langit berwarna biru pada siang hari?,lain_lain
+Siapa gubernur Sulawesi Tenggara sekarang?,lain_lain
+Buatkan script SQL untuk menghapus tabel database,lain_lain
+Lirik lagu Indonesia Raya lengkap dong,lain_lain
+Cara mengatasi sakit kepala tanpa minum obat apa ya?,lain_lain
+Jam berapa pertandingan timnas Indonesia malam ini?,lain_lain
+Bisa kasih ide judul skripsi teknik informatika?,lain_lain
+Apa ibukota negara Australia?,lain_lain
+Tolong buatkan surat lamaran kerja bahasa Inggris,lain_lain
+Bagaimana cara merawat tanaman hias agar cepat berbunga?,lain_lain
+Selamat siang semoga laris manis jualannya,lain_lain
+Baik kak nanti saya kabari lagi ya,lain_lain
+Ada lowongan kerja di UMKM Sagumi gak?,lain_lain
+Bisa kolaborasi reseller atau endorsement gak min?,lain_lain
+Apa arti mimpi jatuh dari ketinggian?,lain_lain
+Jelaskan perbedaan HTTP dan HTTPS,lain_lain
+Rekomendasi tempat wisata alam selain di Kendari,lain_lain
+Bagaimana cara mengganti ban mobil yang bocor?,lain_lain
+Siapa pencipta bahasa pemrograman JavaScript?,lain_lain
+Tolong rangkumkan buku sejarah Nusantara,lain_lain
+Harga emas batangan hari ini per gram berapa?,lain_lain
+Apakah besok tanggal merah atau hari libur nasional?,lain_lain
+Bisa ajarkan cara bermain gitar untuk pemula?,lain_lain
+Apa gejala umum demam berdarah pada anak?,lain_lain
+Rekomendasi hotel bintang lima di Jakarta Pusat,lain_lain
+Halo min cuma mau sapa aja nih,lain_lain
+Keren banget produk lokal Sulawesi Tenggara maju terus,lain_lain
+Oke deh noted ya makasih banyak,lain_lain
+Selamat sore kak semangat kerjanya,lain_lain
+Kamu pakai model AI versi berapa ya?,lain_lain
+Bagaimana cara menurunkan berat badan dalam seminggu?,lain_lain
+Siapa pemenang Piala Dunia terakhir?,lain_lain
+Tolong hitung luas lingkaran dengan jari-jari 14 cm,lain_lain
+Apa hukum fisika Newton ketiga?,lain_lain
+Bisa bantu edit foto pakai Photoshop gak?,lain_lain
+

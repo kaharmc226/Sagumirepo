@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS products (
   description TEXT,
   price INTEGER NOT NULL CHECK (price >= 0),
   image_url TEXT,
+  stock INTEGER DEFAULT 20 CHECK (stock IS NULL OR stock >= 0),
   is_available BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -136,6 +137,23 @@ CREATE TABLE IF NOT EXISTS owner_users (
 );
 
 -- ----------------------------------------------------------------------------
+-- 8. owner_push_subscriptions (langganan Web Push perangkat Owner)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS owner_push_subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_user_id UUID NOT NULL REFERENCES owner_users (id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_owner_push_subscriptions_owner
+  ON owner_push_subscriptions (owner_user_id);
+
+-- ----------------------------------------------------------------------------
 -- Trigger otomatis untuk update kolom updated_at
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION set_updated_at()
@@ -156,16 +174,22 @@ CREATE TRIGGER trg_orders_updated_at
   BEFORE UPDATE ON orders
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+DROP TRIGGER IF EXISTS trg_owner_push_subscriptions_updated_at ON owner_push_subscriptions;
+CREATE TRIGGER trg_owner_push_subscriptions_updated_at
+  BEFORE UPDATE ON owner_push_subscriptions
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 -- ----------------------------------------------------------------------------
 -- Row Level Security
 -- RLS aktif di semua tabel TANPA policy => anon/authenticated key tidak bisa
 -- membaca/menulis apa pun. Express memakai service role key (bypass RLS),
 -- sehingga semua akses data wajib lewat API.
 -- ----------------------------------------------------------------------------
-ALTER TABLE products             ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders               ENABLE ROW LEVEL SECURITY;
-ALTER TABLE order_items          ENABLE ROW LEVEL SECURITY;
-ALTER TABLE order_status_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE chat_messages        ENABLE ROW LEVEL SECURITY;
-ALTER TABLE faqs                 ENABLE ROW LEVEL SECURITY;
-ALTER TABLE owner_users          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products                 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders                   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_status_history     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_messages            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE faqs                     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE owner_users              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE owner_push_subscriptions ENABLE ROW LEVEL SECURITY;

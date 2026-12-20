@@ -1,40 +1,36 @@
-import math
+from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from datetime import date
 
-from app.schemas import ForecastItem, StockForecastResponse
+from fastapi import APIRouter, HTTPException, Query
+
+from app.schemas import ForecastEventMode, StockForecastResponse
+from app.services.forecast_service import forecast_service
 
 router = APIRouter(tags=["Forecast"])
 
-# Baseline starter data aligned with docs/API_CONTRACT.md §4.4
-# Replaced by real DS-06 / DS-07 forecast model in Sprint 3.
-_BASELINE_PRODUCTS = [
-    ("product-keripik-original", "Keripik Sagu Original", 6.5),
-    ("product-keripik-pedas", "Keripik Sagu Pedas", 4.8),
-    ("product-bagea-kenari", "Bagea Sagu Kenari", 3.1),
-    ("product-brownies-sagu", "Brownies Sagu Panggang", 2.2),
-]
-
 
 @router.get("/forecast/stock", response_model=StockForecastResponse)
-def forecast_stock(days: int = Query(default=7, ge=1, le=30)) -> StockForecastResponse:
-    items = []
-    for product_id, product_name, avg_daily in _BASELINE_PRODUCTS:
-        predicted = math.ceil(avg_daily * days)
-        recommended = math.ceil(predicted * 1.15)  # 15% safety buffer
-        items.append(
-            ForecastItem(
-                product_id=product_id,
-                product_name=product_name,
-                avg_daily_sales=avg_daily,
-                predicted_demand=predicted,
-                recommended_stock=recommended,
-            )
-        )
+def forecast_stock(
+    days: int = Query(default=7, ge=1, le=30),
+    event_mode: ForecastEventMode = Query(default="normal"),
+    start_date: str | None = Query(default=None, description="Optional YYYY-MM-DD start date"),
+) -> StockForecastResponse:
+    parsed_start: date | None = None
+    if start_date is not None:
+        try:
+            parsed_start = date.fromisoformat(start_date)
+        except ValueError as err:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "VALIDATION_ERROR",
+                    "message": "start_date harus berformat YYYY-MM-DD yang valid",
+                },
+            ) from err
 
-    return StockForecastResponse(
-        horizon_days=days,
-        model_used="moving_average_baseline",
-        items=items,
+    return forecast_service.predict(
+        days=days,
+        event_mode=event_mode,
+        start_date=parsed_start,
     )
-

@@ -1,5 +1,7 @@
 # Folder internal perencanaan & resource
 .ASAH/
+docs/USER_PERSONAS.md
+docs/UX_AUDIT_*.md
 
 # OS files
 .DS_Store
@@ -41,6 +43,7 @@ services/ai/data/interim/
 *.pkl
 *.pickle
 *.faiss
+services/ai/models/rag_index_meta.json
 *.h5
 *.pt
 *.onnx
@@ -58,6 +61,9 @@ logs/
 *.tmp
 *.temp
 ~$*
+
+# Postman/Newman generated reports
+tests/postman/reports/
 
 # Archive and package files
 *.zip

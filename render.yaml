@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    branch: dev
+    branch: main
     buildCommand: npm ci --workspace=@sagumi/api --omit=dev
     startCommand: npm run start:api
     healthCheckPath: /api/v1/health
@@ -24,23 +24,45 @@ services:
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: payment-proofs
+      - key: SUPABASE_PRODUCT_IMAGES_BUCKET
+        value: product-images
       - key: AI_SERVICE_URL
         sync: false
+      - key: AI_FALLBACK_SERVICE_URL
+        sync: false
+      - key: AI_TIMEOUT_MS
+        value: "45000"
+      - key: AI_PRIMARY_TIMEOUT_MS
+        value: "12000"
+      - key: AI_FALLBACK_TIMEOUT_MS
+        value: "32000"
+      - key: AI_INTERNAL_API_KEY
+        sync: false
+      - key: INTENT_CONFIDENCE_THRESHOLD
+        value: "0.6"
+      - key: CHAT_RATE_LIMIT_MAX
+        value: "20"
       - key: CORS_ORIGIN
         sync: false
       - key: JWT_SECRET
         sync: false
       - key: JWT_EXPIRES_IN
         value: 7d
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:owner@sagumi.id
 
   - type: web
     name: sagumi-ai-staging
     runtime: python
     region: singapore
     plan: free
-    branch: dev
+    branch: main
     rootDir: services/ai
-    buildCommand: pip install -r requirements.txt && python -m training.train_intent
+    buildCommand: pip install -r requirements.txt && python -m training.train_intent --mode tune
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     buildFilter:
@@ -49,9 +71,17 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
+      - key: AI_ENV
+        value: production
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
+        sync: false
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "20"
+      - key: AI_INTERNAL_API_KEY
         sync: false
       - key: INTENT_CONFIDENCE_THRESHOLD
         value: "0.6"

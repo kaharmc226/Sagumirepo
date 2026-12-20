@@ -16,7 +16,13 @@ logger = logging.getLogger(__name__)
 
 class ChatService:
     def __init__(self) -> None:
-        self.retriever = KnowledgeRetriever(kb_path=settings.kb_path)
+        self.retriever = KnowledgeRetriever(
+            kb_path=settings.kb_path,
+            index_path=settings.rag_index_path,
+            meta_path=settings.rag_meta_path,
+            embedding_model=settings.gemini_embedding_model,
+            embedding_dim=settings.embedding_dim,
+        )
         self._system_prompt: str = ""
         self._clients: dict[tuple[str, int], Any] = {}
 
@@ -48,30 +54,31 @@ class ChatService:
         history: list[ChatHistoryItem] | None = None,
         top_k: int = 4,
     ) -> list[dict[str, Any]]:
-        docs = self.retriever.retrieve(message, top_k=top_k)
-
         last_user_msg = ""
         for item in reversed(history or []):
             if item.role == "user" and item.content.strip():
                 last_user_msg = item.content.strip()
                 break
 
-        if last_user_msg and (len(docs) < 2 or len(message.split()) <= 6):
+        if last_user_msg and len(message.split()) <= 6:
             combined_query = f"{last_user_msg} {message}".strip()
-            followup_docs = self.retriever.retrieve(combined_query, top_k=top_k)
+            docs = self.retriever.retrieve(combined_query, top_k=top_k)
+            if len(docs) >= 2:
+                return docs
+            standalone_docs = self.retriever.retrieve(message, top_k=top_k)
             merged_by_id: dict[str, dict[str, Any]] = {}
-            for doc in [*docs, *followup_docs]:
+            for doc in [*docs, *standalone_docs]:
                 doc_id = doc["id"]
                 existing = merged_by_id.get(doc_id)
                 if existing is None or doc.get("score", 0.0) > existing.get("score", 0.0):
                     merged_by_id[doc_id] = doc
-            docs = sorted(
+            return sorted(
                 merged_by_id.values(),
                 key=lambda item: item.get("score", 0.0),
                 reverse=True,
             )[:top_k]
 
-        return docs
+        return self.retriever.retrieve(message, top_k=top_k)
 
     def _normalize_history_turns(
         self,

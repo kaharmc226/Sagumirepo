@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 IntentLabel = Literal["tanya_produk", "pemesanan", "keluhan", "lain_lain"]
+ForecastEventMode = Literal[
+    "normal",
+    "pameran_bi",
+    "awal_ramadan",
+    "menjelang_lebaran",
+    "menjelang_idul_adha",
+    # Legacy v1 aliases kept backward-compatible
+    "ramadan",
+    "pra_idul_fitri",
+    "idul_fitri",
+    "idul_adha",
+    "acara_bi",
+]
 
 
 class ModelsHealth(BaseModel):
@@ -72,10 +85,16 @@ class ForecastItem(BaseModel):
     avg_daily_sales: float
     predicted_demand: int
     recommended_stock: int
+    baseline_predicted_demand: int | None = None
 
 
 class StockForecastResponse(BaseModel):
     horizon_days: int
     model_used: str
+    start_date: str | None = None
+    event_mode: str = "normal"
+    scenario_label: str | None = None
+    baseline_model: str = "normal_scenario_same_model"
+    evaluation: dict[str, Any] | None = None
     items: list[ForecastItem]
 
